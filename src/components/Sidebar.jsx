@@ -55,6 +55,7 @@ const SECTIONS = [
       { key: "kiosk", label: "Apontar atividade", Icon: IconActivity },
       { key: "errors-kiosk", label: "Apontar erro", Icon: IconAlertTriangle },
       { key: "conference", label: "Conferência", Icon: IconClipboardCheck },
+      { key: "zpl-labels", label: "Etiquetas ZPL (A4)", Icon: IconDownload },
       { key: "schedules", label: "Agenda", Icon: IconCalendar },
     ],
   },

@@ -64,6 +64,7 @@ const OperatorProfile = lazyWithRetry(() => import("./components/OperatorProfile
 const StockScan = lazyWithRetry(() => import("./components/StockScan"));
 const StockMap3D = lazyWithRetry(() => import("./components/StockMap3D"));
 const AddressLabels = lazyWithRetry(() => import("./components/AddressLabels"));
+const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConverter"));
 
 function ScreenFallback() {
   return (
@@ -621,6 +622,9 @@ export default function App() {
           )}
           {tab === "stock-map" && (
             <StockMap isAdmin={isAdmin} onScanArea={goScanArea} focusAreaId={mapFocusAreaId} entries={entries} shortages={shortages} />
+          )}
+          {tab === "zpl-labels" && (
+            <ZplLabelConverter />
           )}
 
           {/* ↓↓↓ Rotina do Líder (líder/gestor ou admin) ↓↓↓ */}

@@ -93,6 +93,12 @@ export default function EmployeeHome({
       Icon: IconClipboardCheck,
     },
     {
+      key: "zpl-labels",
+      label: "Etiquetas ZPL (Mercado Livre)",
+      desc: "Converter etiqueta Zebra p/ folha A4 em PDF, DOCX ou impressão comum",
+      Icon: IconPackage,
+    },
+    {
       key: "stock-map",
       label: "Mapa do estoque (2D & 3D)",
       desc: "Consultar ruas, produtos e visualizar o galpão",
