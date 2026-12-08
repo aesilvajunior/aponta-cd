@@ -102,6 +102,7 @@ export default function CommandPalette({
       { id: "nav-errors", type: "action", actionKey: "nav-errors", title: "Ir para Apontar erro", subtitle: "Registro de erro de separação", onSelect: () => onNavigate?.("errors-kiosk") },
       { id: "nav-schedules", type: "action", actionKey: "nav-schedules", title: "Ir para Agenda", subtitle: "Agendamentos de recebimento", onSelect: () => onNavigate?.("schedules") },
       { id: "nav-conference", type: "action", actionKey: "nav-conference", title: "Ir para Conferência", subtitle: "Mesa de conferência de pedidos", onSelect: () => onNavigate?.("conference") },
+      { id: "nav-meli-expedition", type: "action", actionKey: "nav-stock-scan", title: "Ir para Expedição Mercado Livre (Auto NF-e & Etiqueta)", subtitle: "Separar, faturar NF-e sem ERP e imprimir etiqueta em Folha A4 ou Zebra", onSelect: () => onNavigate?.("meli-expedition") },
       { id: "nav-zpl-labels", type: "action", actionKey: "nav-address-labels", title: "Ir para Etiquetas ZPL (Mercado Livre → A4)", subtitle: "Importar ZPL/ZIP e exportar em PDF, DOCX ou imprimir em folha A4", onSelect: () => onNavigate?.("zpl-labels") },
       { id: "nav-shortages", type: "action", actionKey: "nav-shortages", title: "Ir para Todas as faltas", subtitle: "Consulta de faltas de material", onSelect: () => onNavigate?.("shortages") },
       { id: "nav-transfer-shortages", type: "action", actionKey: "nav-shortages", title: "Ir para Faltas por transferência", subtitle: "Faltas em transferências AP/ZN", onSelect: () => onNavigate?.("transfer-shortages") },

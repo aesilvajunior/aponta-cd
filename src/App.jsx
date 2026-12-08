@@ -65,6 +65,7 @@ const StockScan = lazyWithRetry(() => import("./components/StockScan"));
 const StockMap3D = lazyWithRetry(() => import("./components/StockMap3D"));
 const AddressLabels = lazyWithRetry(() => import("./components/AddressLabels"));
 const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConverter"));
+const MeliExpeditionHub = lazyWithRetry(() => import("./components/MeliExpeditionHub"));
 
 function ScreenFallback() {
   return (
@@ -78,7 +79,12 @@ function ScreenFallback() {
 export default function App() {
   const { session, loading: authLoading } = useAuth();
 
-  const [tab, setTab] = useState("welcome");
+  const [tab, setTab] = useState(() => {
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("code")) {
+      return "meli-expedition";
+    }
+    return "welcome";
+  });
   const [isAdmin, setIsAdmin] = useState(false);
 
   // Roteamento simples por URL:
@@ -625,6 +631,9 @@ export default function App() {
           )}
           {tab === "zpl-labels" && (
             <ZplLabelConverter />
+          )}
+          {tab === "meli-expedition" && (
+            <MeliExpeditionHub />
           )}
 
           {/* ↓↓↓ Rotina do Líder (líder/gestor ou admin) ↓↓↓ */}

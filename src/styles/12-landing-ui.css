@@ -4575,11 +4575,45 @@
   margin: 0 0 22px;
 }
 
-.st-gradient-text {
-  background: linear-gradient(90deg, var(--st-primary), var(--st-secondary-container), var(--st-secondary));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.st-accent-text {
+  color: var(--st-secondary);
+}
+
+/* Estados de interação (Hallmark 26a/26b): foco visível, press e disabled nos controles da landing */
+.st-btn-primary:focus-visible,
+.st-btn-outline:focus-visible,
+.st-btn-cyan:focus-visible,
+.st-cta-primary:focus-visible,
+.st-cta-secondary:focus-visible,
+.st-bento-card:focus-visible,
+.st-nav a:focus-visible,
+.st-footer-col a:focus-visible,
+.st-footer-legal a:focus-visible,
+.st-brand-link:focus-visible {
+  outline: 2px solid var(--st-secondary-container);
+  outline-offset: 3px;
+}
+
+.st-btn-primary:active,
+.st-btn-cyan:active,
+.st-cta-primary:active,
+.st-cta-secondary:active {
+  transform: translateY(1px);
+}
+
+.st-btn-primary[aria-disabled="true"],
+.st-cta-primary[aria-disabled="true"],
+.st-cta-secondary:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.st-btn-primary span,
+.st-btn-outline span,
+.st-btn-cyan span,
+.st-cta-primary span,
+.st-cta-secondary span {
+  white-space: nowrap;
 }
 
 .st-hero-subtitle {
@@ -6342,4 +6376,44 @@
   .cp-telemetry-strip {
     display: none;
   }
+}
+
+
+/* ==================================================================
+   Expedição ML: estados de controle e rótulos curtos (Hallmark 26 e 49)
+   ================================================================== */
+.meli-hub .btn,
+.meli-hub .btn-small,
+.meli-hub .quick-filter-btn {
+  white-space: nowrap;
+}
+
+.meli-hub .btn:focus-visible,
+.meli-hub .btn-small:focus-visible,
+.meli-hub .quick-filter-btn:focus-visible,
+.meli-hub input:focus-visible,
+.meli-hub select:focus-visible,
+.meli-hub textarea:focus-visible,
+.meli-hub tr[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-2);
+  outline-offset: 2px;
+}
+
+.meli-hub .btn:active,
+.meli-hub .btn-small:active,
+.meli-hub .quick-filter-btn:active {
+  transform: translateY(1px);
+}
+
+.meli-hub .btn:disabled,
+.meli-hub .btn-small:disabled,
+.meli-hub .quick-filter-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.meli-hub th,
+.meli-hub label {
+  text-transform: none;
+  letter-spacing: 0;
 }

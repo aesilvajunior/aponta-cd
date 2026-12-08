@@ -93,6 +93,12 @@ export default function EmployeeHome({
       Icon: IconClipboardCheck,
     },
     {
+      key: "meli-expedition",
+      label: "Expedição ML (Auto NF-e)",
+      desc: "Separar, faturar NF-e sem ERP e imprimir etiqueta em A4 ou Zebra",
+      Icon: IconTruck,
+    },
+    {
       key: "zpl-labels",
       label: "Etiquetas ZPL (Mercado Livre)",
       desc: "Converter etiqueta Zebra p/ folha A4 em PDF, DOCX ou impressão comum",

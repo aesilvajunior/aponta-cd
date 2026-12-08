@@ -490,20 +490,9 @@ export default function LandingPage({
         <section id="topo" className="st-hero">
           <div className="st-hero-glow" aria-hidden="true" />
 
-          <div className="st-status-chip">
-            <span className="st-ping-wrap" aria-hidden="true">
-              <span className="st-ping-ring" />
-              <span className="st-ping-dot" />
-            </span>
-            <span>
-              Logística Especializada em Construção Civil &amp; Hidráulica
-              {activeOperatorsCount > 0 ? ` · ${activeOperatorsCount} Operadores Ativos` : ""}
-            </span>
-          </div>
-
           <h1 className="st-hero-title">
             O Único Sistema com{" "}
-            <span className="st-gradient-text">Controle Absoluto de Atividades</span>,
+            <span className="st-accent-text">Controle Absoluto de Atividades</span>,
             Picking 3D e Equipes para seu CD Hidráulico
           </h1>
 
@@ -625,10 +614,6 @@ export default function LandingPage({
         <section id="sobre-cd" className="st-section-alt">
           <div className="st-container">
             <div className="st-section-center">
-              <div className="st-badge-cyan">
-                <StIcon name="plumbing" size={15} />
-                <span>Diagnóstico do Setor</span>
-              </div>
               <h2 className="st-h2">
                 Por que o Mercado Hidráulico Exige uma Solução Dedicada?
               </h2>
@@ -689,7 +674,6 @@ export default function LandingPage({
           <div className="st-container">
             <div className="st-mod-head">
               <div>
-                <span className="st-kicker-primary">Engenharia Funcional</span>
                 <h2 className="st-h2">Módulos de Controle Absoluto</h2>
               </div>
               <p className="st-mod-sub">
@@ -743,7 +727,6 @@ export default function LandingPage({
                   <StIcon name="terminal" size={32} />
                 </div>
                 <div>
-                  <span className="st-kicker-cyan">Terminal do Colaborador</span>
                   <h4>Área do Funcionário &amp; Coletores Rugged</h4>
                   <p>
                     Acesso rápido otimizado para coletores Zebra, Honeywell e tablets de empilhadeira. Login seguro com código numérico ou crachá.
@@ -860,7 +843,7 @@ export default function LandingPage({
                 className="st-footer-terminal"
                 onClick={openEmployeeArea}
               >
-                Terminal Operacional →
+                Abrir terminal operacional
               </a>
             </div>
           </div>
