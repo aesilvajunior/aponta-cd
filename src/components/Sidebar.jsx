@@ -89,6 +89,7 @@ const SECTIONS = [
     accent: "#f59e0b",
     items: [
       { key: "checklist", label: "Checklist do CD", Icon: IconCheckSquare, requiresLeader: true },
+      { key: "lunch-control", label: "Controle de Almoço", Icon: IconClock, requiresLeader: true },
       { key: "rotation", label: "Rotação de tarefas", Icon: IconRotateCcw, requiresLeader: true },
       { key: "daily-routine", label: "Rotina do Líder", Icon: IconStar, requiresLeader: true },
     ],

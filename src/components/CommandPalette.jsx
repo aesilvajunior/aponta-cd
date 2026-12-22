@@ -118,6 +118,7 @@ export default function CommandPalette({
     if (isLeader || isAdmin) {
       items.push(
         { id: "nav-checklist", type: "action", actionKey: "nav-checklist", title: "Ir para Checklist do CD", subtitle: "Abertura e fechamento do turno", onSelect: () => onNavigate?.("checklist") },
+        { id: "nav-lunch-control", type: "action", actionKey: "nav-audit", title: "Ir para Controle de Almoço (1h16)", subtitle: "Registrar saídas, retornos e acompanhar atrasos da equipe", onSelect: () => onNavigate?.("lunch-control") },
         { id: "nav-rotation", type: "action", actionKey: "nav-rotation", title: "Ir para Rotação de tarefas", subtitle: "Limpezas e organizações", onSelect: () => onNavigate?.("rotation") },
         { id: "nav-daily-routine", type: "action", actionKey: "nav-checklist", title: "Ir para Rotina do Líder", subtitle: "Etapas diárias da liderança", onSelect: () => onNavigate?.("daily-routine") },
       );

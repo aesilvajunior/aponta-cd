@@ -1,7 +1,8 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
-import { missingConfig } from "./supabaseClient";
+import { missingConfig, supabase } from "./supabaseClient";
 import { useAuth } from "./context/AuthContext";
-import { isPushEnabled, notifyLateActivity } from "./lib/pushNotifications";
+import { isPushEnabled, notifyLateActivity, notifyLateLunch } from "./lib/pushNotifications";
+import { evaluateActiveLunch } from "./lib/lunchBreak";
 import { useAppData, DEFAULT_ALERT_THRESHOLD } from "./hooks/useAppData";
 import { startAutoSync } from "./lib/offlineSync";
 import { checkAdminSession, lockAdminSession } from "./lib/api";
@@ -9,7 +10,7 @@ import { lazyWithRetry } from "./lib/lazyWithRetry";
 import { registerServiceWorker } from "./lib/registerSW";
 import { useMediaQuery, MOBILE_QUERY } from "./hooks/useMediaQuery";
 import { fmtDate, shiftFor } from "./lib/format";
-import { IconCloudSun, IconSun, IconMapPin, IconLayers, IconHistory } from "./components/Icons";
+import { IconCloudSun, IconSun, IconMapPin, IconLayers, IconHistory, IconClock } from "./components/Icons";
 
 // Telas que todo mundo usa logo ao abrir: carregam junto com o app.
 import Sidebar from "./components/Sidebar";
@@ -66,6 +67,7 @@ const StockMap3D = lazyWithRetry(() => import("./components/StockMap3D"));
 const AddressLabels = lazyWithRetry(() => import("./components/AddressLabels"));
 const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConverter"));
 const MeliExpeditionHub = lazyWithRetry(() => import("./components/MeliExpeditionHub"));
+const LunchControl = lazyWithRetry(() => import("./components/LunchControl"));
 
 function ScreenFallback() {
   return (
@@ -121,6 +123,8 @@ export default function App() {
   const isMobile = useMediaQuery(MOBILE_QUERY);
   const [globalFilter, setGlobalFilter] = useState(null);
   const [profileOperator, setProfileOperator] = useState(null);
+  const [overdueLunches, setOverdueLunches] = useState([]);
+  const lunchAlertedRef = useRef(new Set());
 
   const {
     loaded, connectionError, actionError, usingDefaults, realtimeStatus,
@@ -270,6 +274,45 @@ export default function App() {
     }, 60 * 1000);
     return () => clearInterval(iv);
   }, [activeSessions, activities, alertThreshold]);
+
+  // Monitor global de almoço atrasado (> 1h16 sem tolerância) — exclusivo para Líder / Admin
+  useEffect(() => {
+    if (!session || !(isLeader || isAdmin)) {
+      setOverdueLunches([]);
+      return undefined;
+    }
+    let cancelled = false;
+    async function checkLunchOverdue() {
+      try {
+        const { data } = await supabase
+          .from("lunch_breaks")
+          .select("id, operator_code, operator_name, start_time, allowed_minutes, status")
+          .eq("status", "in_progress");
+        if (cancelled) return;
+        const now = Date.now();
+        const late = [];
+        for (const r of data || []) {
+          const ev = evaluateActiveLunch(r, now);
+          if (ev.isOverdue) {
+            late.push({ ...r, exceededSec: ev.exceededSec });
+            if (!lunchAlertedRef.current.has(r.id)) {
+              lunchAlertedRef.current.add(r.id);
+              notifyLateLunch(r, ev.exceededSec, () => setTab("lunch-control"));
+            }
+          }
+        }
+        setOverdueLunches(late);
+      } catch {
+        /* silencia se offline */
+      }
+    }
+    checkLunchOverdue();
+    const iv = setInterval(checkLunchOverdue, 30 * 1000);
+    return () => {
+      cancelled = true;
+      clearInterval(iv);
+    };
+  }, [session, isLeader, isAdmin]);
 
   useEffect(() => {
     function onKeyDown(e) {
@@ -496,6 +539,27 @@ export default function App() {
 
         {actionError && <div className="alert-card alert-danger">{actionError}</div>}
 
+        {(isLeader || isAdmin) && overdueLunches.length > 0 && tab !== "lunch-control" && (
+          <div className="lunch-global-alert" role="alert">
+            <div className="lunch-global-alert-left">
+              <IconClock size={17} />
+              <span>
+                <strong>Almoço excedido (&gt; 1h16):</strong>{" "}
+                {overdueLunches
+                  .map((l) => `${l.operator_name} (+${Math.ceil(l.exceededSec / 60)} min)`)
+                  .join(", ")}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn-small"
+              onClick={() => setTab("lunch-control")}
+            >
+              Abrir Controle de Almoço
+            </button>
+          </div>
+        )}
+
         <Suspense fallback={<ScreenFallback />}>
         {isMapTab && (
           <div className="card" style={{ padding: "10px 14px", marginBottom: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
@@ -636,12 +700,20 @@ export default function App() {
             <MeliExpeditionHub />
           )}
 
-          {/* ↓↓↓ Rotina do Líder (líder/gestor ou admin) ↓↓↓ */}
+          {/* ↓↓↓ Rotina do Líder e Controle de Almoço (líder/gestor ou admin) ↓↓↓ */}
           {tab === "daily-routine" && (isLeader || isAdmin) && (
             <DailyRoutine currentOperator={currentOperator} onOpenScanTask={goScanTask} />
           )}
+          {tab === "lunch-control" && (isLeader || isAdmin) && (
+            <LunchControl
+              operators={operators}
+              activeSessions={activeSessions}
+              currentOperator={currentOperator}
+              isAdmin={isAdmin}
+            />
+          )}
 
-          {(adminTabs.includes(tab) || ((tab === "checklist" || tab === "rotation" || tab === "daily-routine") && !isLeader)) && !isAdmin && (
+          {(adminTabs.includes(tab) || ((tab === "checklist" || tab === "rotation" || tab === "daily-routine" || tab === "lunch-control") && !isLeader)) && !isAdmin && (
             <AdminGate onUnlock={() => setIsAdmin(true)} />
           )}
 

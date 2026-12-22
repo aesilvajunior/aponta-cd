@@ -6,6 +6,7 @@ import {
   IconClipboardCheck,
   IconCheckSquare,
   IconCalendar,
+  IconClock,
   IconMapPin,
   IconPackage,
   IconRotateCcw,
@@ -156,6 +157,12 @@ export default function EmployeeHome({
         label: "Checklist do CD",
         desc: "Abertura e fechamento operacional do galpão",
         Icon: IconCheckSquare,
+      },
+      {
+        key: "lunch-control",
+        label: "Controle de Almoço (1h16)",
+        desc: "Registrar saída, retorno e acompanhar atrasos da equipe",
+        Icon: IconClock,
       },
       {
         key: "rotation",

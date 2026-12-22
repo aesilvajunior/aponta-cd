@@ -126,6 +126,23 @@ export function notifySlaBottleneck(alert, onOpen) {
   );
 }
 
+export function notifyLateLunch(record, exceededSeconds, onOpen) {
+  if (!record) return;
+  const mins = Math.max(1, Math.ceil(exceededSeconds / 60));
+  showLocalNotification(
+    "Almoço excedido (1h16)",
+    `${record.operator_name} passou ${mins} min do limite de 1h16 sem registrar retorno.`,
+    {
+      tag: `lunch-late-${record.id}`,
+      requireInteraction: true,
+      onClick: () => {
+        window.focus();
+        if (onOpen) onOpen(record);
+      },
+    }
+  );
+}
+
 function formatSeconds(s) {
   const h = Math.floor(s / 3600);
   const m = Math.floor((s % 3600) / 60);
