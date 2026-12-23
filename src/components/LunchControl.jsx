@@ -26,6 +26,7 @@ import {
   IconVolume2,
   IconTrash,
   IconUsers,
+  IconPlus,
 } from "./Icons";
 
 function playLunchAlertBeep() {
@@ -71,6 +72,17 @@ export default function LunchControl({
   const [manualModal, setManualModal] = useState(null); // { mode: "start"|"end", operator?, record? }
   const [manualTime, setManualTime] = useState(() => nowTimeInput());
   const [manualNotes, setManualNotes] = useState("");
+
+  // Modal de lançamento manual completo (escolher funcionário, data, saída e opcional retorno)
+  const [fullManualOpen, setFullManualOpen] = useState(false);
+  const [manualOpCode, setManualOpCode] = useState("");
+  const [manualDate, setManualDate] = useState(() => todayLocalISODate());
+  const [manualStartTime, setManualStartTime] = useState(() => nowTimeInput());
+  const [manualHasReturned, setManualHasReturned] = useState(false);
+  const [manualEndTime, setManualEndTime] = useState(() => nowTimeInput());
+  const [manualFullNotes, setManualFullNotes] = useState("");
+  const [manualFormError, setManualFormError] = useState("");
+  const [submittingManual, setSubmittingManual] = useState(false);
 
   // Feedback imediato após lançar saída ou retorno
   const [feedback, setFeedback] = useState(null); // { tone: "ok"|"warn"|"danger", title, detail }
@@ -155,10 +167,12 @@ export default function LunchControl({
     [operators]
   );
 
-  const partTimeCount = useMemo(
-    () => (operators || []).filter((o) => o.active !== false && !isEligibleForLunch(o)).length,
+  const partTimeOperators = useMemo(
+    () => (operators || []).filter((o) => o.active !== false && !isEligibleForLunch(o)),
     [operators]
   );
+
+  const partTimeCount = partTimeOperators.length;
 
   const activeLunches = useMemo(
     () =>
@@ -381,6 +395,173 @@ export default function LunchControl({
     if (next) playLunchAlertBeep();
   }
 
+  function openFullManualModal() {
+    const firstAvailable =
+      eligibleOperators.find((op) => !activeLunchCodes.has(String(op.code))) ||
+      eligibleOperators[0] ||
+      partTimeOperators[0];
+    setManualOpCode(firstAvailable ? String(firstAvailable.code) : "");
+    setManualDate(todayLocalISODate());
+    setManualStartTime(nowTimeInput());
+    setManualHasReturned(false);
+    setManualEndTime(nowTimeInput());
+    setManualFullNotes("");
+    setManualFormError("");
+    setFullManualOpen(true);
+  }
+
+  const fullManualPreview = useMemo(() => {
+    if (!fullManualOpen || !manualStartTime || !manualDate) return null;
+    const startIso = timeInputToIso(manualStartTime, manualDate);
+    if (!startIso) return null;
+    const expectedIso = computeExpectedEnd(startIso, LUNCH_ALLOWED_MINUTES);
+    if (!manualHasReturned) {
+      return {
+        mode: "in_progress",
+        tone: "ok",
+        headline: `Limite de retorno: ${fmtClockHM(expectedIso)}`,
+        detail: `Saída às ${fmtClockHM(startIso)} · 1h16 exatos sem tolerância.`,
+      };
+    }
+    if (!manualEndTime) return null;
+    const endIso = timeInputToIso(manualEndTime, manualDate);
+    if (!endIso || new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+      return {
+        mode: "invalid",
+        tone: "danger",
+        headline: "Horário de retorno inválido",
+        detail: "O horário de retorno precisa ser posterior ao horário de saída.",
+      };
+    }
+    const res = evaluateLunchReturn(startIso, endIso, LUNCH_ALLOWED_MINUTES);
+    return {
+      mode: "completed",
+      tone: res.status === "exceeded" ? "danger" : res.status === "early" ? "warn" : "ok",
+      headline: res.headline,
+      detail: `${res.detail} (Saída ${fmtClockHM(startIso)} · Retorno ${fmtClockHM(endIso)})`,
+    };
+  }, [fullManualOpen, manualDate, manualStartTime, manualHasReturned, manualEndTime]);
+
+  async function handleFullManualSubmit(e) {
+    e.preventDefault();
+    setManualFormError("");
+
+    const op = (operators || []).find((o) => String(o.code) === String(manualOpCode));
+    if (!op) {
+      setManualFormError("Selecione um funcionário para lançar o almoço.");
+      return;
+    }
+
+    const workDate = manualDate || todayLocalISODate();
+    const startIso = timeInputToIso(manualStartTime, workDate);
+    if (!startIso) {
+      setManualFormError("Informe um horário de saída válido.");
+      return;
+    }
+
+    if (!manualHasReturned && activeLunchCodes.has(String(op.code))) {
+      setManualFormError(
+        `${op.name} já está com almoço em andamento. Finalize o atual ou marque "Já retornou do almoço".`
+      );
+      return;
+    }
+
+    const expectedIso = computeExpectedEnd(startIso, LUNCH_ALLOWED_MINUTES);
+    const notesClean = manualFullNotes.trim() || null;
+
+    setSubmittingManual(true);
+    try {
+      if (!manualHasReturned) {
+        const row = {
+          operator_code: String(op.code),
+          operator_name: op.name,
+          shift: op.shift || shiftFor(new Date(startIso)),
+          work_date: workDate,
+          start_time: startIso,
+          expected_end_time: expectedIso,
+          allowed_minutes: LUNCH_ALLOWED_MINUTES,
+          status: "in_progress",
+          notes: notesClean,
+          started_by: leaderName,
+          adjusted_manually: true,
+          updated_at: new Date().toISOString(),
+        };
+
+        const { data, error } = await supabase
+          .from("lunch_breaks")
+          .insert(row)
+          .select("*")
+          .single();
+
+        if (error) {
+          setManualFormError(error.message);
+          return;
+        }
+
+        setRecords((prev) => [data, ...prev]);
+        setFeedback({
+          tone: "ok",
+          title: `Almoço lançado manualmente: ${op.name}`,
+          detail: `Saiu às ${fmtClockHM(startIso)} — retorno limite às ${fmtClockHM(expectedIso)} (1h16 exatos).`,
+        });
+      } else {
+        const endIso = timeInputToIso(manualEndTime, workDate);
+        if (!endIso || new Date(endIso).getTime() <= new Date(startIso).getTime()) {
+          setManualFormError("O horário de retorno precisa ser posterior ao horário de saída.");
+          return;
+        }
+
+        const result = evaluateLunchReturn(startIso, endIso, LUNCH_ALLOWED_MINUTES);
+        const row = {
+          operator_code: String(op.code),
+          operator_name: op.name,
+          shift: op.shift || shiftFor(new Date(startIso)),
+          work_date: workDate,
+          start_time: startIso,
+          expected_end_time: expectedIso,
+          end_time: endIso,
+          allowed_minutes: LUNCH_ALLOWED_MINUTES,
+          duration_seconds: result.durationSeconds,
+          exceeded_seconds: result.exceededSeconds,
+          status: result.status,
+          notes: notesClean,
+          started_by: leaderName,
+          ended_by: leaderName,
+          adjusted_manually: true,
+          updated_at: new Date().toISOString(),
+        };
+
+        const { data, error } = await supabase
+          .from("lunch_breaks")
+          .insert(row)
+          .select("*")
+          .single();
+
+        if (error) {
+          setManualFormError(error.message);
+          return;
+        }
+
+        setRecords((prev) => [data, ...prev]);
+        const tone =
+          result.status === "exceeded"
+            ? "danger"
+            : result.status === "early"
+            ? "warn"
+            : "ok";
+        setFeedback({
+          tone,
+          title: `${op.name} (lançamento manual): ${result.headline}`,
+          detail: `${result.detail} (Saída ${fmtClockHM(startIso)} · Retorno ${fmtClockHM(endIso)})`,
+        });
+      }
+
+      setFullManualOpen(false);
+    } finally {
+      setSubmittingManual(false);
+    }
+  }
+
   function handleManualSubmit(e) {
     e.preventDefault();
     if (!manualModal) return;
@@ -455,6 +636,15 @@ export default function LunchControl({
         </div>
 
         <div className="lunch-header-actions">
+          <button
+            type="button"
+            className="btn btn-primary btn-sm"
+            onClick={openFullManualModal}
+          >
+            <IconPlus size={14} />
+            <span>Lançar almoço manual</span>
+          </button>
+
           <button
             type="button"
             className="btn btn-secondary btn-sm"
@@ -864,6 +1054,182 @@ export default function LunchControl({
           )}
         </aside>
       </div>
+
+      {/* Modal de lançamento manual completo */}
+      {fullManualOpen && (
+        <div
+          className="br-modal-backdrop"
+          onClick={() => !submittingManual && setFullManualOpen(false)}
+        >
+          <div
+            className="card lunch-modal lunch-modal--wide"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="lunch-full-manual-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 id="lunch-full-manual-title">Lançar almoço manual</h3>
+            <p className="lunch-sub">
+              Selecione o funcionário e informe o horário real de saída (e retorno, se já voltou).
+            </p>
+
+            <form onSubmit={handleFullManualSubmit} className="lunch-modal-form">
+              <div>
+                <label htmlFor="lunch-full-op">Funcionário</label>
+                <select
+                  id="lunch-full-op"
+                  className="field"
+                  required
+                  value={manualOpCode}
+                  onChange={(e) => {
+                    setManualOpCode(e.target.value);
+                    setManualFormError("");
+                  }}
+                >
+                  <option value="" disabled>
+                    Selecione o colaborador…
+                  </option>
+                  <optgroup label="Jornada Integral (regra 1h16)">
+                    {eligibleOperators
+                      .slice()
+                      .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")))
+                      .map((op) => {
+                        const isOut = activeLunchCodes.has(String(op.code));
+                        return (
+                          <option key={op.code} value={op.code}>
+                            {op.name} ({op.code}){isOut ? " — em almoço" : ""}
+                          </option>
+                        );
+                      })}
+                  </optgroup>
+                  {partTimeOperators.length > 0 && (
+                    <optgroup label="Meio período (exceção)">
+                      {partTimeOperators
+                        .slice()
+                        .sort((a, b) => String(a.name || "").localeCompare(String(b.name || "")))
+                        .map((op) => (
+                          <option key={op.code} value={op.code}>
+                            {op.name} ({op.code}) · {op.schedule || op.shift}
+                          </option>
+                        ))}
+                    </optgroup>
+                  )}
+                </select>
+              </div>
+
+              <div className="lunch-modal-mode" role="group" aria-label="Situação do almoço">
+                <button
+                  type="button"
+                  className={`lunch-mode-btn${!manualHasReturned ? " is-active" : ""}`}
+                  onClick={() => {
+                    setManualHasReturned(false);
+                    setManualFormError("");
+                  }}
+                >
+                  Ainda está no almoço
+                </button>
+                <button
+                  type="button"
+                  className={`lunch-mode-btn${manualHasReturned ? " is-active" : ""}`}
+                  onClick={() => {
+                    setManualHasReturned(true);
+                    setManualFormError("");
+                  }}
+                >
+                  Já retornou do almoço
+                </button>
+              </div>
+
+              <div className="lunch-modal-grid">
+                <div>
+                  <label htmlFor="lunch-full-date">Data</label>
+                  <input
+                    id="lunch-full-date"
+                    type="date"
+                    className="field"
+                    required
+                    value={manualDate}
+                    onChange={(e) => setManualDate(e.target.value)}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="lunch-full-start">Horário de saída</label>
+                  <input
+                    id="lunch-full-start"
+                    type="time"
+                    className="field"
+                    required
+                    value={manualStartTime}
+                    onChange={(e) => setManualStartTime(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {manualHasReturned && (
+                <div>
+                  <label htmlFor="lunch-full-end">Horário de retorno</label>
+                  <input
+                    id="lunch-full-end"
+                    type="time"
+                    className="field"
+                    required
+                    value={manualEndTime}
+                    onChange={(e) => setManualEndTime(e.target.value)}
+                  />
+                </div>
+              )}
+
+              {fullManualPreview && (
+                <div className={`lunch-modal-preview is-${fullManualPreview.tone}`}>
+                  <strong>{fullManualPreview.headline}</strong>
+                  <span>{fullManualPreview.detail}</span>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="lunch-full-notes">Observação (opcional)</label>
+                <input
+                  id="lunch-full-notes"
+                  type="text"
+                  className="field"
+                  placeholder="Ex.: saiu sem avisar na hora, lançamento retroativo…"
+                  value={manualFullNotes}
+                  onChange={(e) => setManualFullNotes(e.target.value)}
+                />
+              </div>
+
+              {manualFormError && (
+                <div role="alert" className="lunch-modal-error">
+                  {manualFormError}
+                </div>
+              )}
+
+              <div className="lunch-modal-actions">
+                <button
+                  type="button"
+                  className="btn-small"
+                  disabled={submittingManual}
+                  onClick={() => setFullManualOpen(false)}
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  className="btn btn-primary btn-sm"
+                  disabled={submittingManual || fullManualPreview?.mode === "invalid"}
+                >
+                  {submittingManual
+                    ? "Salvando…"
+                    : manualHasReturned
+                    ? "Registrar almoço completo"
+                    : "Iniciar contagem de 1h16"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* Modal de ajuste de horário / observação */}
       {manualModal && (

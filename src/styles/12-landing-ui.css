@@ -6833,6 +6833,10 @@
   padding: 22px;
 }
 
+.lunch-modal--wide {
+  max-width: 480px;
+}
+
 .lunch-modal h3 {
   margin: 0 0 4px;
   font-size: 17px;
@@ -6850,6 +6854,82 @@
   font-size: 12px;
   font-weight: 600;
   margin-bottom: 4px;
+}
+
+.lunch-modal-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+@media (max-width: 480px) {
+  .lunch-modal-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.lunch-modal-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+}
+
+.lunch-mode-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 8px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease;
+}
+
+.lunch-mode-btn.is-active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.lunch-modal-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+
+.lunch-modal-preview.is-ok {
+  border-color: var(--success);
+  background: var(--success-soft);
+}
+
+.lunch-modal-preview.is-warn {
+  border-color: var(--warning);
+  background: var(--warning-soft);
+}
+
+.lunch-modal-preview.is-danger {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.lunch-modal-error {
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  border: 1px solid var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 .lunch-modal-actions {
