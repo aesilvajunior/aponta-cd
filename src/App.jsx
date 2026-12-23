@@ -593,14 +593,12 @@ export default function App() {
               <kbd className="pui-kbd">Ctrl K</kbd>
             </button>
 
-            <span className="pui-clock-pill" style={{ padding: "5px 11px", fontSize: 12 }}>
+            <span className="pui-clock-pill">
               {isMorningNow ? <IconCloudSun size={13} /> : <IconSun size={13} />}
               <span>Turno {shiftFor(new Date())}</span>
               <span style={{ opacity: 0.45 }}>·</span>
               <span>{fmtDate(new Date())}</span>
             </span>
-
-            <ThemeToggle compact />
           </div>
         </div>
         {import.meta.env.VITE_APP_ENV && import.meta.env.VITE_APP_ENV !== "production" && (

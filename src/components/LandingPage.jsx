@@ -1,64 +1,47 @@
 import React, { useEffect, useRef, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import BrandMark from "./BrandMark";
+import { StatusBadge } from "./ui/StateBlock";
 import {
   IconTv,
   IconChevronRight,
   IconLock,
   IconCheck,
-  IconActivity,
-  IconMapPin,
-  IconTruck,
-  IconClock,
 } from "./Icons";
 
-const PRODUCT_SHOWCASE = [
+const MODULES = [
   {
+    num: "01",
     id: "apontamento",
-    title: "Apontamento de piso em segundos",
-    desc: "Separação, conferência e registro de erros por código numérico, com fila offline que sincroniza sozinha quando o Wi-Fi volta.",
-    snippetLeft: "OP-073 · Separação",
-    snippetRight: "14m 22s · Ativo",
+    title: "Apontamento de atividades e erros",
+    desc: "Separação, conferência, recebimento e ocorrências por código numérico ou leitor de crachá, com fila offline que sincroniza ao reconectar.",
     cta: "Abrir apontamento",
-    Icon: IconActivity,
     action: "employee",
   },
   {
+    num: "02",
     id: "mapas-picking",
-    title: "Planta 2D e 3D sincronizada",
-    desc: "Endereçamento compacto por rua, coluna e nível com busca instantânea de SKU e rotação 360° da planta real do galpão.",
-    snippetLeft: "END 1C1105EA · Rua C",
-    snippetRight: "Nível 1 · Ativo",
-    cta: "Abrir mapa do estoque",
-    Icon: IconMapPin,
+    title: "Planta do estoque em 2D e 3D",
+    desc: "Endereçamento compacto por rua, coluna e nível (ex.: 1C1105EA) com busca de produto e visualização sincronizada do galpão.",
+    cta: "Abrir mapa",
     action: "map3d",
   },
   {
+    num: "03",
     id: "etiquetas-ml",
-    title: "Expedição Mercado Livre e ZPL",
-    desc: "Faturamento NF-e integrado sem depender de passos manuais no ERP e conversão nativa de etiquetas ZPL para folha A4 (PDF ou DOCX).",
-    snippetLeft: "ML #200002004271 · NF-e",
-    snippetRight: "ZPL → A4 pronto",
+    title: "Expedição Mercado Livre e etiquetas ZPL",
+    desc: "Separação com endereço do CD, faturamento NF-e sem etapas manuais no ERP e conversão de etiquetas ZPL para folha A4 (PDF ou DOCX).",
     cta: "Abrir expedição",
-    Icon: IconTruck,
     action: "employee",
   },
   {
+    num: "04",
     id: "almoco-tv",
     title: "Controle de almoço 1h16 e Painel TV",
-    desc: "Acompanhamento exato de 76 minutos sem tolerância com alerta automático para líderes e exibição ao vivo na TV da expedição.",
-    snippetLeft: "Limite 1h16 · 0 tolerância",
-    snippetRight: "Realtime ativo",
+    desc: "Acompanhamento de intervalo sem tolerância com alerta imediato ao líder e monitor público em tempo real para a expedição.",
     cta: "Abrir Painel TV",
-    Icon: IconClock,
     action: "tv",
   },
-];
-
-const MINI_RACKS = [
-  "1A01", "1A02", "1A03", "1A04", "1A05", "1A06",
-  "1B01", "1B02", "1B03", "1B04", "1B05", "1B06",
-  "1C01", "1C02", "1C05", "1C06", "1C07", "1C08",
 ];
 
 export default function LandingPage({
@@ -80,8 +63,6 @@ export default function LandingPage({
   const [shake, setShake] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [empFieldsUnlocked, setEmpFieldsUnlocked] = useState(false);
-  const [previewTab, setPreviewTab] = useState("operacao"); // "operacao" | "planta" | "almoco"
-  const [selectedRack, setSelectedRack] = useState("1C05");
   const inputRef = useRef(null);
 
   const isOperatorGate = mode === "operator";
@@ -302,30 +283,30 @@ export default function LandingPage({
   }
 
   return (
-    <div className={`pui-landing ${isAuthenticated ? "is-embedded" : ""}`}>
-      {/* ============ HEADER ============ */}
+    <div className={`ed-page ${isAuthenticated ? "is-embedded" : ""}`}>
+      {/* ============ CABEÇALHO EDITORIAL ============ */}
       {!isAuthenticated && (
-        <header className="pui-header">
-          <div className="pui-header-inner">
+        <header className="ed-header">
+          <div className="ed-header-inner">
             <a href="#topo" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
               <BrandMark variant="lockup" />
             </a>
 
-            <nav className="pui-nav" aria-label="Navegação principal">
-              <a href="#topo">Visão geral</a>
+            <nav className="ed-nav" aria-label="Navegação principal">
               <a href="#modulos">Módulos</a>
+              <a href="#estados">Leitura de status</a>
               <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
             </nav>
 
-            <div className="pui-header-actions">
+            <div className="ed-header-actions">
               <ThemeToggle compact showColors={false} />
               <a
                 href="/funcionario"
-                className="pui-btn pui-btn-primary"
+                className="ed-btn ed-btn-primary"
                 onClick={openEmployeeArea}
               >
                 <span>Área do Funcionário</span>
-                <IconChevronRight size={15} />
+                <IconChevronRight size={16} />
               </a>
             </div>
           </div>
@@ -333,324 +314,190 @@ export default function LandingPage({
       )}
 
       <main>
-        {/* ============ HERO + LIVE PRODUCT FRAME ============ */}
-        <section id="topo" className="pui-hero">
-          <div className="pui-wrap pui-hero-grid">
-            <div>
-              <div className="pui-eyebrow">
-                <span className="pui-eyebrow-dot" aria-hidden="true" />
-                <span>Operação em tempo real · CD Logística</span>
-              </div>
+        {/* ============ HERO EDITORIAL ============ */}
+        <section id="topo" className="ed-hero">
+          <div className="ed-container">
+            <div className="ed-kicker">Aponta CD · Operação de Centro de Distribuição</div>
 
-              <h1 className="pui-h1">
-                Controle operacional de ponta a ponta no piso do galpão.
-              </h1>
-
-              <p className="pui-lead">
-                Apontamento por código, planta 2D/3D sincronizada, expedição Mercado Livre com
-                etiquetas ZPL em folha A4 e controle exato de almoço em uma única interface rápida.
-              </p>
-
-              <div className="pui-hero-cta">
-                <a
-                  href="/funcionario"
-                  className="pui-btn pui-btn-primary pui-btn-lg"
-                  onClick={openEmployeeArea}
-                >
-                  <span>Área do Funcionário</span>
-                  <IconChevronRight size={17} />
-                </a>
-
-                {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
-                  <>
-                    <button type="button" className="pui-btn pui-btn-tonal pui-btn-lg" onClick={onOpenMap2D}>
-                      Mapa 2D
-                    </button>
-                    <button type="button" className="pui-btn pui-btn-tonal pui-btn-lg" onClick={onOpenMap3D}>
-                      Mapa 3D
-                    </button>
-                  </>
-                ) : (
-                  <a
-                    href="/tv"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="pui-btn pui-btn-tonal pui-btn-lg"
-                  >
-                    <IconTv size={17} />
-                    <span>Abrir Painel TV</span>
-                  </a>
-                )}
-              </div>
-
-              <div className="pui-hero-footnote">
-                {activeOperatorsCount > 0 && (
-                  <span><strong>{activeOperatorsCount}</strong> colaboradores ativos</span>
-                )}
-                <span><strong>Offline-first</strong> com fila local</span>
-                <span><strong>1h16</strong> sem tolerância</span>
-              </div>
-            </div>
-
-            {/* Live interactive UI preview (real software interface, not AI stock image) */}
-            <div className="pui-app-frame" aria-label="Prévia interativa do Aponta CD">
-              <div className="pui-frame-bar">
-                <div className="pui-frame-dots" aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                </div>
-                <div className="pui-frame-tabs" role="tablist" aria-label="Módulos em destaque">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={previewTab === "operacao"}
-                    className={`pui-frame-tab ${previewTab === "operacao" ? "is-active" : ""}`}
-                    onClick={() => setPreviewTab("operacao")}
-                  >
-                    Operação
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={previewTab === "planta"}
-                    className={`pui-frame-tab ${previewTab === "planta" ? "is-active" : ""}`}
-                    onClick={() => setPreviewTab("planta")}
-                  >
-                    Planta 2D
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={previewTab === "almoco"}
-                    className={`pui-frame-tab ${previewTab === "almoco" ? "is-active" : ""}`}
-                    onClick={() => setPreviewTab("almoco")}
-                  >
-                    Almoço 1h16
-                  </button>
-                </div>
-              </div>
-
-              <div className="pui-frame-body">
-                {previewTab === "operacao" && (
-                  <>
-                    <div className="pui-frame-metrics">
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Equipe ativa</div>
-                        <div className="pui-frame-metric-val">
-                          {activeOperatorsCount > 0 ? activeOperatorsCount : 20}
-                        </div>
-                      </div>
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Sincronização</div>
-                        <div className="pui-frame-metric-val">Ao vivo</div>
-                      </div>
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Etiqueta ML</div>
-                        <div className="pui-frame-metric-val">ZPL → A4</div>
-                      </div>
-                    </div>
-
-                    <div className="pui-frame-list">
-                      <div className="pui-frame-row">
-                        <div className="pui-frame-row-left">
-                          <span className="pui-code-tag">SEP</span>
-                          <span>Separação · Pedido #487537</span>
-                        </div>
-                        <span className="pui-status-tag is-ok">Em andamento</span>
-                      </div>
-                      <div className="pui-frame-row">
-                        <div className="pui-frame-row-left">
-                          <span className="pui-code-tag">CONF</span>
-                          <span>Mesa de conferência · Fila ativa</span>
-                        </div>
-                        <span className="pui-status-tag is-accent">Sincronizado</span>
-                      </div>
-                      <div className="pui-frame-row">
-                        <div className="pui-frame-row-left">
-                          <span className="pui-code-tag">NF-e</span>
-                          <span>Expedição Mercado Livre · XML + ZPL</span>
-                        </div>
-                        <span className="pui-status-tag is-ok">Pronto A4</span>
-                      </div>
-                    </div>
-                  </>
-                )}
-
-                {previewTab === "planta" && (
-                  <>
-                    <div className="pui-frame-row">
-                      <div className="pui-frame-row-left">
-                        <span className="pui-code-tag">{selectedRack}EA</span>
-                        <span>Endereço selecionado no mapa do galpão</span>
-                      </div>
-                      <span className="pui-status-tag is-accent">Térreo · 2D/3D</span>
-                    </div>
-                    <div className="pui-mini-map" role="grid" aria-label="Prévia de endereços">
-                      {MINI_RACKS.map((rack) => (
-                        <button
-                          key={rack}
-                          type="button"
-                          className={`pui-mini-rack ${selectedRack === rack ? "is-hit" : ""}`}
-                          onClick={() => setSelectedRack(rack)}
-                        >
-                          {rack}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
-
-                {previewTab === "almoco" && (
-                  <>
-                    <div className="pui-frame-metrics">
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Regra</div>
-                        <div className="pui-frame-metric-val">1h16</div>
-                      </div>
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Tolerância</div>
-                        <div className="pui-frame-metric-val">0 min</div>
-                      </div>
-                      <div className="pui-frame-metric">
-                        <div className="pui-frame-metric-lbl">Acesso</div>
-                        <div className="pui-frame-metric-val">Líderes</div>
-                      </div>
-                    </div>
-
-                    <div className="pui-frame-list">
-                      <div className="pui-frame-row">
-                        <div className="pui-frame-row-left">
-                          <span className="pui-code-tag">12:00</span>
-                          <span>Retorno limite às 13:16 · Alerta automático</span>
-                        </div>
-                        <span className="pui-status-tag is-ok">No prazo</span>
-                      </div>
-                      <div className="pui-frame-row">
-                        <div className="pui-frame-row-left">
-                          <span className="pui-code-tag">MAN</span>
-                          <span>Lançamento retroativo com cálculo de excedente</span>
-                        </div>
-                        <span className="pui-status-tag is-warn">Auditado</span>
-                      </div>
-                    </div>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============ SPEC STRIP ============ */}
-        <section className="pui-spec-strip">
-          <div className="pui-wrap pui-spec-grid">
-            <div>
-              <div className="pui-spec-num">76 min</div>
-              <div className="pui-spec-label">
-                Controle de almoço sem tolerância para jornada integral, com notificação imediata ao líder.
-              </div>
-            </div>
-            <div>
-              <div className="pui-spec-num">1C1105EA</div>
-              <div className="pui-spec-label">
-                Endereçamento compacto integrado à planta 2D/3D e à folha de separação do Mercado Livre.
-              </div>
-            </div>
-            <div>
-              <div className="pui-spec-num">Offline-first</div>
-              <div className="pui-spec-label">
-                Apontamentos continuam salvos localmente se o Wi-Fi oscilar no galpão e sobem ao reconectar.
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============ PRODUCT SHOWCASE ============ */}
-        <section id="modulos" className="pui-section">
-          <div className="pui-wrap">
-            <div className="pui-section-head">
-              <h2 className="pui-h2">Módulos desenhados para o ritmo do CD</h2>
-              <p className="pui-sub">
-                Cada fluxo foi construído para reduzir cliques repetitivos na separação, conferência,
-                expedição e acompanhamento de turno.
-              </p>
-            </div>
-
-            <div className="pui-showcase-grid">
-              {PRODUCT_SHOWCASE.map((mod) => {
-                const ModIcon = mod.Icon;
-                return (
-                  <button
-                    key={mod.id}
-                    type="button"
-                    className="pui-showcase-card"
-                    onClick={() => handleModuleAction(mod)}
-                  >
-                    <div>
-                      <div className="pui-showcase-top">
-                        <span className="pui-showcase-icon" aria-hidden="true">
-                          <ModIcon size={18} />
-                        </span>
-                        <span className="pui-showcase-cta">
-                          <span>{mod.cta}</span>
-                          <IconChevronRight size={14} />
-                        </span>
-                      </div>
-                      <h3 className="pui-showcase-title">{mod.title}</h3>
-                      <p className="pui-showcase-desc">{mod.desc}</p>
-                    </div>
-
-                    <div className="pui-showcase-snippet">
-                      <span>{mod.snippetLeft}</span>
-                      <strong>{mod.snippetRight}</strong>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-
-        {/* ============ CLOSING CTA ============ */}
-        <section className="pui-closing">
-          <div className="pui-wrap">
-            <div className="pui-closing-box">
+            <div className="ed-hero-grid">
               <div>
-                <h2 className="pui-h2" style={{ marginBottom: 6 }}>Iniciar operação do turno</h2>
-                <p className="pui-sub">
-                  Entre com seu código numérico na Área do Funcionário ou abra o monitor da expedição.
+                <h1 className="ed-h1">
+                  Apontamento direto no piso do galpão, sem ruído.
+                </h1>
+
+                <p className="ed-lead">
+                  Separação, conferência, planta 2D/3D, expedição Mercado Livre e controle de
+                  almoço de 1h16 reunidos em uma interface pensada para leitura rápida à distância.
                 </p>
+
+                <div className="ed-cta-row">
+                  <a
+                    href="/funcionario"
+                    className="ed-btn ed-btn-primary ed-btn-lg"
+                    onClick={openEmployeeArea}
+                  >
+                    <span>Entrar na Área do Funcionário</span>
+                    <IconChevronRight size={18} />
+                  </a>
+
+                  {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
+                    <>
+                      <button type="button" className="ed-btn ed-btn-secondary ed-btn-lg" onClick={onOpenMap2D}>
+                        Mapa 2D
+                      </button>
+                      <button type="button" className="ed-btn ed-btn-secondary ed-btn-lg" onClick={onOpenMap3D}>
+                        Mapa 3D
+                      </button>
+                    </>
+                  ) : (
+                    <a
+                      href="/tv"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ed-btn ed-btn-secondary ed-btn-lg"
+                    >
+                      <IconTv size={18} />
+                      <span>Abrir Painel TV</span>
+                    </a>
+                  )}
+                </div>
               </div>
-              <div className="pui-hero-cta">
-                <a
-                  href="/funcionario"
-                  className="pui-btn pui-btn-primary pui-btn-lg"
-                  onClick={openEmployeeArea}
-                >
-                  <span>Área do Funcionário</span>
-                  <IconChevronRight size={17} />
-                </a>
-                <a
-                  href="/tv"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="pui-btn pui-btn-tonal pui-btn-lg"
-                >
-                  <IconTv size={17} />
-                  <span>Painel TV</span>
-                </a>
+
+              {/* Bloco de contraste tipográfico: números grandes, rótulos pequenos */}
+              <div className="ed-telemetry" aria-label="Resumo operacional">
+                <div className="ed-telemetry-row">
+                  <div>
+                    <div className="ed-label-sm">Equipe ativa cadastrada</div>
+                    <div className="ed-metric-value">
+                      {activeOperatorsCount > 0 ? activeOperatorsCount : 20}
+                    </div>
+                  </div>
+                  <StatusBadge status="done" label="Sincronizado" />
+                </div>
+
+                <div className="ed-telemetry-row">
+                  <div>
+                    <div className="ed-label-sm">Regra de intervalo</div>
+                    <div className="ed-metric-value">1h 16m</div>
+                  </div>
+                  <StatusBadge status="in_progress" label="Sem tolerância" />
+                </div>
+
+                <div className="ed-telemetry-row">
+                  <div>
+                    <div className="ed-label-sm">Padrão de endereçamento</div>
+                    <div className="ed-order-num">1C1105EA</div>
+                  </div>
+                  <StatusBadge status="pending" label="Offline-first" />
+                </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ MÓDULOS EM GRID EDITORIAL ============ */}
+        <section id="modulos" className="ed-section">
+          <div className="ed-container ed-section-grid">
+            <div>
+              <div className="ed-kicker">Operação integrada</div>
+              <h2 className="ed-h2">Quatro frentes que movem o turno</h2>
+              <p className="ed-sub">
+                Cada módulo mantém o fluxo que a equipe já usa, com foco em velocidade no coletor,
+                no celular e no computador da expedição.
+              </p>
+            </div>
+
+            <div className="ed-module-list">
+              {MODULES.map((mod) => (
+                <button
+                  key={mod.id}
+                  type="button"
+                  className="ed-module-row"
+                  onClick={() => handleModuleAction(mod)}
+                >
+                  <span className="ed-module-index">{mod.num}</span>
+                  <div>
+                    <h3 className="ed-module-title">{mod.title}</h3>
+                    <p className="ed-module-desc">{mod.desc}</p>
+                  </div>
+                  <span className="ed-module-arrow">
+                    <span>{mod.cta}</span>
+                    <IconChevronRight size={15} />
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ PADRÃO DE STATUS OPERACIONAIS ============ */}
+        <section id="estados" className="ed-section">
+          <div className="ed-container">
+            <div className="ed-kicker">Leitura inequívoca no piso</div>
+            <h2 className="ed-h2" style={{ marginBottom: 32 }}>
+              Um único padrão de status em todo o sistema
+            </h2>
+
+            <div className="ed-status-grid">
+              <div className="ed-status-col">
+                <StatusBadge status="pending" label="Pendente" />
+                <p>Pedidos na fila de separação, conferência ou itens aguardando envio offline.</p>
+              </div>
+              <div className="ed-status-col">
+                <StatusBadge status="in_progress" label="Em andamento" />
+                <p>Atividades abertas no cronômetro do operador ou intervalos de almoço ativos.</p>
+              </div>
+              <div className="ed-status-col">
+                <StatusBadge status="done" label="Concluído" />
+                <p>Separações finalizadas no prazo, etiquetas emitidas e retornos no horário.</p>
+              </div>
+              <div className="ed-status-col">
+                <StatusBadge status="divergence" label="Divergência" />
+                <p>Faltas de material, erros de separação ou atrasos acima de 1h16.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ FECHAMENTO ============ */}
+        <section className="ed-closing">
+          <div className="ed-container ed-closing-inner">
+            <div>
+              <div className="ed-kicker">Acesso rápido</div>
+              <h2 className="ed-h2" style={{ marginBottom: 0 }}>
+                Pronto para apontar o turno?
+              </h2>
+            </div>
+
+            <div className="ed-cta-row">
+              <a
+                href="/funcionario"
+                className="ed-btn ed-btn-primary ed-btn-lg"
+                onClick={openEmployeeArea}
+              >
+                <span>Área do Funcionário</span>
+                <IconChevronRight size={18} />
+              </a>
+              <a
+                href="/tv"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ed-btn ed-btn-secondary ed-btn-lg"
+              >
+                <IconTv size={18} />
+                <span>Painel TV</span>
+              </a>
             </div>
           </div>
         </section>
       </main>
 
-      {/* ============ FOOTER ============ */}
-      <footer className="pui-footer">
-        <div className="pui-wrap pui-footer-inner">
+      {/* ============ RODAPÉ ============ */}
+      <footer className="ed-footer">
+        <div className="ed-container ed-footer-inner">
           <span>© {currentYear} Aponta CD</span>
-          <div className="pui-footer-links">
-            <a href="#topo">Visão geral</a>
+          <div className="ed-footer-links">
+            <a href="#topo">Início</a>
             <a href="#modulos">Módulos</a>
             <a href="/funcionario" onClick={openEmployeeArea}>Área do Funcionário</a>
             <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>

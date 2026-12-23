@@ -1,6 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { fmtDuration, localISODate, todayLocalISODate } from "../lib/format";
-import { fmtClockHM } from "../lib/lunchBreak";
 import {
   IconActivity,
   IconAlertTriangle,
@@ -17,13 +16,28 @@ import {
   IconUsers,
   IconUser,
   IconTruck,
-  IconSearch,
 } from "./Icons";
 
 function getGreeting(hour) {
   if (hour < 12) return "Bom dia";
   if (hour < 18) return "Boa tarde";
   return "Boa noite";
+}
+
+function LogisticsGreetingBadge() {
+  return (
+    <span className="emp-logistics-anim" aria-hidden="true">
+      <svg viewBox="0 0 44 36" width="38" height="32">
+        {/* Esteira logística + caixa isométrica em movimento */}
+        <line x1="4" y1="29" x2="40" y2="29" stroke="var(--accent)" strokeWidth="2.5" strokeLinecap="round" strokeDasharray="4 4" className="iso-flow-path" />
+        <g className="iso-float-slow">
+          <polygon points="22,6 10,12 22,18 34,12" fill="var(--accent-2, #38bdf8)" />
+          <polygon points="22,18 10,12 10,23 22,29" fill="var(--accent, #4a7ba7)" />
+          <polygon points="22,18 34,12 34,23 22,29" fill="#1d356b" />
+        </g>
+      </svg>
+    </span>
+  );
 }
 
 export default function EmployeeHome({
@@ -33,320 +47,205 @@ export default function EmployeeHome({
   entries = [],
   activeSessions = [],
   onSelectTab,
-  onOpenCommandPalette,
 }) {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    const iv = setInterval(() => setNow(new Date()), 30000);
-    return () => clearInterval(iv);
-  }, []);
-
+  const now = new Date();
   const greeting = getGreeting(now.getHours());
   const firstName = (currentOperator?.name || "Operador").trim().split(/\s+/)[0];
-  const clockLabel = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-  const dateLabel = now.toLocaleDateString("pt-BR", {
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  });
 
   const myActive = useMemo(() => {
     if (!currentOperator) return null;
-    return (
-      (activeSessions || []).find(
-        (s) => String(s.operator_code) === String(currentOperator.code)
-      ) || null
-    );
+    return (activeSessions || []).find(
+      (s) => String(s.operator_code) === String(currentOperator.code)
+    ) || null;
   }, [activeSessions, currentOperator]);
 
-  const myTodayEntries = useMemo(() => {
-    if (!currentOperator) return [];
+  const myToday = useMemo(() => {
+    if (!currentOperator) return { count: 0, totalSec: 0 };
     const today = todayLocalISODate();
-    return (entries || []).filter(
+    const list = (entries || []).filter(
       (e) =>
         String(e.operator_code) === String(currentOperator.code) &&
         localISODate(e.start_time) === today
     );
+    return {
+      count: list.length,
+      totalSec: list.reduce((s, e) => s + (e.duration_seconds || 0), 0),
+    };
   }, [entries, currentOperator]);
 
-  const myTodayTotalSec = useMemo(
-    () => myTodayEntries.reduce((sum, e) => sum + (e.duration_seconds || 0), 0),
-    [myTodayEntries]
-  );
+  const primaryActions = [
+    {
+      key: "kiosk",
+      label: "Apontar atividade",
+      desc: myActive ? `Em andamento: ${myActive.activity}` : "Iniciar ou finalizar tarefa do turno",
+      Icon: IconActivity,
+      highlight: true,
+    },
+    {
+      key: "errors-kiosk",
+      label: "Apontar erro",
+      desc: "Registrar ocorrência ou divergência de separação",
+      Icon: IconAlertTriangle,
+    },
+    {
+      key: "conference",
+      label: "Conferência",
+      desc: "Conferir pedidos, transferências e fila da mesa",
+      Icon: IconClipboardCheck,
+    },
+    {
+      key: "meli-expedition",
+      label: "Expedição ML (Auto NF-e)",
+      desc: "Separar, faturar NF-e sem ERP e imprimir etiqueta em A4 ou Zebra",
+      Icon: IconTruck,
+    },
+    {
+      key: "zpl-labels",
+      label: "Etiquetas ZPL (Mercado Livre)",
+      desc: "Converter etiqueta Zebra p/ folha A4 em PDF, DOCX ou impressão comum",
+      Icon: IconPackage,
+    },
+    {
+      key: "stock-map",
+      label: "Mapa do estoque (2D & 3D)",
+      desc: "Consultar ruas, produtos e visualizar o galpão",
+      Icon: IconMapPin,
+    },
+    {
+      key: "stock-scan",
+      label: "Coletar endereços",
+      desc: "Bipar produtos e atualizar posições no estoque",
+      Icon: IconPackage,
+    },
+    {
+      key: "schedules",
+      label: "Agenda",
+      desc: "Recebimentos programados e janelas do dia",
+      Icon: IconCalendar,
+    },
+    {
+      key: "sales-query",
+      label: "Líder da equipe comercial",
+      desc: "Consultar carteiras, líderes e representantes",
+      Icon: IconUsers,
+    },
+    {
+      key: "my-profile",
+      label: "Meu perfil",
+      desc: "Sua produtividade, ranking, foto e personalização",
+      Icon: IconUser,
+    },
+    {
+      key: "badges",
+      label: isAdmin ? "Crachás da equipe" : "Meu crachá",
+      desc: isAdmin ? "Visualizar, editar, imprimir ou exportar crachás" : "Visualizar, imprimir ou exportar seu crachá em PDF",
+      Icon: IconStar,
+    },
+    {
+      key: "equipment",
+      label: "Equipamentos",
+      desc: "Consultar coletores, notebooks e responsáveis",
+      Icon: IconTruck,
+    },
+  ];
 
-  const teamActiveCount = (activeSessions || []).length;
-
-  const groups = useMemo(() => {
-    const list = [
+  // Tarefas restritas apenas a Gestor/Líder ou Admin
+  if (isLeader || isAdmin) {
+    primaryActions.push(
       {
-        title: "Operação do turno",
-        items: [
-          {
-            key: "kiosk",
-            label: "Apontar atividade",
-            desc: myActive ? `Ativa: ${myActive.activity}` : "Iniciar ou finalizar tarefa",
-            Icon: IconActivity,
-            primary: true,
-          },
-          {
-            key: "conference",
-            label: "Conferência",
-            desc: "Pedidos, transferências e fila",
-            Icon: IconClipboardCheck,
-          },
-          {
-            key: "meli-expedition",
-            label: "Expedição Mercado Livre",
-            desc: "Separação, NF-e e etiqueta",
-            Icon: IconTruck,
-          },
-          {
-            key: "zpl-labels",
-            label: "Etiquetas ZPL → A4",
-            desc: "Converter para PDF, DOCX ou A4",
-            Icon: IconPackage,
-          },
-          {
-            key: "errors-kiosk",
-            label: "Apontar erro",
-            desc: "Divergência de separação",
-            Icon: IconAlertTriangle,
-          },
-        ],
+        key: "checklist",
+        label: "Checklist do CD",
+        desc: "Abertura e fechamento operacional do galpão",
+        Icon: IconCheckSquare,
       },
       {
-        title: "Galpão e estoque",
-        items: [
-          {
-            key: "stock-map",
-            label: "Mapa do estoque (2D & 3D)",
-            desc: "Ruas, SKUs e planta interativa",
-            Icon: IconMapPin,
-          },
-          {
-            key: "stock-scan",
-            label: "Coletar endereços",
-            desc: "Bipar itens e atualizar posições",
-            Icon: IconPackage,
-          },
-          {
-            key: "schedules",
-            label: "Agenda de recebimentos",
-            desc: "Janelas e entregas do dia",
-            Icon: IconCalendar,
-          },
-          {
-            key: "equipment",
-            label: "Equipamentos",
-            desc: "Coletores, notebooks e responsáveis",
-            Icon: IconTruck,
-          },
-        ],
+        key: "lunch-control",
+        label: "Controle de Almoço (1h16)",
+        desc: "Registrar saída, retorno e acompanhar atrasos da equipe",
+        Icon: IconClock,
       },
-    ];
-
-    if (isLeader || isAdmin) {
-      const leaderItems = [
-        {
-          key: "lunch-control",
-          label: "Controle de Almoço (1h16)",
-          desc: "Saídas, retornos e alertas sem tolerância",
-          Icon: IconClock,
-          primary: true,
-        },
-        {
-          key: "checklist",
-          label: "Checklist do CD",
-          desc: "Abertura e fechamento do galpão",
-          Icon: IconCheckSquare,
-        },
-        {
-          key: "rotation",
-          label: "Rotação de tarefas",
-          desc: "Escala de organização do setor",
-          Icon: IconRotateCcw,
-        },
-        {
-          key: "daily-routine",
-          label: "Rotina do Líder",
-          desc: "Metas e inventário cíclico",
-          Icon: IconStar,
-        },
-      ];
-      if (isAdmin) {
-        leaderItems.push({
-          key: "panel",
-          label: "Indicadores",
-          desc: "Produtividade, filtros e exportações",
-          Icon: IconLayoutDashboard,
-        });
+      {
+        key: "rotation",
+        label: "Rotação de tarefas",
+        desc: "Escala de organização e limpeza do setor",
+        Icon: IconRotateCcw,
+      },
+      {
+        key: "daily-routine",
+        label: "Rotina do Líder",
+        desc: "Acompanhamento de metas e inventário cíclico",
+        Icon: IconStar,
       }
-      list.push({ title: "Liderança e gestão", items: leaderItems });
-    }
+    );
+  }
 
-    list.push({
-      title: "Pessoal e comercial",
-      items: [
-        {
-          key: "my-profile",
-          label: "Meu perfil",
-          desc: "Produtividade, ranking e foto",
-          Icon: IconUser,
-        },
-        {
-          key: "badges",
-          label: isAdmin ? "Crachás da equipe" : "Meu crachá",
-          desc: "Visualizar, imprimir ou exportar PDF",
-          Icon: IconStar,
-        },
-        {
-          key: "sales-query",
-          label: "Equipe comercial",
-          desc: "Carteiras, líderes e vendedores",
-          Icon: IconUsers,
-        },
-      ],
+  if (isAdmin) {
+    primaryActions.push({
+      key: "panel",
+      label: "Indicadores",
+      desc: "Painel completo de métricas, filtros e exportações",
+      Icon: IconLayoutDashboard,
     });
-
-    return list;
-  }, [myActive, isLeader, isAdmin]);
-
-  const recentEntries = myTodayEntries.slice(0, 5);
+  }
 
   return (
-    <div className="pui-cockpit anim-fade-up">
-      {/* Cabeçalho compacto de cockpit */}
-      <div className="pui-cockpit-head">
-        <div>
-          <h1 className="pui-cockpit-title">
-            {greeting}, {firstName}
-          </h1>
-          <p className="pui-cockpit-sub">
-            {currentOperator?.job_title || (isLeader ? "Liderança operacional" : "Operação logística")}
-            {currentOperator?.code ? ` · Código ${currentOperator.code}` : ""}
-          </p>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          {onOpenCommandPalette && (
-            <button
-              type="button"
-              className="pui-cmd-trigger"
-              onClick={onOpenCommandPalette}
-            >
-              <IconSearch size={13} />
-              <span>Busca rápida</span>
-              <kbd className="pui-kbd">Ctrl K</kbd>
-            </button>
-          )}
-          <span className="pui-clock-pill">
-            <IconClock size={13} />
-            <span>{dateLabel} · {clockLabel}</span>
+    <div className="emp-home anim-fade-up">
+      <div className="emp-home-hero">
+        <h1 className="emp-home-greeting">
+          <LogisticsGreetingBadge />
+          <span>
+            {greeting}, {firstName}.
           </span>
-        </div>
-      </div>
+        </h1>
 
-      {/* Faixa de atividade em andamento */}
-      {myActive && (
-        <div className="pui-active-banner">
-          <div>
-            <div style={{ fontSize: 11.5, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.05em", opacity: 0.85 }}>
-              Atividade em andamento
-            </div>
-            <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
-              {myActive.activity}
-              {myActive.order_number ? ` · Pedido ${myActive.order_number}` : ""}
-            </div>
-          </div>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={() => onSelectTab?.("kiosk")}
-          >
-            <span>Abrir apontamento</span>
-            <IconChevronRight size={14} />
-          </button>
-        </div>
-      )}
+        <p className="emp-home-sub">
+          O que você gostaria de fazer hoje?
+        </p>
 
-      {/* Métricas do turno em tabular-nums */}
-      <div className="pui-kpi-strip">
-        <div className="pui-kpi-card">
-          <div className="pui-kpi-lbl">Suas atividades hoje</div>
-          <div className="pui-kpi-val">{myTodayEntries.length}</div>
-        </div>
-        <div className="pui-kpi-card">
-          <div className="pui-kpi-lbl">Tempo apontado hoje</div>
-          <div className="pui-kpi-val">{fmtDuration(myTodayTotalSec)}</div>
-        </div>
-        <div className="pui-kpi-card">
-          <div className="pui-kpi-lbl">Status atual</div>
-          <div className="pui-kpi-val" style={{ fontSize: 16, marginTop: 8 }}>
-            {myActive ? "Em atividade" : "Disponível"}
-          </div>
-        </div>
-        <div className="pui-kpi-card">
-          <div className="pui-kpi-lbl">Operadores ativos no CD</div>
-          <div className="pui-kpi-val">{teamActiveCount}</div>
-        </div>
-      </div>
-
-      {/* Grupos de trabalho organizados por domínio */}
-      {groups.map((group) => (
-        <section key={group.title} className="pui-group">
-          <h2 className="pui-group-title">{group.title}</h2>
-          <div className="pui-group-grid">
-            {group.items.map(({ key, label, desc, Icon, primary }) => (
-              <button
-                key={key}
-                type="button"
-                className={`pui-action-tile ${primary ? "is-primary" : ""}`}
-                onClick={() => onSelectTab?.(key)}
-              >
-                <span className="pui-action-ico" aria-hidden="true">
-                  <Icon size={17} />
-                </span>
-                <span className="pui-action-meta">
-                  <span className="pui-action-name" style={{ display: "block" }}>{label}</span>
-                  <span className="pui-action-desc" style={{ display: "block" }}>{desc}</span>
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-      ))}
-
-      {/* Últimas atividades registradas hoje pelo colaborador */}
-      {recentEntries.length > 0 && (
-        <section className="pui-feed">
-          <div className="pui-feed-head">
-            <h2 className="pui-group-title" style={{ margin: 0 }}>
-              Seus registros recentes de hoje
-            </h2>
+        <div className="emp-home-status-row">
+          <span className="emp-home-chip">
+            <strong>{myToday.count}</strong> {myToday.count === 1 ? "atividade hoje" : "atividades hoje"}
+          </span>
+          <span className="emp-home-chip">
+            <strong>{fmtDuration(myToday.totalSec)}</strong> no turno
+          </span>
+          {myActive ? (
             <button
               type="button"
-              className="btn-small"
-              onClick={() => onSelectTab?.("my-profile")}
+              className="emp-home-chip emp-home-chip-live"
+              onClick={() => onSelectTab?.("kiosk")}
             >
-              Ver histórico completo
+              <span className="emp-live-dot" />
+              Em andamento: <strong>{myActive.activity}</strong> →
             </button>
-          </div>
-          <div className="pui-feed-rows">
-            {recentEntries.map((entry) => (
-              <div key={entry.id} className="pui-feed-row">
-                <div>
-                  <strong>{entry.activity}</strong>
-                  {entry.order_number ? ` · Pedido ${entry.order_number}` : ""}
-                </div>
-                <div className="tabular-nums" style={{ color: "var(--text-muted)", fontSize: 12 }}>
-                  {fmtClockHM(entry.start_time)} · {fmtDuration(entry.duration_seconds || 0)}
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+          ) : (
+            <span className="emp-home-chip">Pronto para iniciar</span>
+          )}
+        </div>
+      </div>
+
+      <div className="emp-home-grid">
+        {primaryActions.map(({ key, label, desc, Icon, highlight }, idx) => (
+          <button
+            key={key}
+            type="button"
+            className={`emp-action-card ${highlight ? "emp-action-primary" : ""}`}
+            style={{ animationDelay: `${idx * 35}ms` }}
+            onClick={() => onSelectTab?.(key)}
+          >
+            <div className="emp-action-top">
+              <span className="emp-action-icon">
+                <Icon size={20} />
+              </span>
+              <span className="emp-action-arrow">
+                <IconChevronRight size={15} />
+              </span>
+            </div>
+            <div className="emp-action-title">{label}</div>
+            <div className="emp-action-desc">{desc}</div>
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
