@@ -424,6 +424,11 @@
   box-shadow: none !important;
 }
 
+.br-code-input:focus::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+}
+
 .br-modal-card,
 .lunch-modal {
   border-radius: var(--md-sys-shape-2xl) !important;

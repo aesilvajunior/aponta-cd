@@ -199,7 +199,7 @@ export default function LandingPage({
                 type="text"
                 inputMode="numeric"
                 className="br-code-input"
-                placeholder="Ex.: 384"
+                placeholder="Digite seu código"
                 value={code}
                 readOnly={!empFieldsUnlocked}
                 onFocus={() => setEmpFieldsUnlocked(true)}
@@ -277,8 +277,7 @@ export default function LandingPage({
             </button>
           )}
 
-          <div className="br-operator-foot">
-            <span><IconCheck size={13} /> Teclado numérico</span>
+          <div className="br-operator-foot" style={{ justifyContent: "center" }}>
             <span><IconCheck size={13} /> Acesso protegido</span>
           </div>
         </div>
@@ -576,7 +575,7 @@ export default function LandingPage({
                   type="text"
                   inputMode="numeric"
                   className="br-code-input"
-                  placeholder="Ex.: 384"
+                  placeholder="Digite seu código"
                   value={code}
                   readOnly={!empFieldsUnlocked}
                   onFocus={() => setEmpFieldsUnlocked(true)}
@@ -657,8 +656,7 @@ export default function LandingPage({
               </button>
             )}
 
-            <div className="br-operator-foot">
-              <span><IconCheck size={13} /> Teclado numérico</span>
+            <div className="br-operator-foot" style={{ justifyContent: "center" }}>
               <span><IconCheck size={13} /> Acesso protegido</span>
             </div>
           </div>
