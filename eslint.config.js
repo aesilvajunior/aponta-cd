@@ -5,7 +5,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 
 export default [
   { linterOptions: { reportUnusedDisableDirectives: "off" } },
-  { ignores: ["dist/**", "node_modules/**", "public/sw.js"] },
+  { ignores: ["dist/**", "node_modules/**", "public/sw.js", ".agents/**", "supabase/functions/**"] },
   js.configs.recommended,
   {
     files: ["src/**/*.{js,jsx}"],
