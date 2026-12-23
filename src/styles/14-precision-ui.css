@@ -899,6 +899,79 @@
   }
 }
 
+/* ---------- 6. Usabilidade Operacional na Tela de Apontamento (CD) ---------- */
+.kiosk-field-scan {
+  font-family: var(--font-mono);
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-align: center;
+  min-height: 58px;
+}
+
+.kiosk-session-timer-value {
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(2.6rem, 6vw, 4rem) !important;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.kiosk-session-tag {
+  font-family: var(--font-mono);
+  font-size: 15px !important;
+  font-weight: 700 !important;
+}
+
+.kiosk-session-status-row {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.kiosk-distance-feedback {
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid transparent;
+}
+
+.kiosk-distance-feedback.is-error {
+  background: var(--status-alert-bg);
+  border-color: var(--status-alert);
+  color: var(--status-alert);
+}
+
+.kiosk-distance-feedback.is-ok {
+  background: var(--status-done-bg);
+  border-color: var(--status-done);
+  color: var(--status-done);
+}
+
+@media (max-width: 768px) {
+  .kiosk-btn,
+  .kiosk-toggle-btn,
+  .kiosk-activity-card,
+  .kiosk-error-card,
+  .kiosk-branch-card,
+  .kiosk-modal-choice {
+    min-height: 52px;
+  }
+
+  .kiosk-thumb-bar {
+    position: sticky;
+    bottom: 10px;
+    z-index: 20;
+    padding: 10px;
+    border-radius: 14px;
+    background: color-mix(in srgb, var(--ui-bg) 92%, transparent);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--ui-border);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn-small,

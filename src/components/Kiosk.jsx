@@ -24,6 +24,7 @@ import { useTheme } from "../context/ThemeContext";
 import ConfettiBurst from "./ConfettiBurst";
 import WelcomeScreen from "./WelcomeScreen";
 import KioskPrefsModal from "./KioskPrefsModal";
+import { StatusBadge, StateBlock } from "./ui/StateBlock";
 import {
   IconActivity,
   IconClipboardCheck,
@@ -127,6 +128,21 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
   const finishModalOpenRef = useRef(false);
   const mainContainerRef = useRef(null);
   const modalRef = useRef(null);
+  const orderNumberInputRef = useRef(null);
+  const transferNumberInputRef = useRef(null);
+  const supplierInputRef = useRef(null);
+
+  // Foco automático no campo de leitura (compatível com leitor de código de barras)
+  useEffect(() => {
+    if (!orderFormActivity || session) return;
+    if (orderFieldType === "fornecedor") {
+      supplierInputRef.current?.focus();
+    } else if (orderBranch === "transferencia") {
+      transferNumberInputRef.current?.focus();
+    } else if (orderBranch === "pedido" || orderBranch === "encaixe") {
+      orderNumberInputRef.current?.focus();
+    }
+  }, [orderFormActivity, orderFieldType, orderBranch, transferType, session]);
 
   useEffect(() => {
     if (!loggedOperator) return;
@@ -1072,11 +1088,22 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
               </div>
               <div className="kiosk-personal-card">
                 <span className="kiosk-personal-lbl">Status atual</span>
-                <strong className="kiosk-personal-val" style={{ color: session ? (paused ? "var(--warning)" : "var(--ok)") : "var(--accent)" }}>
-                  {session ? (paused ? "Em pausa" : "Em atividade") : "Disponível"}
-                </strong>
+                <div style={{ marginTop: 6 }}>
+                  <StatusBadge
+                    status={session ? (paused ? "pending" : "in_progress") : "done"}
+                    label={session ? (paused ? "Em pausa" : "Em atividade") : "Disponível"}
+                  />
+                </div>
               </div>
             </div>
+
+            {(!effectiveSession || isAdmin) && !session && activities.length === 0 && !orderFormActivity && (
+              <StateBlock
+                variant="empty"
+                title="Nenhuma atividade cadastrada"
+                detail='Peça ao administrador para cadastrar atividades em "Cadastros".'
+              />
+            )}
 
             {(!effectiveSession || isAdmin) && !session && activities.length > 0 && !orderFormActivity && (
               <div className="kiosk-activities">
@@ -1152,17 +1179,23 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                         ))}
                       </div>
                     ) : (
-                      <p className="kiosk-form-empty">Nenhum veículo cadastrado. Peça ao administrador para adicionar em "Cadastros".</p>
+                      <StateBlock
+                        variant="empty"
+                        title="Nenhum veículo cadastrado"
+                        detail='Peça ao administrador para adicionar veículos em "Cadastros".'
+                      />
                     )}
                   </>
                 ) : orderFieldType === "fornecedor" ? (
                   <div className="kiosk-form-fields">
-                    <div className="kiosk-form-hint">Informe o fornecedor e a nota fiscal:</div>
+                    <div className="kiosk-form-hint">Informe o fornecedor e a nota fiscal (Enter confirma):</div>
                     <input
+                      ref={supplierInputRef}
                       className="kiosk-field"
                       placeholder="Nome do fornecedor"
                       value={supplierInput}
                       onChange={(e) => { bump(); setSupplierInput(e.target.value); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmSupplierStart(); } }}
                       autoFocus
                     />
                     <input
@@ -1171,9 +1204,10 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                       placeholder="Número da nota fiscal"
                       value={invoiceInput}
                       onChange={(e) => { bump(); setInvoiceInput(e.target.value); }}
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmSupplierStart(); } }}
                     />
-                    {orderError && <p className="kiosk-form-error">{orderError}</p>}
-                    <div className="kiosk-form-actions">
+                    {orderError && <div className="kiosk-distance-feedback is-error" role="alert">{orderError}</div>}
+                    <div className="kiosk-form-actions kiosk-thumb-bar">
                       <button
                         className="kiosk-btn kiosk-btn-secondary"
                         onClick={cancelOrderForm}
@@ -1238,24 +1272,44 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                           {transferUrgent ? "Urgente (clique para desmarcar)" : "Marcar como urgente"}
                         </button>
                         <input
-                          className="kiosk-field"
-                          style={{ fontFamily: "var(--font-mono)", letterSpacing: 3, textAlign: "center", fontSize: 22 }}
-                          placeholder="4 últimos dígitos"
+                          ref={transferNumberInputRef}
+                          className="kiosk-field kiosk-field-scan"
+                          inputMode="numeric"
+                          placeholder="4 últimos dígitos (ou bipe)"
                           value={transferNumber}
-                          maxLength={4}
-                          onChange={(e) => { bump(); setTransferNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); }}
+                          onChange={(e) => {
+                            bump();
+                            const digits = e.target.value.replace(/\D/g, "");
+                            setTransferNumber(digits.length > 4 ? digits.slice(-4) : digits);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              confirmOrderStart();
+                            }
+                          }}
                           autoFocus
                         />
                       </>
                     ) : (
                       <>
                         <input
-                          className="kiosk-field"
-                          style={{ fontFamily: "var(--font-mono)", letterSpacing: 3, textAlign: "center", fontSize: 22 }}
-                          placeholder="4 últimos dígitos do pedido"
+                          ref={orderNumberInputRef}
+                          className="kiosk-field kiosk-field-scan"
+                          inputMode="numeric"
+                          placeholder="4 últimos dígitos (ou bipe)"
                           value={orderNumber}
-                          maxLength={4}
-                          onChange={(e) => { bump(); setOrderNumber(e.target.value.replace(/\D/g, "").slice(0, 4)); }}
+                          onChange={(e) => {
+                            bump();
+                            const digits = e.target.value.replace(/\D/g, "");
+                            setOrderNumber(digits.length > 4 ? digits.slice(-4) : digits);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") {
+                              e.preventDefault();
+                              confirmOrderStart();
+                            }
+                          }}
                           autoFocus
                         />
                         <div className="kiosk-form-row">
@@ -1264,20 +1318,22 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                             placeholder="Nome do cliente"
                             value={customerFirstName}
                             onChange={(e) => { bump(); setCustomerFirstName(e.target.value); }}
+                            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmOrderStart(); } }}
                           />
                           <input
                             className="kiosk-field"
                             placeholder="Sobrenome"
                             value={customerLastName}
                             onChange={(e) => { bump(); setCustomerLastName(e.target.value); }}
+                            onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); confirmOrderStart(); } }}
                           />
                         </div>
                       </>
                     )}
 
-                    {orderError && <p className="kiosk-form-error">{orderError}</p>}
+                    {orderError && <div className="kiosk-distance-feedback is-error" role="alert">{orderError}</div>}
 
-                    <div className="kiosk-form-actions">
+                    <div className="kiosk-form-actions kiosk-thumb-bar">
                       <button
                         className="kiosk-btn kiosk-btn-secondary"
                         onClick={() => { bump(); setOrderBranch(null); resetOrderFields(); }}
@@ -1340,28 +1396,14 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                   disabled={paused}
                 />
 
-                {paused && (
-                  <div style={{
-                    padding: "12px 16px",
-                    background: "var(--warning-soft)",
-                    border: "1px solid var(--warning)",
-                    borderRadius: 10,
-                    color: "var(--warning)",
-                    fontSize: 13,
-                    fontWeight: 600,
-                    textAlign: "center",
-                    marginBottom: 12,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                    width: "100%",
-                  }}>
-                    <IconPause size={14} /> Em pausa desde {fmtClock(pausedAt)}
-                  </div>
-                )}
+                <div className="kiosk-session-status-row">
+                  <StatusBadge
+                    status={paused ? "pending" : "in_progress"}
+                    label={paused ? `Em pausa desde ${fmtClock(pausedAt)}` : "Em andamento"}
+                  />
+                </div>
 
-                <div style={{ display: "flex", gap: 10 }}>
+                <div className="kiosk-thumb-bar" style={{ display: "flex", gap: 10 }}>
                   {!paused ? (
                     <>
                       <button
@@ -1396,9 +1438,12 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
             )}
 
             {msg && (
-              <p className={`kiosk-inline-msg ${msgType === "error" ? "error" : ""}`} role={msgType === "error" ? "alert" : "status"}>
+              <div
+                className={`kiosk-distance-feedback ${msgType === "error" ? "is-error" : "is-ok"}`}
+                role={msgType === "error" ? "alert" : "status"}
+              >
                 {msg}
-              </p>
+              </div>
             )}
           </div>
         )}

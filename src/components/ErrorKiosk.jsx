@@ -4,6 +4,8 @@ import { fmtClock, fmtDate, shiftFor } from "../lib/format";
 import { getStationName, promptForStationName } from "../lib/station";
 import { playSuccess, playError, playKey } from "../utils/sound";
 import useKeyboardNav from "../hooks/useKeyboardNav";
+import { useToast } from "../context/ToastContext";
+import { StateBlock } from "./ui/StateBlock";
 import {
   IconPackage,
   IconAlertTriangle,
@@ -37,6 +39,9 @@ function errorIcon(name) {
 }
 
 export default function ErrorKiosk({ operators, errorTypes, currentOperator = null }) {
+  const { confirm } = useToast();
+  const orderInputRef = useRef(null);
+  const operatorCodeInputRef = useRef(null);
   const [codeInput, setCodeInput] = useState("");
   const [loggedOperator, setLoggedOperator] = useState(currentOperator || null);
   const [manualSwitch, setManualSwitch] = useState(false);
@@ -230,16 +235,26 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
     if (!errorOperatorCode) {
       playError();
       setMsg("Informe quem errou na separação.");
+      operatorCodeInputRef.current?.focus();
       return;
     }
-
-    bump();
-    setBusy(true);
 
     const finalOrderNumber =
       orderType === "transferencia" && transferZone
         ? `${transferZone} ${orderNumber}`
         : orderNumber;
+
+    const ok = await confirm({
+      title: `Registrar erro: ${errorType}`,
+      detail: `${orderType === "transferencia" ? "Transferência" : "Pedido"} #${finalOrderNumber} · Responsável: ${errorOperator?.name || `#${errorOperatorCode}`}. Esta ação não pode ser desfeita.`,
+      confirmLabel: "Confirmar erro",
+      cancelLabel: "Revisar",
+      tone: "danger",
+    });
+    if (!ok) return;
+
+    bump();
+    setBusy(true);
 
     const { error, queued } = await logSeparationErrorSafe({
       operatorCode: loggedOperator.code,
@@ -423,20 +438,22 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
 
                 {orderType && (
                   <input
-                    className="kiosk-field"
-                    style={{
-                      marginTop: 12,
-                      fontFamily: "var(--font-mono)",
-                      letterSpacing: 3,
-                      textAlign: "center",
-                      fontSize: 22,
-                    }}
-                    placeholder={`4 últimos dígitos ${orderType === "pedido" ? "do pedido" : "da transferência"}`}
+                    ref={orderInputRef}
+                    className="kiosk-field kiosk-field-scan"
+                    style={{ marginTop: 12 }}
+                    inputMode="numeric"
+                    placeholder={`4 últimos dígitos ${orderType === "pedido" ? "do pedido" : "da transferência"} (ou bipe)`}
                     value={orderNumber}
-                    maxLength={4}
                     onChange={(e) => {
                       bump();
-                      setOrderNumber(e.target.value.replace(/\D/g, "").slice(0, 4));
+                      const digits = e.target.value.replace(/\D/g, "");
+                      setOrderNumber(digits.length > 4 ? digits.slice(-4) : digits);
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        operatorCodeInputRef.current?.focus();
+                      }
                     }}
                     autoFocus={orderType === "pedido" || transferZone !== ""}
                   />
@@ -475,6 +492,7 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                 ) : (
                   <div className="kiosk-error-operator-input">
                     <input
+                      ref={operatorCodeInputRef}
                       className="kiosk-field"
                       style={{
                         fontFamily: "var(--font-mono)",
@@ -483,6 +501,7 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                         fontSize: 18,
                         flex: 1,
                       }}
+                      inputMode="numeric"
                       placeholder="Código (ex: 101)"
                       value={errorOperatorCode}
                       maxLength={4}
@@ -526,9 +545,11 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                     ))}
                   </div>
                 ) : (
-                  <p className="kiosk-form-empty">
-                    Nenhum tipo de erro cadastrado. Peça ao administrador para adicionar em "Cadastros".
-                  </p>
+                  <StateBlock
+                    variant="empty"
+                    title="Nenhum tipo de erro cadastrado"
+                    detail='Peça ao administrador para adicionar tipos de erro em "Cadastros".'
+                  />
                 )}
               </div>
 
@@ -549,7 +570,11 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                 />
               </div>
 
-              {msg && <p className="kiosk-form-error" style={{ marginTop: 16 }}>{msg}</p>}
+              {msg && (
+                <div className="kiosk-distance-feedback is-error" role="alert" style={{ marginTop: 16 }}>
+                  {msg}
+                </div>
+              )}
             </div>
           </div>
         )}
