@@ -9,6 +9,8 @@ import {
 import { fmtClock, fmtDate, localISODate } from "../lib/format";
 import { exportShortagesCsv } from "../utils/csv";
 import { supabase } from "../supabaseClient";
+import { useToast } from "../context/ToastContext";
+import { StateBlock } from "./ui/StateBlock";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Cell,
 } from "recharts";
@@ -23,6 +25,7 @@ import {
 const COLORS = ["#1e3a5f", "#4a7ba7", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444"];
 
 export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) {
+  const { toast } = useToast();
   const [shortages, setShortages] = useState([]);
   const [entries, setEntries] = useState([]);
   const [operators, setOperators] = useState([]);
@@ -197,7 +200,7 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
 
   function handleExport() {
     if (!filteredRows.length) {
-      alert("Nada para exportar.");
+      toast({ tone: "warn", title: "Nada para exportar", detail: "Ajuste os filtros ou aguarde novos registros." });
       return;
     }
     exportShortagesCsv(filteredRows);
@@ -407,7 +410,7 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
       {topCustomers.length > 0 && (
         <div className="card" style={{ marginBottom: 20 }}>
           <div className="card-title">Clientes mais afetados</div>
-          <table className="data-table">
+          <table className="data-table ui-responsive-table">
             <thead>
               <tr>
                 <th>Cliente</th>
@@ -418,9 +421,9 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
             <tbody>
               {topCustomers.map((c) => (
                 <tr key={c.name}>
-                  <td style={{ fontFamily: "var(--font-display)" }}>{c.name}</td>
-                  <td>{c.count}</td>
-                  <td style={{ color: "var(--danger)", fontWeight: 600 }}>{c.totalQty}</td>
+                  <td data-label="Cliente" style={{ fontFamily: "var(--font-display)" }}>{c.name}</td>
+                  <td data-label="Faltas">{c.count}</td>
+                  <td data-label="Quantidade total" style={{ color: "var(--danger)", fontWeight: 600 }}>{c.totalQty}</td>
                 </tr>
               ))}
             </tbody>
@@ -432,15 +435,16 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
         <div className="card-title">Todas as faltas</div>
 
         {loading ? (
-          <div className="schedule-empty">Carregando...</div>
+          <StateBlock variant="loading" title="Carregando faltas…" />
         ) : filteredRows.length === 0 ? (
-          <div className="schedule-empty">
-            <div className="schedule-empty-icon"><IconPackage size={36} /></div>
-            <div>Nenhuma falta registrada {hasFilters ? "com esses filtros" : "ainda"}.</div>
-          </div>
+          <StateBlock
+            variant="empty"
+            title={`Nenhuma falta registrada ${hasFilters ? "com esses filtros" : "ainda"}`}
+            detail={hasFilters ? "Tente limpar os filtros para visualizar todos os registros." : "As faltas apontadas na separação aparecem aqui."}
+          />
         ) : (
           <div style={{ overflowX: "auto" }}>
-            <table className="data-table">
+            <table className="data-table ui-responsive-table">
               <thead>
                 <tr>
                   <th>Data</th>
@@ -461,15 +465,15 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
                   const task = taskByShortageRef[`shortage:${r.id}`];
                   return (
                   <tr key={r.id}>
-                    <td>{fmtDate(r.date)}</td>
-                    <td style={{ fontFamily: "var(--font-mono)" }}>{r.time}</td>
-                    <td style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{r.productCode}</td>
-                    <td style={{ color: "var(--danger)", fontWeight: 600 }}>{r.quantity}</td>
-                    <td style={{ fontFamily: "var(--font-display)" }}>{r.operatorName}</td>
-                    <td>{r.activity}</td>
-                    <td style={{ fontFamily: "var(--font-mono)" }}>{r.orderNumber || "—"}</td>
-                    <td style={{ color: "var(--text-muted)" }}>{r.customerName || "—"}</td>
-                    <td>
+                    <td data-label="Data">{fmtDate(r.date)}</td>
+                    <td data-label="Hora" style={{ fontFamily: "var(--font-mono)" }}>{r.time}</td>
+                    <td data-label="Cód. Produto" style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{r.productCode}</td>
+                    <td data-label="Qtd." style={{ color: "var(--danger)", fontWeight: 600 }}>{r.quantity}</td>
+                    <td data-label="Operador" style={{ fontFamily: "var(--font-display)" }}>{r.operatorName}</td>
+                    <td data-label="Atividade">{r.activity}</td>
+                    <td data-label="Pedido" style={{ fontFamily: "var(--font-mono)" }}>{r.orderNumber || "—"}</td>
+                    <td data-label="Cliente" style={{ color: "var(--text-muted)" }}>{r.customerName || "—"}</td>
+                    <td data-label="Encaixe">
                       {r.isEncaixe ? (
                         <span
                           style={{
@@ -487,7 +491,7 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
                         "—"
                       )}
                     </td>
-                    <td style={{ color: "var(--text-muted)" }}>{r.station || "—"}</td>
+                    <td data-label="Estação" style={{ color: "var(--text-muted)" }}>{r.station || "—"}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {task ? (
                         task.status === "concluida" ? (

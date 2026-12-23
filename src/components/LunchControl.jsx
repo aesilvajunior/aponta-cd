@@ -17,6 +17,8 @@ import {
   requestPushPermission,
   notifyLateLunch,
 } from "../lib/pushNotifications";
+import { useToast } from "../context/ToastContext";
+import { StatusBadge, StateBlock } from "./ui/StateBlock";
 import {
   IconClock,
   IconAlertTriangle,
@@ -58,6 +60,7 @@ export default function LunchControl({
   currentOperator = null,
   isAdmin = false,
 }) {
+  const { confirm } = useToast();
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(true);
   const [nowTs, setNowTs] = useState(() => Date.now());
@@ -365,6 +368,14 @@ export default function LunchControl({
 
   async function handleDeleteRecord(record) {
     if (!isAdmin) return;
+    const ok = await confirm({
+      title: `Excluir intervalo de ${record.operator_name}?`,
+      detail: `Registro de ${record.work_date} (${fmtClockHM(record.start_time)} – ${fmtClockHM(record.end_time)}). Esta ação não pode ser desfeita.`,
+      confirmLabel: "Excluir registro",
+      cancelLabel: "Cancelar",
+      tone: "danger",
+    });
+    if (!ok) return;
     const { error } = await supabase.from("lunch_breaks").delete().eq("id", record.id);
     if (!error) {
       setRecords((prev) => prev.filter((r) => r.id !== record.id));
@@ -961,12 +972,16 @@ export default function LunchControl({
           </div>
 
           {loading ? (
-            <p className="lunch-empty">Carregando registros…</p>
+            <StateBlock variant="loading" title="Carregando registros de almoço…" />
           ) : historyRecords.length === 0 ? (
-            <p className="lunch-empty">Nenhum intervalo finalizado neste período.</p>
+            <StateBlock
+              variant="empty"
+              title="Nenhum intervalo finalizado neste período"
+              detail="Quando um colaborador retornar do almoço ou for lançado manualmente, o histórico aparecerá aqui."
+            />
           ) : (
             <div className="lunch-table-wrap">
-              <table className="data-table">
+              <table className="data-table ui-responsive-table">
                 <thead>
                   <tr>
                     <th>Colaborador</th>
@@ -981,32 +996,31 @@ export default function LunchControl({
                 <tbody>
                   {historyRecords.map((r) => (
                     <tr key={r.id}>
-                      <td>
+                      <td data-label="Colaborador">
                         <strong>{r.operator_name}</strong>
                         <span className="lunch-code"> #{r.operator_code}</span>
                         {r.notes && <div className="lunch-row-note">{r.notes}</div>}
                       </td>
-                      <td>{r.work_date}</td>
-                      <td className="lunch-mono">{fmtClockHM(r.start_time)}</td>
-                      <td className="lunch-mono">{fmtClockHM(r.end_time)}</td>
-                      <td className="lunch-mono">
+                      <td data-label="Data">{r.work_date}</td>
+                      <td data-label="Saída" className="lunch-mono">{fmtClockHM(r.start_time)}</td>
+                      <td data-label="Retorno" className="lunch-mono">{fmtClockHM(r.end_time)}</td>
+                      <td data-label="Duração" className="lunch-mono">
                         <strong>{fmtMinutesShort(r.duration_seconds || 0)}</strong>
                       </td>
-                      <td>
+                      <td data-label="Status">
                         {r.status === "exceeded" ? (
-                          <span className="lunch-pill is-overdue">
-                            Excedeu +{Math.ceil((r.exceeded_seconds || 0) / 60)} min
-                          </span>
+                          <StatusBadge
+                            status="divergence"
+                            label={`Excedeu +${Math.ceil((r.exceeded_seconds || 0) / 60)} min`}
+                          />
                         ) : r.status === "early" ? (
-                          <span className="lunch-pill is-warning">
-                            Antecipado (&lt; 1h)
-                          </span>
+                          <StatusBadge status="pending" label="Antecipado (< 1h)" />
                         ) : (
-                          <span className="lunch-pill is-ok">No horário</span>
+                          <StatusBadge status="done" label="No horário" />
                         )}
                       </td>
                       {isAdmin && (
-                        <td>
+                        <td data-label="Ação">
                           <button
                             type="button"
                             className="btn-small"

@@ -19,6 +19,8 @@ import { buildCyclicTaskFromConference, createCyclicCountTask } from "../lib/cyc
 import { fmtClock, fmtDate, fmtDuration, todayLocalISODate, localISODate } from "../lib/format";
 import { supabase } from "../supabaseClient";
 import useKeyboardNav from "../hooks/useKeyboardNav";
+import { useToast } from "../context/ToastContext";
+import { StatusBadge, StateBlock } from "./ui/StateBlock";
 import {
   IconPackage,
   IconZap,
@@ -62,6 +64,7 @@ function waitingLabel(seconds) {
 }
 
 export default function ConferenceTable({ operators, isAdmin = false, currentOperator = null, activeSessions = [] }) {
+  const { confirm } = useToast();
   const [queue, setQueue] = useState([]);
   const [history, setHistory] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -359,7 +362,14 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
       : item.order_number
       ? `pedido #${item.order_number}`
       : "este item";
-    if (!window.confirm(`Remover ${label} da mesa?`)) return;
+    const ok = await confirm({
+      title: `Remover ${label} da mesa?`,
+      detail: "O item será excluído permanentemente da mesa de conferência.",
+      confirmLabel: "Remover",
+      cancelLabel: "Cancelar",
+      tone: "danger",
+    });
+    if (!ok) return;
     const { error: err } = await deleteConferenceItem(item.id);
     if (err) { setError(err.message); return; }
     try {
@@ -377,7 +387,14 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
   }
 
   async function adminReset(item) {
-    if (!window.confirm("Voltar este item para 'Aguardando'?")) return;
+    const ok = await confirm({
+      title: "Voltar este item para 'Aguardando'?",
+      detail: "A conferência atual será reiniciada para a fila de espera.",
+      confirmLabel: "Voltar para fila",
+      cancelLabel: "Cancelar",
+      tone: "primary",
+    });
+    if (!ok) return;
     const { error: err } = await resetConferenceItem(item.id);
     if (err) { setError(err.message); return; }
     try {
@@ -686,12 +703,14 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
       <div className="card">
         <div className="card-title">Conferidos hoje ({historyToday.length})</div>
         {historyToday.length === 0 ? (
-          <div className="schedule-empty" style={{ padding: "20px 0" }}>
-            <div style={{ fontSize: 13 }}>Nada conferido hoje ainda.</div>
-          </div>
+          <StateBlock
+            variant="empty"
+            title="Nada conferido hoje ainda"
+            detail="Os pedidos e transferências finalizados na mesa aparecem aqui."
+          />
         ) : (
           <div style={{ overflowX: "auto" }}>
-            <table className="data-table">
+            <table className="data-table ui-responsive-table">
               <thead>
                 <tr>
                   <th>Pedido/Transf.</th><th>Cliente</th><th>Separado por</th><th>Conferido por</th><th>Horário</th><th>Duração</th><th>Status</th>
@@ -701,28 +720,26 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
               <tbody>
                 {historyToday.map((h) => (
                   <tr key={h.id}>
-                    <td style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                    <td data-label="Pedido/Transf." style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>
                       {h.is_encaixe && "ENC · "}
                       {h.transfer_type ? `${h.transfer_type} #${h.transfer_number || ""}` : h.order_number ? `#${h.order_number}` : "—"}
                     </td>
-                    <td style={{ fontFamily: "var(--font-display)", color: "var(--text-muted)" }}>{h.customer_name || "—"}</td>
-                    <td style={{ color: "var(--text-muted)" }}>{h.separated_by_name || "—"}</td>
-                    <td style={{ color: "var(--text-muted)" }}>{h.conference_finished_by_name || "—"}</td>
-                    <td>{h.conference_finished_at ? fmtClock(h.conference_finished_at) : "—"}</td>
-                    <td>{h.duration_seconds ? fmtDuration(h.duration_seconds) : "—"}</td>
-                    <td>
+                    <td data-label="Cliente" style={{ fontFamily: "var(--font-display)", color: "var(--text-muted)" }}>{h.customer_name || "—"}</td>
+                    <td data-label="Separado por" style={{ color: "var(--text-muted)" }}>{h.separated_by_name || "—"}</td>
+                    <td data-label="Conferido por" style={{ color: "var(--text-muted)" }}>{h.conference_finished_by_name || "—"}</td>
+                    <td data-label="Horário">{h.conference_finished_at ? fmtClock(h.conference_finished_at) : "—"}</td>
+                    <td data-label="Duração">{h.duration_seconds ? fmtDuration(h.duration_seconds) : "—"}</td>
+                    <td data-label="Status">
                       {h.status === "conferido" ? (
-                        <span style={{ color: "var(--ok)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconCheck size={12} /> OK
-                        </span>
+                        <StatusBadge status="done" label="Conferido" />
                       ) : (
-                        <span style={{ color: "var(--danger)", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }} title={h.problem_reason || ""}>
-                          <IconAlertTriangle size={12} /> {h.problem_reason || "Problema"}
+                        <span title={h.problem_reason || ""}>
+                          <StatusBadge status="divergence" label={h.problem_reason || "Divergência"} />
                         </span>
                       )}
                     </td>
                     {isAdmin && (
-                      <td style={{ whiteSpace: "nowrap" }}>
+                      <td data-label="Admin" style={{ whiteSpace: "nowrap" }}>
                         <button className="btn-small" style={{ padding: "5px 9px", marginRight: 4 }} onClick={() => openAdminEdit(h)} title="Editar">
                           <IconEdit size={12} />
                         </button>
