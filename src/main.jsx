@@ -6,6 +6,7 @@ import { installErrorReporting } from "./lib/errorReporter.js";
 import ErrorBoundary from "./ErrorBoundary.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
+import { ToastProvider } from "./context/ToastContext.jsx";
 import "./styles/01-base.css";
 import "./styles/02-layout.css";
 import "./styles/03-components.css";
@@ -19,6 +20,7 @@ import "./styles/10-responsive.css";
 import "./styles/11-status-a11y.css";
 import "./styles/12-landing-ui.css";
 import "./styles/13-material3.css";
+import "./styles/14-precision-ui.css";
 
 // Roteamento bem simples, sem biblioteca: /tv abre só o painel de
 // exibição (pensado pra TV/monitor externo), sem menu nem navegação.
@@ -34,15 +36,17 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>
       <ThemeProvider>
-        {isTvRoute ? (
-          <Suspense fallback={<div className="loading-screen"><div className="loading-spinner" /></div>}>
-            <TvBoard />
-          </Suspense>
-        ) : (
-          <AuthProvider>
-            <App />
-          </AuthProvider>
-        )}
+        <ToastProvider>
+          {isTvRoute ? (
+            <Suspense fallback={<div className="loading-screen"><div className="loading-spinner" /></div>}>
+              <TvBoard />
+            </Suspense>
+          ) : (
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          )}
+        </ToastProvider>
       </ThemeProvider>
     </ErrorBoundary>
   </React.StrictMode>

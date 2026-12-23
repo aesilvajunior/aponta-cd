@@ -10,7 +10,7 @@ import { lazyWithRetry } from "./lib/lazyWithRetry";
 import { registerServiceWorker } from "./lib/registerSW";
 import { useMediaQuery, MOBILE_QUERY } from "./hooks/useMediaQuery";
 import { fmtDate, shiftFor } from "./lib/format";
-import { IconCloudSun, IconSun, IconMapPin, IconLayers, IconHistory, IconClock } from "./components/Icons";
+import { IconCloudSun, IconSun, IconMapPin, IconLayers, IconHistory, IconClock, IconSearch } from "./components/Icons";
 
 // Telas que todo mundo usa logo ao abrir: carregam junto com o app.
 import Sidebar from "./components/Sidebar";
@@ -69,6 +69,33 @@ const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConve
 const MeliExpeditionHub = lazyWithRetry(() => import("./components/MeliExpeditionHub"));
 const LunchControl = lazyWithRetry(() => import("./components/LunchControl"));
 
+const TAB_LABELS = {
+  welcome: "Início operacional",
+  kiosk: "Apontar atividade",
+  "errors-kiosk": "Apontar erro",
+  conference: "Conferência",
+  "meli-expedition": "Expedição Mercado Livre",
+  "zpl-labels": "Etiquetas ZPL → A4",
+  "stock-map": "Mapa do estoque (2D)",
+  "stock-map-3d": "Mapa do estoque (3D)",
+  "stock-map-history": "Histórico do mapa",
+  "stock-scan": "Coletar endereços",
+  schedules: "Agenda de recebimentos",
+  "lunch-control": "Controle de Almoço (1h16)",
+  checklist: "Checklist do CD",
+  rotation: "Rotação de tarefas",
+  "daily-routine": "Rotina do Líder",
+  panel: "Indicadores",
+  "my-profile": "Meu perfil",
+  badges: "Crachás",
+  equipment: "Equipamentos",
+  "sales-query": "Equipe comercial",
+  shortages: "Faltas de material",
+  "admin-master": "Central de controle",
+  team: "Cadastros",
+  audit: "Auditoria",
+};
+
 function ScreenFallback() {
   return (
     <div className="screen-fallback" role="status" aria-live="polite">
@@ -82,8 +109,11 @@ export default function App() {
   const { session, loading: authLoading } = useAuth();
 
   const [tab, setTab] = useState(() => {
-    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).get("code")) {
-      return "meli-expedition";
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("code")) return "meli-expedition";
+      const savedTab = params.get("tab");
+      if (savedTab && /^[a-z0-9-]+$/i.test(savedTab)) return savedTab;
     }
     return "welcome";
   });
@@ -186,6 +216,45 @@ export default function App() {
   useEffect(() => {
     if (!isMobile) setMobileMenuOpen(false);
   }, [isMobile]);
+
+  // Persiste a aba atual na URL (?tab=...) para manter o módulo aberto ao atualizar (F5)
+  useEffect(() => {
+    if (typeof window === "undefined" || !isEmployeeRoute) return;
+    const url = new URL(window.location.href);
+    if (tab === "welcome") {
+      url.searchParams.delete("tab");
+    } else {
+      url.searchParams.set("tab", tab);
+    }
+    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
+    if (`${window.location.pathname}${window.location.search}${window.location.hash}` !== nextUrl) {
+      window.history.replaceState({}, "", nextUrl);
+    }
+  }, [tab, isEmployeeRoute]);
+
+  // Atalhos rápidos de teclado para operação ágil (Alt+1..5)
+  useEffect(() => {
+    if (!isEmployeeRoute || (!currentOperator && !isAdmin)) return undefined;
+    const onShortcut = (e) => {
+      if (!e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      const tag = (e.target?.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select") return;
+      const map = {
+        "1": "kiosk",
+        "2": "conference",
+        "3": "meli-expedition",
+        "4": "stock-map",
+        "5": isLeader || isAdmin ? "lunch-control" : "zpl-labels",
+      };
+      const targetTab = map[e.key];
+      if (targetTab) {
+        e.preventDefault();
+        setTab(targetTab);
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, [isEmployeeRoute, currentOperator, isAdmin, isLeader]);
 
   // Gaveta aberta: Esc fecha (e devolve o foco ao botão) e o fundo não rola.
   useEffect(() => {
@@ -475,45 +544,62 @@ export default function App() {
       />
 
       <main className="main">
-        <div
-          className="main-quick-theme"
-          style={{
-            justifyContent: tab !== "welcome" ? "space-between" : "flex-end",
-            alignItems: "center",
-            gap: 10,
-          }}
-        >
-          {tab !== "welcome" && (
+        <div className="pui-topbar">
+          <div className="pui-topbar-left">
+            {tab !== "welcome" && (
+              <button
+                type="button"
+                className="btn-small"
+                onClick={() => setTab("welcome")}
+                title="Voltar para o início operacional"
+              >
+                ← Início
+              </button>
+            )}
+            <span className="pui-topbar-crumb">
+              {TAB_LABELS[tab] || "Aponta CD"}
+            </span>
+          </div>
+
+          <div className="pui-topbar-right">
+            <span
+              className={`pui-sync-pill ${
+                realtimeStatus === "offline"
+                  ? "is-offline"
+                  : realtimeStatus === "connecting"
+                  ? "is-warn"
+                  : ""
+              }`}
+              title="Status da sincronização em tempo real"
+            >
+              <span className="pui-sync-dot" aria-hidden="true" />
+              <span>
+                {realtimeStatus === "offline"
+                  ? "Offline"
+                  : realtimeStatus === "connecting"
+                  ? "Reconectando"
+                  : "Sincronizado"}
+              </span>
+            </span>
+
             <button
               type="button"
-              className="btn-small"
-              onClick={() => setTab("welcome")}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
-              title="Voltar para a tela inicial"
+              className="pui-cmd-trigger"
+              onClick={() => setCmdOpen(true)}
+              title="Abrir busca rápida (Ctrl+K)"
             >
-              ← Voltar ao início
+              <IconSearch size={13} />
+              <span>Ir para…</span>
+              <kbd className="pui-kbd">Ctrl K</kbd>
             </button>
-          )}
-          <div style={{ display: "inline-flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 6,
-                padding: "6px 12px",
-                borderRadius: 999,
-                background: "var(--surface)",
-                border: "1px solid var(--border-strong)",
-                fontSize: 12,
-                fontWeight: 600,
-                color: "var(--text)",
-              }}
-            >
-              {isMorningNow ? <IconCloudSun size={14} /> : <IconSun size={14} />}
+
+            <span className="pui-clock-pill" style={{ padding: "5px 11px", fontSize: 12 }}>
+              {isMorningNow ? <IconCloudSun size={13} /> : <IconSun size={13} />}
               <span>Turno {shiftFor(new Date())}</span>
-              <span style={{ opacity: 0.55 }}>·</span>
-              <span style={{ color: "var(--text-muted)", fontWeight: 500 }}>{fmtDate(new Date())}</span>
+              <span style={{ opacity: 0.45 }}>·</span>
+              <span>{fmtDate(new Date())}</span>
             </span>
+
             <ThemeToggle compact />
           </div>
         </div>
@@ -605,6 +691,7 @@ export default function App() {
               entries={entries}
               activeSessions={activeSessions}
               onSelectTab={setTab}
+              onOpenCommandPalette={() => setCmdOpen(true)}
             />
           )}
           {tab === "landing" && (

@@ -187,6 +187,25 @@ export function useAppData(session) {
     onResync: loadAll,
   });
 
+  // Ressincroniza automaticamente ao voltar para a aba ou reconectar rede (debounce 15s)
+  const lastResyncRef = useRef(0);
+  useEffect(() => {
+    if (!session) return undefined;
+    const maybeResync = () => {
+      if (document.visibilityState === "hidden") return;
+      const now = Date.now();
+      if (now - lastResyncRef.current < 15000) return;
+      lastResyncRef.current = now;
+      loadAll();
+    };
+    document.addEventListener("visibilitychange", maybeResync);
+    window.addEventListener("online", maybeResync);
+    return () => {
+      document.removeEventListener("visibilitychange", maybeResync);
+      window.removeEventListener("online", maybeResync);
+    };
+  }, [session, loadAll]);
+
   // Notificação push de novo item na fila de conferência
   useEffect(() => {
     if (!session) return undefined;
