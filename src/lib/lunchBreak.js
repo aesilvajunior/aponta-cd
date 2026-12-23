@@ -7,6 +7,19 @@ export const LUNCH_ALLOWED_SECONDS = LUNCH_ALLOWED_MINUTES * 60; // 4560s
 export const LUNCH_LEGAL_MIN_SECONDS = 60 * 60; // 1h00 mínimo legal intrajornada
 export const LUNCH_WARNING_BEFORE_SECONDS = 5 * 60; // aviso preventivo 5 min antes
 
+/**
+ * Apenas colaboradores de jornada integral entram na regra do almoço de 1h16.
+ * Meio período (Manhã 08h/13h, Tarde 14h/18h) fica fora do controle.
+ */
+export function isEligibleForLunch(op) {
+  if (!op || op.active === false) return false;
+  const shift = String(op.shift || "").trim().toLowerCase();
+  if (shift.includes("manh") || shift.includes("tard") || shift.includes("meio")) {
+    return false;
+  }
+  return true;
+}
+
 export function computeExpectedEnd(startTime, allowedMinutes = LUNCH_ALLOWED_MINUTES) {
   const startMs = new Date(startTime).getTime();
   return new Date(startMs + allowedMinutes * 60 * 1000).toISOString();

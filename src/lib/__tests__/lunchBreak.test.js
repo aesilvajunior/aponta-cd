@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   LUNCH_ALLOWED_MINUTES,
+  isEligibleForLunch,
   computeExpectedEnd,
   evaluateActiveLunch,
   evaluateLunchReturn,
@@ -69,5 +70,12 @@ describe("lunchBreak: regra de 1h16 (76 min) sem tolerância", () => {
     expect(overdue.state).toBe("overdue");
     expect(overdue.isOverdue).toBe(true);
     expect(overdue.exceededSec).toBe(120);
+  });
+
+  it("exclui funcionários de meio período (Manhã/Tarde) da regra de almoço de 1h16", () => {
+    expect(isEligibleForLunch({ code: "384", active: true, shift: "Integral" })).toBe(true);
+    expect(isEligibleForLunch({ code: "362", active: true, shift: "Manhã" })).toBe(false);
+    expect(isEligibleForLunch({ code: "387", active: true, shift: "Tarde" })).toBe(false);
+    expect(isEligibleForLunch({ code: "158", active: false, shift: "Integral" })).toBe(false);
   });
 });

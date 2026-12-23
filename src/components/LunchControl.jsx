@@ -3,6 +3,7 @@ import { supabase } from "../supabaseClient";
 import { todayLocalISODate, shiftFor } from "../lib/format";
 import {
   LUNCH_ALLOWED_MINUTES,
+  isEligibleForLunch,
   computeExpectedEnd,
   evaluateActiveLunch,
   evaluateLunchReturn,
@@ -61,7 +62,7 @@ export default function LunchControl({
   const [nowTs, setNowTs] = useState(() => Date.now());
 
   const [searchOp, setSearchOp] = useState("");
-  const [shiftFilter, setShiftFilter] = useState("all");
+  const [scheduleFilter, setScheduleFilter] = useState("all");
   const [historyDate, setHistoryDate] = useState(() => todayLocalISODate());
   const [historyRange, setHistoryRange] = useState("today"); // "today" | "7d" | "month"
   const [historyStatus, setHistoryStatus] = useState("all");
@@ -148,8 +149,14 @@ export default function LunchControl({
     };
   }, [loadRecords]);
 
-  const activeOperators = useMemo(
-    () => (operators || []).filter((o) => o.active !== false),
+  // Apenas colaboradores de jornada integral entram na regra de 1h16 (meio período fica fora)
+  const eligibleOperators = useMemo(
+    () => (operators || []).filter((o) => isEligibleForLunch(o)),
+    [operators]
+  );
+
+  const partTimeCount = useMemo(
+    () => (operators || []).filter((o) => o.active !== false && !isEligibleForLunch(o)).length,
     [operators]
   );
 
@@ -200,12 +207,12 @@ export default function LunchControl({
 
   const availableOperators = useMemo(() => {
     const q = searchOp.trim().toLowerCase();
-    return activeOperators
+    return eligibleOperators
       .filter((op) => !activeLunchCodes.has(String(op.code)))
       .filter((op) => {
-        if (shiftFilter !== "all") {
-          const opShift = (op.shift || "").toLowerCase();
-          if (opShift && !opShift.includes(shiftFilter)) return false;
+        if (scheduleFilter !== "all") {
+          const sched = String(op.schedule || "").toLowerCase();
+          if (!sched.includes(scheduleFilter)) return false;
         }
         if (!q) return true;
         return (
@@ -219,7 +226,7 @@ export default function LunchControl({
         if (aDone !== bDone) return aDone - bDone;
         return String(a.name || "").localeCompare(String(b.name || ""));
       });
-  }, [activeOperators, activeLunchCodes, shiftFilter, searchOp, completedTodayCodes]);
+  }, [eligibleOperators, activeLunchCodes, scheduleFilter, searchOp, completedTodayCodes]);
 
   const historyRecords = useMemo(() => {
     return records.filter((r) => {
@@ -508,9 +515,9 @@ export default function LunchControl({
           <strong className="lunch-kpi-val is-cyan">{activeLunches.length}</strong>
         </div>
         <div className="card lunch-kpi">
-          <span className="lunch-kpi-label">No piso operando</span>
+          <span className="lunch-kpi-label">Integral no piso</span>
           <strong className="lunch-kpi-val">
-            {Math.max(0, activeOperators.length - activeLunches.length)}
+            {Math.max(0, eligibleOperators.length - activeLunches.length)}
           </strong>
         </div>
         <div className="card lunch-kpi">
@@ -622,21 +629,26 @@ export default function LunchControl({
         <div className="lunch-section-head">
           <h2>
             <IconUsers size={17} />
-            <span>Registrar saída para o almoço</span>
+            <span>Registrar saída para o almoço (Integral · {eligibleOperators.length})</span>
           </h2>
 
           <div className="lunch-controls-row">
+            {partTimeCount > 0 && (
+              <span className="lunch-section-note">
+                {partTimeCount} meio período fora da regra
+              </span>
+            )}
             <div className="lunch-filter-pills">
               {[
-                { id: "all", label: "Todos" },
-                { id: "manh", label: "Manhã" },
-                { id: "tard", label: "Tarde" },
+                { id: "all", label: "Todos Integral" },
+                { id: "07h", label: "07h / 17h" },
+                { id: "08h", label: "08h / 18h" },
               ].map((s) => (
                 <button
                   key={s.id}
                   type="button"
-                  className={`quick-filter-btn ${shiftFilter === s.id ? "active" : ""}`}
-                  onClick={() => setShiftFilter(s.id)}
+                  className={`quick-filter-btn ${scheduleFilter === s.id ? "active" : ""}`}
+                  onClick={() => setScheduleFilter(s.id)}
                 >
                   {s.label}
                 </button>
@@ -667,6 +679,11 @@ export default function LunchControl({
                     <strong>{op.name}</strong>
                     <span className="lunch-code">#{op.code}</span>
                   </div>
+                  {(op.job_title || op.schedule) && (
+                    <div className="lunch-row-note">
+                      {[op.job_title, op.schedule, op.shift].filter(Boolean).join(" · ")}
+                    </div>
+                  )}
                   <div className="lunch-op-tags">
                     {doneToday && <span className="lunch-tag is-ok">Já almoçou hoje</span>}
                     {openActivity && (
