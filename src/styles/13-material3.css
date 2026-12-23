@@ -1,0 +1,980 @@
+/* ============================================================================
+   Aponta CD — Material Design 3 (M3 Expressive & Canonical Layouts)
+   Baseado em https://m3.material.io/foundations/layout/canonical-examples/overview
+   Paleta tonal derivada das cores oficiais da marca (Azul #1e4b8f + Ciano #006780)
+   Aplica M3 de forma consistente em TODO o site interno e externo (Claro & Escuro).
+   ============================================================================ */
+
+/* ---------- 1. M3 System Color, Elevation, Shape & Type Tokens ---------- */
+:root,
+[data-theme="light"] {
+  /* M3 Surface Container Hierarchy (Light) */
+  --md-sys-color-surface: #f7f9fc;
+  --md-sys-color-surface-dim: #d8dce3;
+  --md-sys-color-surface-bright: #f7f9fc;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f1f4fa;
+  --md-sys-color-surface-container: #ebeef6;
+  --md-sys-color-surface-container-high: #e5e9f2;
+  --md-sys-color-surface-container-highest: #dfe4ee;
+
+  /* M3 Primary, Secondary & Tertiary (Seed: Aponta CD Blue & Cyan) */
+  --md-sys-color-primary: #1b5299;
+  --md-sys-color-on-primary: #ffffff;
+  --md-sys-color-primary-container: #d6e3ff;
+  --md-sys-color-on-primary-container: #001b3e;
+
+  --md-sys-color-secondary: #006680;
+  --md-sys-color-on-secondary: #ffffff;
+  --md-sys-color-secondary-container: #bfe9ff;
+  --md-sys-color-on-secondary-container: #001f29;
+
+  --md-sys-color-tertiary: #4e5b7d;
+  --md-sys-color-on-tertiary: #ffffff;
+  --md-sys-color-tertiary-container: #d9e2ff;
+  --md-sys-color-on-tertiary-container: #0b1936;
+
+  /* M3 Text & Outline */
+  --md-sys-color-on-surface: #181c22;
+  --md-sys-color-on-surface-variant: #43474f;
+  --md-sys-color-outline: #737780;
+  --md-sys-color-outline-variant: #c3c6d0;
+
+  /* M3 Semantic Status */
+  --md-sys-color-error: #ba1a1a;
+  --md-sys-color-error-container: #ffdad6;
+  --md-sys-color-on-error-container: #410002;
+  --md-sys-color-success: #0d7a55;
+  --md-sys-color-success-container: #c5f7df;
+  --md-sys-color-warning: #9a5b00;
+  --md-sys-color-warning-container: #ffddb3;
+
+  /* M3 State Layer Opacities */
+  --md-sys-state-hover: rgba(24, 28, 34, 0.08);
+  --md-sys-state-focus: rgba(27, 82, 153, 0.12);
+  --md-sys-state-pressed: rgba(24, 28, 34, 0.12);
+
+  /* M3 Elevation Shadows (sutis; profundidade principal é tonal) */
+  --md-sys-elevation-1: 0 1px 2px rgba(24, 28, 34, 0.08), 0 1px 3px 1px rgba(24, 28, 34, 0.06);
+  --md-sys-elevation-2: 0 1px 2px rgba(24, 28, 34, 0.1), 0 2px 6px 2px rgba(24, 28, 34, 0.08);
+  --md-sys-elevation-3: 0 4px 8px 3px rgba(24, 28, 34, 0.09), 0 1px 3px rgba(24, 28, 34, 0.12);
+
+  /* M3 Shape Scale */
+  --md-sys-shape-xs: 4px;
+  --md-sys-shape-sm: 8px;
+  --md-sys-shape-md: 12px;
+  --md-sys-shape-lg: 16px;
+  --md-sys-shape-xl: 24px;
+  --md-sys-shape-2xl: 28px;
+  --md-sys-shape-hero: 32px;
+  --md-sys-shape-full: 9999px;
+
+  /* Mapeamento para os tokens existentes do Aponta CD */
+  --bg: var(--md-sys-color-surface);
+  --bg-gradient: var(--md-sys-color-surface);
+  --bg-elevated: var(--md-sys-color-surface-container-lowest);
+  --surface: var(--md-sys-color-surface-container-lowest);
+  --surface-2: var(--md-sys-color-surface-container);
+  --surface-raised: var(--md-sys-color-surface-container-low);
+  --surface-sunken: var(--md-sys-color-surface-container);
+
+  --glass-bg: var(--md-sys-color-surface-container-low);
+  --glass-bg-strong: var(--md-sys-color-surface-container);
+  --glass-border: var(--md-sys-color-outline-variant);
+
+  --border: var(--md-sys-color-outline-variant);
+  --border-strong: var(--md-sys-color-outline);
+
+  --accent: var(--md-sys-color-primary);
+  --accent-hover: #14417a;
+  --accent-soft: var(--md-sys-color-primary-container);
+  --accent-ink: var(--md-sys-color-on-primary);
+  --accent-2: var(--md-sys-color-secondary);
+  --accent-2-soft: var(--md-sys-color-secondary-container);
+
+  --ok: var(--md-sys-color-success);
+  --ok-soft: var(--md-sys-color-success-container);
+  --danger: var(--md-sys-color-error);
+  --danger-soft: var(--md-sys-color-error-container);
+  --warning: var(--md-sys-color-warning);
+  --warning-soft: var(--md-sys-color-warning-container);
+
+  --text: var(--md-sys-color-on-surface);
+  --text-muted: var(--md-sys-color-on-surface-variant);
+  --text-faint: var(--md-sys-color-outline);
+
+  --font-display: "Roboto Flex", "Roboto", system-ui, -apple-system, sans-serif;
+  --font-sans: "Roboto", "Roboto Flex", system-ui, -apple-system, sans-serif;
+  --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius: 16px;
+  --radius-lg: 24px;
+}
+
+[data-theme="dark"] {
+  /* M3 Surface Container Hierarchy (Dark) */
+  --md-sys-color-surface: #11141a;
+  --md-sys-color-surface-dim: #11141a;
+  --md-sys-color-surface-bright: #373941;
+  --md-sys-color-surface-container-lowest: #0c0e14;
+  --md-sys-color-surface-container-low: #181c24;
+  --md-sys-color-surface-container: #1d212b;
+  --md-sys-color-surface-container-high: #272c38;
+  --md-sys-color-surface-container-highest: #323745;
+
+  /* M3 Primary, Secondary & Tertiary (Dark) */
+  --md-sys-color-primary: #a9c7ff;
+  --md-sys-color-on-primary: #003063;
+  --md-sys-color-primary-container: #00468c;
+  --md-sys-color-on-primary-container: #d6e3ff;
+
+  --md-sys-color-secondary: #6bd4f9;
+  --md-sys-color-on-secondary: #003544;
+  --md-sys-color-secondary-container: #004e62;
+  --md-sys-color-on-secondary-container: #bfe9ff;
+
+  --md-sys-color-tertiary: #b8c5ec;
+  --md-sys-color-on-tertiary: #222f4d;
+  --md-sys-color-tertiary-container: #384665;
+  --md-sys-color-on-tertiary-container: #d9e2ff;
+
+  /* M3 Text & Outline (Dark) */
+  --md-sys-color-on-surface: #e1e2ea;
+  --md-sys-color-on-surface-variant: #c3c6d0;
+  --md-sys-color-outline: #8d919a;
+  --md-sys-color-outline-variant: #434752;
+
+  /* M3 Semantic Status (Dark) */
+  --md-sys-color-error: #ffb4ab;
+  --md-sys-color-error-container: #690005;
+  --md-sys-color-on-error-container: #ffdad6;
+  --md-sys-color-success: #6ee7b7;
+  --md-sys-color-success-container: #0b3b29;
+  --md-sys-color-warning: #fbbf24;
+  --md-sys-color-warning-container: #422c06;
+
+  --md-sys-state-hover: rgba(225, 226, 234, 0.08);
+  --md-sys-state-focus: rgba(169, 199, 255, 0.14);
+  --md-sys-state-pressed: rgba(225, 226, 234, 0.12);
+
+  --md-sys-elevation-1: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --md-sys-elevation-2: 0 2px 8px rgba(0, 0, 0, 0.52);
+  --md-sys-elevation-3: 0 6px 16px rgba(0, 0, 0, 0.6);
+
+  --bg: var(--md-sys-color-surface);
+  --bg-gradient: var(--md-sys-color-surface);
+  --bg-elevated: var(--md-sys-color-surface-container-low);
+  --surface: var(--md-sys-color-surface-container-low);
+  --surface-2: var(--md-sys-color-surface-container-high);
+  --surface-raised: var(--md-sys-color-surface-container);
+  --surface-sunken: var(--md-sys-color-surface-container-lowest);
+
+  --glass-bg: var(--md-sys-color-surface-container-low);
+  --glass-bg-strong: var(--md-sys-color-surface-container);
+  --glass-border: var(--md-sys-color-outline-variant);
+
+  --border: var(--md-sys-color-outline-variant);
+  --border-strong: var(--md-sys-color-outline);
+
+  --accent: var(--md-sys-color-primary);
+  --accent-hover: #c5d9ff;
+  --accent-soft: var(--md-sys-color-primary-container);
+  --accent-ink: var(--md-sys-color-on-primary);
+  --accent-2: var(--md-sys-color-secondary);
+  --accent-2-soft: var(--md-sys-color-secondary-container);
+
+  --ok: var(--md-sys-color-success);
+  --ok-soft: var(--md-sys-color-success-container);
+  --danger: var(--md-sys-color-error);
+  --danger-soft: var(--md-sys-color-error-container);
+  --warning: var(--md-sys-color-warning);
+  --warning-soft: var(--md-sys-color-warning-container);
+
+  --text: var(--md-sys-color-on-surface);
+  --text-muted: var(--md-sys-color-on-surface-variant);
+  --text-faint: var(--md-sys-color-outline);
+}
+
+/* ---------- 2. M3 Canonical App Shell (Internal Site) ---------- */
+.app-shell {
+  background: var(--md-sys-color-surface);
+  font-family: var(--font-sans);
+}
+
+/* M3 Navigation Drawer / Rail (superfície tonal limpa, sem blur artificial) */
+.sidebar {
+  background: var(--md-sys-color-surface-container-low) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-right: 1px solid var(--md-sys-color-outline-variant) !important;
+}
+
+.sidebar-nav {
+  padding: 8px 12px !important;
+}
+
+.sidebar-section-title,
+.xev-acc-trigger {
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  border-radius: var(--md-sys-shape-full) !important;
+}
+
+/* M3 Active Navigation Pill (assinatura visual do m3.material.io) */
+.nav-item {
+  border-radius: var(--md-sys-shape-full) !important;
+  margin: 2px 0 !important;
+  padding: 10px 14px !important;
+  font-weight: 500 !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  border: none !important;
+  transition: background-color 160ms ease, color 160ms ease !important;
+}
+
+.nav-item:hover {
+  background: var(--md-sys-state-hover) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+.nav-item.active {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+}
+
+.nav-item.active .nav-item-icon,
+.nav-item.active svg {
+  color: var(--md-sys-color-on-secondary-container) !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.sidebar-search-input {
+  border-radius: var(--md-sys-shape-full) !important;
+  background: var(--md-sys-color-surface-container-high) !important;
+  border: 1px solid transparent !important;
+  padding: 9px 14px 9px 36px !important;
+}
+
+.sidebar-search-input:focus {
+  border-color: var(--md-sys-color-primary) !important;
+  background: var(--md-sys-color-surface-container-lowest) !important;
+}
+
+/* M3 Main Pane */
+.main {
+  background: var(--md-sys-color-surface) !important;
+}
+
+/* ---------- 3. M3 Surfaces & Cards (Elevação Tonal) ---------- */
+.card {
+  background: var(--md-sys-color-surface-container-lowest) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  border-radius: var(--md-sys-shape-xl) !important;
+  box-shadow: none !important;
+}
+
+[data-theme="dark"] .card {
+  background: var(--md-sys-color-surface-container-low) !important;
+  border-color: var(--md-sys-color-outline-variant) !important;
+}
+
+.stat-strip {
+  background: var(--md-sys-color-surface-container-low) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  border-radius: var(--md-sys-shape-xl) !important;
+}
+
+/* M3 EmployeeHome Action Cards (Canonical Feed Grid) */
+.emp-action-card {
+  background: var(--md-sys-color-surface-container-low) !important;
+  border: 1px solid transparent !important;
+  border-radius: var(--md-sys-shape-xl) !important;
+  box-shadow: none !important;
+  transition: background-color 180ms ease, transform 180ms ease, box-shadow 180ms ease !important;
+}
+
+.emp-action-card:hover {
+  background: var(--md-sys-color-surface-container-high) !important;
+  box-shadow: var(--md-sys-elevation-1) !important;
+  transform: translateY(-2px);
+}
+
+.emp-action-card.emp-action-primary {
+  background: var(--md-sys-color-primary-container) !important;
+  color: var(--md-sys-color-on-primary-container) !important;
+}
+
+.emp-action-card.emp-action-primary .emp-action-title,
+.emp-action-card.emp-action-primary .emp-action-desc,
+.emp-action-card.emp-action-primary .emp-action-icon {
+  color: var(--md-sys-color-on-primary-container) !important;
+}
+
+.emp-home-chip {
+  border-radius: var(--md-sys-shape-sm) !important;
+  background: var(--md-sys-color-surface-container) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+}
+
+.emp-home-chip-live {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  border-color: transparent !important;
+}
+
+/* ---------- 4. M3 Full-Pill Buttons & Filter Chips ---------- */
+.btn,
+.btn-primary,
+.btn-secondary,
+.btn-small,
+.btn-danger-outline,
+.br-submit-btn {
+  border-radius: var(--md-sys-shape-full) !important;
+  font-family: var(--font-sans) !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease !important;
+}
+
+.btn-primary,
+.br-submit-btn {
+  background: var(--md-sys-color-primary) !important;
+  color: var(--md-sys-color-on-primary) !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.btn-primary:hover,
+.br-submit-btn:hover {
+  box-shadow: var(--md-sys-elevation-1) !important;
+  filter: brightness(1.06);
+}
+
+.btn-secondary {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  border: none !important;
+}
+
+.btn-secondary:hover {
+  box-shadow: var(--md-sys-elevation-1) !important;
+}
+
+.btn-small {
+  background: var(--md-sys-color-surface-container) !important;
+  color: var(--md-sys-color-on-surface) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+}
+
+.btn-small:hover {
+  background: var(--md-sys-color-surface-container-high) !important;
+}
+
+/* M3 Filter Chips (8dp radius, borderless filled secondary-container when selected) */
+.quick-filter-btn {
+  border-radius: var(--md-sys-shape-sm) !important;
+  background: transparent !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font-weight: 500 !important;
+  padding: 6px 14px !important;
+}
+
+.quick-filter-btn:hover {
+  background: var(--md-sys-state-hover) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+.quick-filter-btn.active {
+  background: var(--md-sys-color-secondary-container) !important;
+  color: var(--md-sys-color-on-secondary-container) !important;
+  border-color: transparent !important;
+  font-weight: 600 !important;
+}
+
+/* ---------- 5. M3 Outlined Inputs & Dialogs (28dp) ---------- */
+.field,
+.input,
+.br-code-input {
+  border-radius: var(--md-sys-shape-md) !important;
+  background: var(--md-sys-color-surface-container-lowest) !important;
+  border: 1px solid var(--md-sys-color-outline) !important;
+  color: var(--md-sys-color-on-surface) !important;
+}
+
+[data-theme="dark"] .field,
+[data-theme="dark"] .input,
+[data-theme="dark"] .br-code-input {
+  background: var(--md-sys-color-surface-container-high) !important;
+}
+
+.field:focus,
+.input:focus,
+.br-code-input:focus {
+  border-color: var(--md-sys-color-primary) !important;
+  outline: 2px solid var(--md-sys-color-primary) !important;
+  outline-offset: -1px !important;
+  box-shadow: none !important;
+}
+
+.br-modal-card,
+.lunch-modal {
+  border-radius: var(--md-sys-shape-2xl) !important;
+  background: var(--md-sys-color-surface-container-high) !important;
+  border: 1px solid var(--md-sys-color-outline-variant) !important;
+  box-shadow: var(--md-sys-elevation-3) !important;
+}
+
+.login-page {
+  background: var(--md-sys-color-surface) !important;
+}
+
+/* M3 Data Tables */
+.data-table thead tr {
+  background: var(--md-sys-color-surface-container) !important;
+}
+
+.data-table th {
+  color: var(--md-sys-color-on-surface-variant) !important;
+  font-weight: 600 !important;
+  font-size: 12px !important;
+  letter-spacing: 0.02em !important;
+}
+
+.data-table tbody tr:hover {
+  background: var(--md-sys-state-hover) !important;
+}
+
+/* Focus-visible global M3 */
+:is(button, a, input, select, textarea, [role="button"]):focus-visible {
+  outline: 2px solid var(--md-sys-color-primary);
+  outline-offset: 2px;
+}
+
+/* ============================================================================
+   6. MATERIAL DESIGN 3 EXTERNAL LANDING PAGE (.m3-*)
+   Layout canônico inspirado diretamente em m3.material.io
+   ============================================================================ */
+.m3-page {
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+  background: var(--md-sys-color-surface);
+  color: var(--md-sys-color-on-surface);
+  font-family: var(--font-sans);
+}
+
+.m3-embedded {
+  height: auto;
+  overflow: visible;
+  border-radius: var(--md-sys-shape-2xl);
+  border: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.m3-container {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 36px);
+}
+
+/* M3 Top App Bar */
+.m3-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--md-sys-color-surface-container-low);
+  border-bottom: 1px solid var(--md-sys-color-outline-variant);
+}
+
+.m3-appbar-inner {
+  height: 72px;
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 0 clamp(16px, 3vw, 36px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.m3-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-brand-gif {
+  height: 36px;
+  width: auto;
+  border-radius: var(--md-sys-shape-md);
+  background: #ffffff;
+  padding: 2px 6px;
+  object-fit: contain;
+}
+
+.m3-brand-name {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.m3-brand-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.m3-nav a {
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: var(--md-sys-shape-full);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+  transition: background-color 160ms ease, color 160ms ease;
+  white-space: nowrap;
+}
+
+.m3-nav a:hover {
+  background: var(--md-sys-state-hover);
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-nav a.is-active {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+  font-weight: 600;
+}
+
+.m3-appbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* M3 Pill Buttons (Filled, Tonal, Outlined) */
+.m3-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 22px;
+  border-radius: var(--md-sys-shape-full);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 160ms ease, box-shadow 160ms ease, transform 120ms ease;
+}
+
+.m3-btn:active {
+  transform: translateY(1px);
+}
+
+.m3-btn-filled {
+  background: var(--md-sys-color-primary);
+  color: var(--md-sys-color-on-primary);
+}
+
+.m3-btn-filled:hover {
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.m3-btn-tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-btn-tonal:hover {
+  box-shadow: var(--md-sys-elevation-1);
+}
+
+.m3-btn-outlined {
+  background: transparent;
+  color: var(--md-sys-color-primary);
+  border-color: var(--md-sys-color-outline);
+}
+
+.m3-btn-outlined:hover {
+  background: var(--md-sys-state-hover);
+}
+
+.m3-btn-lg {
+  height: 52px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+
+/* M3 Canonical Expressive Hero Card (como o cabeçalho arredondado do m3.material.io) */
+.m3-hero-wrap {
+  padding: 20px 0 36px;
+}
+
+.m3-hero-surface {
+  background: var(--md-sys-color-surface-container-high);
+  border-radius: var(--md-sys-shape-hero);
+  padding: clamp(28px, 4.5vw, 56px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: center;
+}
+
+.m3-hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(34px, 4.4vw, 60px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0 0 18px;
+  color: var(--md-sys-color-on-surface);
+  overflow-wrap: break-word;
+}
+
+.m3-hero-lead {
+  font-size: clamp(16px, 1.35vw, 18.5px);
+  line-height: 1.58;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0 0 28px;
+  max-width: 540px;
+}
+
+.m3-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.m3-hero-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.m3-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: var(--md-sys-shape-sm);
+  background: var(--md-sys-color-surface-container-lowest);
+  border: 1px solid var(--md-sys-color-outline-variant);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+.m3-hero-media {
+  position: relative;
+  border-radius: var(--md-sys-shape-xl);
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container-lowest);
+  box-shadow: var(--md-sys-elevation-2);
+  aspect-ratio: 16 / 11;
+}
+
+.m3-hero-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* M3 Canonical Sections */
+.m3-section {
+  padding: clamp(32px, 5vw, 56px) 0;
+}
+
+.m3-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.m3-h2 {
+  font-family: var(--font-display);
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-section-sub {
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--md-sys-color-on-surface-variant);
+  max-width: 480px;
+  margin: 0;
+}
+
+/* Canonical Feed Grid (Cards 24dp tonal) */
+.m3-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.m3-feed-card {
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-xl);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+}
+
+.m3-feed-card:hover {
+  background: var(--md-sys-color-surface-container-high);
+  box-shadow: var(--md-sys-elevation-1);
+  transform: translateY(-2px);
+}
+
+.m3-feed-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--md-sys-color-surface-container);
+}
+
+.m3-feed-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 320ms ease;
+}
+
+.m3-feed-card:hover .m3-feed-media img {
+  transform: scale(1.025);
+}
+
+.m3-feed-body {
+  padding: 22px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.m3-feed-body h3 {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  color: var(--md-sys-color-on-surface);
+}
+
+.m3-feed-body p {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--md-sys-color-on-surface-variant);
+  margin: 0;
+  flex: 1;
+}
+
+.m3-feed-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--md-sys-color-primary);
+}
+
+/* Canonical Supporting Pane (Comparativo + Foto Técnica) */
+.m3-pane-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.m3-pane-card {
+  background: var(--md-sys-color-surface-container-low);
+  border-radius: var(--md-sys-shape-xl);
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.m3-pane-card.is-tonal {
+  background: var(--md-sys-color-secondary-container);
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-pane-card.is-tonal p,
+.m3-pane-card.is-tonal li {
+  color: var(--md-sys-color-on-secondary-container);
+}
+
+.m3-pane-card h3 {
+  font-family: var(--font-display);
+  font-size: 21px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.m3-pane-card ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+/* M3 Callout Banner */
+.m3-callout {
+  background: var(--md-sys-color-primary-container);
+  color: var(--md-sys-color-on-primary-container);
+  border-radius: var(--md-sys-shape-hero);
+  padding: clamp(28px, 4vw, 44px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.m3-callout h2 {
+  font-family: var(--font-display);
+  font-size: clamp(24px, 3vw, 34px);
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.m3-callout p {
+  font-size: 15px;
+  margin: 0;
+  max-width: 560px;
+  opacity: 0.9;
+}
+
+.m3-callout-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* M3 Footer */
+.m3-footer {
+  margin-top: 28px;
+  background: var(--md-sys-color-surface-container-low);
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  padding: 40px 0 28px;
+}
+
+.m3-footer-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) repeat(2, minmax(0, 1fr));
+  gap: 28px;
+  margin-bottom: 28px;
+}
+
+.m3-footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.m3-footer-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--md-sys-color-on-surface);
+  margin-bottom: 2px;
+}
+
+.m3-footer-col a,
+.m3-footer-col span,
+.m3-footer-col p {
+  font-size: 13.5px;
+  color: var(--md-sys-color-on-surface-variant);
+  text-decoration: none;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.m3-footer-col a:hover {
+  color: var(--md-sys-color-primary);
+}
+
+.m3-footer-bottom {
+  padding-top: 18px;
+  border-top: 1px solid var(--md-sys-color-outline-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  font-size: 12.5px;
+  color: var(--md-sys-color-on-surface-variant);
+}
+
+@media (max-width: 1024px) {
+  .m3-nav {
+    display: none;
+  }
+  .m3-hero-surface,
+  .m3-feed-grid,
+  .m3-pane-grid,
+  .m3-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .m3-hide-sm {
+    display: none;
+  }
+  .m3-hero-surface {
+    padding: 24px 20px;
+    border-radius: var(--md-sys-shape-xl);
+  }
+  .m3-callout {
+    padding: 24px 20px;
+    border-radius: var(--md-sys-shape-xl);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m3-feed-card,
+  .m3-feed-media img,
+  .m3-btn,
+  .emp-action-card {
+    transition: none !important;
+    transform: none !important;
+  }
+}

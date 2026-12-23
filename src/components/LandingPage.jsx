@@ -8,189 +8,41 @@ import {
   IconCheck,
 } from "./Icons";
 
-/* Crisp inline SVG icons matching the Stitch Material Symbols design (100% offline-safe) */
-function StIcon({ name, size = 20, className = "" }) {
-  const props = {
-    width: size,
-    height: size,
-    viewBox: "0 0 24 24",
-    fill: "none",
-    stroke: "currentColor",
-    strokeWidth: "1.9",
-    strokeLinecap: "round",
-    strokeLinejoin: "round",
-    className,
-    "aria-hidden": "true",
-  };
-  switch (name) {
-    case "verified_user":
-      return (
-        <svg {...props}>
-          <path d="M12 3l7 3v5c0 5-3.4 9.2-7 10-3.6-.8-7-5-7-10V6l7-3z" />
-          <path d="M9.2 12.2l1.9 1.9 3.9-4.1" />
-        </svg>
-      );
-    case "view_in_ar":
-      return (
-        <svg {...props}>
-          <path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z" />
-          <path d="M12 12l8-4.5M12 12v9M12 12L4 7.5" />
-        </svg>
-      );
-    case "grid_view":
-      return (
-        <svg {...props}>
-          <rect x="3" y="3" width="7" height="7" rx="1.5" />
-          <rect x="14" y="3" width="7" height="7" rx="1.5" />
-          <rect x="3" y="14" width="7" height="7" rx="1.5" />
-          <rect x="14" y="14" width="7" height="7" rx="1.5" />
-        </svg>
-      );
-    case "groups":
-      return (
-        <svg {...props}>
-          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-          <circle cx="9" cy="7" r="4" />
-          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
-          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
-        </svg>
-      );
-    case "analytics":
-      return (
-        <svg {...props}>
-          <path d="M3 3v18h18" />
-          <path d="M7 15v-4M12 15V8M17 15v-6" />
-        </svg>
-      );
-    case "terminal":
-      return (
-        <svg {...props}>
-          <rect x="3" y="4" width="18" height="16" rx="2" />
-          <path d="M7 10l3 2.5L7 15M12 15h5" />
-        </svg>
-      );
-    case "rocket":
-      return (
-        <svg {...props}>
-          <path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z" />
-          <path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z" />
-          <path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" />
-        </svg>
-      );
-    case "inventory":
-      return (
-        <svg {...props}>
-          <path d="M21 8l-9-5-9 5v8l9 5 9-5V8z" />
-          <path d="M3.3 7.2L12 12l8.7-4.8M12 22V12" />
-        </svg>
-      );
-    case "timer":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="13" r="8" />
-          <path d="M12 9v4l2.5 2M9 2h6" />
-        </svg>
-      );
-    case "sensors":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="2" />
-          <path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14" />
-        </svg>
-      );
-    case "plumbing":
-      return (
-        <svg {...props}>
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
-        </svg>
-      );
-    case "trending_down":
-      return (
-        <svg {...props}>
-          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6" />
-          <polyline points="17 18 23 18 23 12" />
-        </svg>
-      );
-    case "cancel":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M15 9l-6 6M9 9l6 6" />
-        </svg>
-      );
-    case "check_circle":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="9" />
-          <path d="M8.5 12.2l2.3 2.3 4.7-4.8" />
-        </svg>
-      );
-    case "arrow_forward":
-      return (
-        <svg {...props}>
-          <path d="M5 12h14M13 5l7 7-7 7" />
-        </svg>
-      );
-    case "support":
-      return (
-        <svg {...props}>
-          <path d="M4 12a8 8 0 0 1 16 0" />
-          <rect x="2" y="12" width="4" height="6" rx="2" />
-          <rect x="18" y="12" width="4" height="6" rx="2" />
-          <path d="M18 18a4 4 0 0 1-4 4h-2" />
-        </svg>
-      );
-    case "hub":
-      return (
-        <svg {...props}>
-          <circle cx="12" cy="12" r="3" />
-          <circle cx="5" cy="6" r="2" />
-          <circle cx="19" cy="6" r="2" />
-          <circle cx="5" cy="18" r="2" />
-          <circle cx="19" cy="18" r="2" />
-          <path d="M6.7 7.3L9.8 10M17.3 7.3L14.2 10M6.7 16.7L9.8 14M17.3 16.7L14.2 14" />
-        </svg>
-      );
-    default:
-      return null;
-  }
-}
-
-const MODULES = [
+const M3_MODULES = [
   {
     id: "mapas-picking",
-    icon: "view_in_ar",
-    title: "Visualização & Mapas 2D / 3D de Picking",
-    desc: "Navegação tridimensional precisa pelas ruas do armazém. O sistema calcula a rota tridimensional ótima de separação evitando contrafluxos de empilhadeiras e diminuindo trajetos a pé.",
-    footerLeft: "Simulação Algorítmica",
-    footerRight: "Roteamento Anti-Colisão",
+    title: "Mapa 2D e 3D do galpão",
+    desc: "Planta sincronizada em tempo real com rotação livre de 0° a 360°, múltiplos andares e busca rápida de endereços.",
+    cta: "Abrir mapa operacional",
+    image: "/images/stitch-hero-warehouse.jpg",
+    alt: "Visualização 3D do centro de distribuição no Aponta CD",
     action: "map3d",
   },
   {
-    id: "buffer-enderecamento",
-    icon: "grid_view",
-    title: "Gestão de Pulmão & Buffer Inteligente",
-    desc: "Alocação dinâmica de estoque entre áreas de armazenagem pesada (tubos 6m e paletes fechados) e áreas de apanhe rápido (gôndolas para joelhos, conexões e registros roscáveis).",
-    footerLeft: "Reabastecimento Preventivo",
-    footerRight: "Zero Quebra de Posição",
+    id: "apontamento",
+    title: "Apontamento e conferência",
+    desc: "Registro de separação, conferência e erros por código numérico, funcionando mesmo quando o Wi-Fi oscila no galpão.",
+    cta: "Acessar área do funcionário",
+    image: "/images/showcase-kiosk.jpg",
+    alt: "Terminal de apontamento operacional no Aponta CD",
     action: "employee",
   },
   {
-    id: "kpis-equipe",
-    icon: "groups",
-    title: "Controle Total de Equipe & Produtividade",
-    desc: "Apontamento individual e por turnos de conferentes, separadores e motoristas de doca. Metas por hora de itens apontados, pesados e despachados com rastreio de micro-pausas.",
-    footerLeft: "Gamificação Operacional",
-    footerRight: "Score de Eficiência 100%",
+    id: "etiquetas-ml",
+    title: "Expedição Mercado Livre e ZPL",
+    desc: "Faturamento NF-e sem ERP, folha de separação com endereço do CD e conversão de etiquetas ZPL para folha A4 ou Zebra.",
+    cta: "Abrir expedição",
+    image: "/images/showcase-labels.jpg",
+    alt: "Etiquetas de endereçamento e envio no Aponta CD",
     action: "employee",
   },
   {
-    id: "dashboard-kpis",
-    icon: "analytics",
-    title: "Dashboard de KPIs em Tempo Real",
-    desc: "Painel com métricas essenciais como OTIF (On-Time In-Full), taxa de avarias mecânicas por transporte, tempo ciclo de conferência e previsibilidade de reposição de curva ABC.",
-    footerLeft: "Relatórios Gerenciais",
-    footerRight: "Exportação ERP Instantânea",
+    id: "indicadores",
+    title: "Indicadores, almoço e turnos",
+    desc: "Painel ao vivo de produtividade por operador, controle de intervalo de 1h16, curva ABC e modo TV dedicado.",
+    cta: "Abrir Painel TV",
+    image: "/images/showcase-analytics.jpg",
+    alt: "Painel de indicadores e produtividade no Aponta CD",
     action: "tv",
   },
 ];
@@ -322,7 +174,7 @@ export default function LandingPage({
                   onBackToLanding();
                 }}
               >
-                ← Início
+                Voltar ao início
               </a>
             )}
           </div>
@@ -347,7 +199,7 @@ export default function LandingPage({
                 type="text"
                 inputMode="numeric"
                 className="br-code-input"
-                placeholder="Ex.: 101"
+                placeholder="Ex.: 384"
                 value={code}
                 readOnly={!empFieldsUnlocked}
                 onFocus={() => setEmpFieldsUnlocked(true)}
@@ -394,7 +246,7 @@ export default function LandingPage({
                   className="br-pass-toggle"
                   onClick={() => setShowPass((v) => !v)}
                 >
-                  {showPass ? "OCULTAR" : "VER"}
+                  {showPass ? "Ocultar" : "Ver"}
                 </button>
               </div>
               <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 5 }}>
@@ -435,435 +287,249 @@ export default function LandingPage({
   }
 
   return (
-    <div className={`st-page ${isAuthenticated ? "st-embedded" : ""}`}>
-      {/* ============ HEADER FIXO (STITCH DESIGN SYSTEM) ============ */}
+    <div className={`m3-page ${isAuthenticated ? "m3-embedded" : ""}`}>
+      {/* ============ M3 TOP APP BAR ============ */}
       {!isAuthenticated && (
-        <header className="st-header">
-          <div className="st-header-inner">
-            <a href="#topo" className="st-brand-link">
+        <header className="m3-appbar">
+          <div className="m3-appbar-inner">
+            <a href="#topo" className="m3-brand">
               <img
                 src="/logo-aponta-cd-animado.gif"
                 alt="Aponta CD"
-                className="st-brand-gif"
+                className="m3-brand-gif"
               />
-              <div className="st-brand-text">
-                <span className="st-brand-title">Aponta CD</span>
-                <span className="st-brand-sub">Logística Hidráulica</span>
+              <div>
+                <div className="m3-brand-name">Aponta CD</div>
+                <div className="m3-brand-sub">Logística Hidráulica</div>
               </div>
             </a>
 
-            <nav className="st-nav" aria-label="Navegação principal">
-              <a href="#topo">Início</a>
-              <a href="#modulos">Funções &amp; Módulos</a>
-              <a href="#sobre-cd">Sobre o CD Hidráulico</a>
-              <a href="#mapas-picking">Mapas 2D &amp; 3D Picking</a>
-              <a href="#buffer-enderecamento">Buffer &amp; Endereçamento</a>
-              <a href="#kpis-equipe">KPIs &amp; Equipe</a>
+            <nav className="m3-nav" aria-label="Navegação principal">
+              <a href="#topo" className="is-active">Início</a>
+              <a href="#modulos">Módulos</a>
+              <a href="#operacao">Operação</a>
+              <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
             </nav>
 
-            <div className="st-header-actions">
+            <div className="m3-appbar-actions">
               <ThemeToggle compact showColors={false} />
               <a
                 href="/tv"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="st-btn-outline st-hide-sm"
+                className="m3-btn m3-btn-tonal m3-hide-sm"
               >
-                <IconTv size={15} />
+                <IconTv size={16} />
                 <span>Painel TV</span>
               </a>
               <a
                 href="/funcionario"
-                className="st-btn-primary"
+                className="m3-btn m3-btn-filled"
                 onClick={openEmployeeArea}
               >
-                <StIcon name="verified_user" size={17} />
                 <span>Área do Funcionário</span>
+                <IconChevronRight size={16} />
               </a>
             </div>
           </div>
         </header>
       )}
 
-      <main className="st-main">
-        {/* ============ HERO SECTION ============ */}
-        <section id="topo" className="st-hero">
-          <div className="st-hero-glow" aria-hidden="true" />
-
-          <h1 className="st-hero-title">
-            O Único Sistema com{" "}
-            <span className="st-accent-text">Controle Absoluto de Atividades</span>,
-            Picking 3D e Equipes para seu CD Hidráulico
-          </h1>
-
-          <p className="st-hero-subtitle">
-            Gerenciamento completo de todas as atividades de um centro de distribuição: produtividade da equipe, KPIs em tempo real, mapas interativos de endereçamento 2D e 3D, buffer inteligente e rastreabilidade total de tubos, conexões PVC, registros e válvulas.
-          </p>
-
-          <div className="st-hero-ctas">
-            <a
-              href="/funcionario"
-              className="st-cta-primary"
-              onClick={openEmployeeArea}
-            >
-              <StIcon name="verified_user" size={19} />
-              <span>Acessar Área do Funcionário</span>
-            </a>
-
-            {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
-              <>
-                <button type="button" className="st-cta-secondary" onClick={onOpenMap2D}>
-                  <StIcon name="grid_view" size={19} />
-                  <span>Abrir Mapa 2D</span>
-                </button>
-                <button type="button" className="st-cta-secondary" onClick={onOpenMap3D}>
-                  <StIcon name="view_in_ar" size={19} />
-                  <span>Abrir Mapa 3D</span>
-                </button>
-              </>
-            ) : (
-              <a href="#mapas-picking" className="st-cta-secondary">
-                <StIcon name="view_in_ar" size={19} />
-                <span>Conhecer Mapas de Picking</span>
-              </a>
-            )}
-          </div>
-
-          {/* 3 Operational High-Impact Metric Badges */}
-          <div className="st-metrics-grid">
-            <div className="st-metric-card">
-              <div className="st-metric-label">Taxa Mensal Registrada</div>
-              <div className="st-metric-value">
-                <span>+3.200.000</span>
-                <span className="st-metric-unit">itens/mês</span>
-              </div>
-              <div className="st-metric-desc">Conexões &amp; tubos apontados</div>
-            </div>
-
-            <div className="st-metric-card">
-              <div className="st-metric-label">Acurácia de Inventário</div>
-              <div className="st-metric-value st-emerald">
-                <span>99.8%</span>
-                <StIcon name="check_circle" size={17} />
-              </div>
-              <div className="st-metric-desc">Eliminação de furos de estoque</div>
-            </div>
-
-            <div className="st-metric-card">
-              <div className="st-metric-label">Velocidade de Despacho</div>
-              <div className="st-metric-value st-cyan">
-                <span>-42%</span>
-                <StIcon name="trending_down" size={17} />
-              </div>
-              <div className="st-metric-desc">Tempo de separação e expedição</div>
-            </div>
-          </div>
-
-          {/* Main Visual Container (Warehouse Digital Twin) */}
-          <div className="st-twin-frame">
-            <div className="st-twin-fade" aria-hidden="true" />
-            <img
-              src="/images/stitch-hero-warehouse.jpg"
-              alt="Centro de Distribuição Aponta CD com visualização 3D de ruas, tubos, racks verticais e empilhadeiras em rotas dinâmicas"
-              className="st-twin-img"
-            />
-
-            {/* Top-left Telemetry */}
-            <div className="st-telemetry-tl">
-              <span className="st-cyan-dot" aria-hidden="true" />
-              <div>
-                <div className="st-tel-kicker">Picking Ativo</div>
-                <div className="st-tel-val">Rua H-04 • Válvulas PN16</div>
-              </div>
-            </div>
-
-            {/* Top-right Online Tower */}
-            <div className="st-telemetry-tr">
-              <StIcon name="sensors" size={15} />
-              <span>TORRE LOGÍSTICA ONLINE</span>
-            </div>
-
-            {/* Bottom-left Telemetry Cards */}
-            <div className="st-telemetry-bl">
-              <div className="st-tel-pill">
-                <span className="st-tel-icon st-cyan">
-                  <StIcon name="inventory" size={20} />
-                </span>
-                <div>
-                  <span className="st-tel-kicker">Buffer PPR/CPVC</span>
-                  <div className="st-tel-metric">
-                    94% Ocupação <span className="st-emerald st-tel-note">(Estável)</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="st-tel-pill">
-                <span className="st-tel-icon st-primary">
-                  <StIcon name="timer" size={20} />
-                </span>
-                <div>
-                  <span className="st-tel-kicker">Apontamento Médio</span>
-                  <div className="st-tel-metric st-cyan">14.2s / Conexão</div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============ STRATEGIC SECTION: DIAGNÓSTICO DO SETOR ============ */}
-        <section id="sobre-cd" className="st-section-alt">
-          <div className="st-container">
-            <div className="st-section-center">
-              <h2 className="st-h2">
-                Por que o Mercado Hidráulico Exige uma Solução Dedicada?
-              </h2>
-              <p className="st-section-lead">
-                Sistemas WMS tradicionais falham ao lidar com as particularidades da engenharia hidráulica: curvatura de tubos, alta densidade volumétrica de miudezas e separação fracionada crítica.
+      <main>
+        {/* ============ M3 CANONICAL EXPRESSIVE HERO CARD ============ */}
+        <section id="topo" className="m3-container m3-hero-wrap">
+          <div className="m3-hero-surface">
+            <div>
+              <h1 className="m3-hero-title">
+                Controle operacional completo para o centro de distribuição.
+              </h1>
+              <p className="m3-hero-lead">
+                Apontamento por código, planta 2D e 3D em 360°, expedição Mercado Livre, controle de almoço e indicadores do turno em uma única plataforma.
               </p>
-            </div>
 
-            <div className="st-split-12">
-              <div className="st-photo-card">
-                <img
-                  src="/images/stitch-hydraulics.jpg"
-                  alt="Conexões hidráulicas de latão, registros de esfera, tubos de cobre e conexões em PVC branco sobre bancada industrial"
-                  loading="lazy"
-                />
-                <div className="st-photo-fade" aria-hidden="true" />
-                <div className="st-photo-overlay">
-                  <div>
-                    <div className="st-tel-kicker st-cyan">SKU Catalogado #H-9021</div>
-                    <div className="st-photo-title">Válvula de Esfera Latão Forjado DN20 PN25</div>
-                  </div>
-                  <span className="st-lot-badge">LOTE AP-2025.1</span>
-                </div>
-              </div>
-
-              <div className="st-compare-col">
-                <div className="st-compare-card st-compare-before">
-                  <div className="st-compare-head st-error">
-                    <StIcon name="cancel" size={19} />
-                    <span>Antes: WMS Genérico &amp; Planilhas</span>
-                  </div>
-                  <ul>
-                    <li>Falta de distinção dimensional entre bitolas similares (ex: 20mm vs 25mm e 1/2&quot; vs 3/4&quot;).</li>
-                    <li>Armazenagem inadequada de barras de 6 metros gerando gargalos nos corredores de apanhe.</li>
-                    <li>Extravios constantes e divergências de peso durante a expedição fracionada para construtoras.</li>
-                  </ul>
-                </div>
-
-                <div className="st-compare-card st-compare-after">
-                  <div className="st-compare-glow" aria-hidden="true" />
-                  <div className="st-compare-head st-cyan">
-                    <StIcon name="check_circle" size={19} />
-                    <span>Com o Aponta CD: Rastreabilidade Total</span>
-                  </div>
-                  <ul>
-                    <li>Auditoria fotográfica e volumétrica no recebimento com validação direta por código de barras e QR.</li>
-                    <li>Buffer automatizado e endereçamento inteligente separado por classe de pressão (PN10, PN16, PN25).</li>
-                    <li>Roteirização precisa para veículos de carga pesada e operadores com carrinhos de cubagem ajustada.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============ NUCLEAR MODULES BENTO GRID 2x2 ============ */}
-        <section id="modulos" className="st-section">
-          <div className="st-container">
-            <div className="st-mod-head">
-              <div>
-                <h2 className="st-h2">Módulos de Controle Absoluto</h2>
-              </div>
-              <p className="st-mod-sub">
-                Projetado ponta a ponta para a rotina ininterrupta de galpões logísticos de alto giro na distribuição de materiais hidro-prediais e industriais.
-              </p>
-            </div>
-
-            <div className="st-bento-grid">
-              {MODULES.map((mod) => (
-                <article
-                  key={mod.id}
-                  id={mod.id}
-                  className="st-bento-card"
-                  onClick={() => handleModuleAction(mod)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      handleModuleAction(mod);
-                    }
-                  }}
+              <div className="m3-hero-actions">
+                <a
+                  href="/funcionario"
+                  className="m3-btn m3-btn-filled m3-btn-lg"
+                  onClick={openEmployeeArea}
                 >
-                  <div>
-                    <div className="st-bento-icon">
-                      <StIcon name={mod.icon} size={26} />
-                    </div>
-                    <h3>{mod.title}</h3>
-                    <p>{mod.desc}</p>
-                  </div>
+                  <span>Área do Funcionário</span>
+                  <IconChevronRight size={18} />
+                </a>
 
-                  <div className="st-bento-foot">
-                    <span className="st-bento-meta">{mod.footerLeft}</span>
-                    <span className="st-bento-link">
-                      <span>{mod.footerRight}</span>
-                      <StIcon name="arrow_forward" size={15} />
-                    </span>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ============ QUICK ACCESS: EMPLOYEE WORKSPACE BANNER ============ */}
-        <section className="st-banner-wrap">
-          <div className="st-container">
-            <div className="st-emp-banner">
-              <div className="st-emp-left">
-                <div className="st-emp-icon">
-                  <StIcon name="terminal" size={32} />
-                </div>
-                <div>
-                  <h4>Área do Funcionário &amp; Coletores Rugged</h4>
-                  <p>
-                    Acesso rápido otimizado para coletores Zebra, Honeywell e tablets de empilhadeira. Login seguro com código numérico ou crachá.
-                  </p>
-                </div>
+                {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
+                  <>
+                    <button type="button" className="m3-btn m3-btn-tonal m3-btn-lg" onClick={onOpenMap2D}>
+                      Mapa 2D
+                    </button>
+                    <button type="button" className="m3-btn m3-btn-outlined m3-btn-lg" onClick={onOpenMap3D}>
+                      Mapa 3D
+                    </button>
+                  </>
+                ) : (
+                  <a
+                    href="/tv"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="m3-btn m3-btn-tonal m3-btn-lg"
+                  >
+                    <IconTv size={18} />
+                    <span>Abrir Painel TV</span>
+                  </a>
+                )}
               </div>
 
-              <a
-                href="/funcionario"
-                className="st-btn-cyan"
-                onClick={openEmployeeArea}
-              >
-                <span>Ir para Área do Funcionário</span>
-                <StIcon name="arrow_forward" size={17} />
-              </a>
+              <div className="m3-hero-chips">
+                {activeOperatorsCount > 0 && (
+                  <span className="m3-chip">{activeOperatorsCount} operadores ativos</span>
+                )}
+                <span className="m3-chip">Planta 2D e 3D</span>
+                <span className="m3-chip">Etiquetas ZPL em A4</span>
+                <span className="m3-chip">Operação offline-first</span>
+              </div>
+            </div>
+
+            <div className="m3-hero-media">
+              <img
+                src="/images/stitch-hero-warehouse.jpg"
+                alt="Centro de distribuição Aponta CD com visualização 3D de corredores e empilhadeiras"
+              />
             </div>
           </div>
         </section>
 
-        {/* ============ FINAL CTA ============ */}
-        <section className="st-section st-final-cta">
-          <div className="st-container st-final-inner">
-            <div className="st-rocket-badge">
-              <StIcon name="rocket" size={28} />
-            </div>
-            <h2 className="st-final-title">
-              Pronto para Elevar a Eficiência do seu CD Hidráulico?
-            </h2>
-            <p className="st-final-sub">
-              Reduza erros de separação a praticamente zero, acompanhe o turno em tempo real e obtenha visibilidade 2D &amp; 3D instantânea do galpão.
+        {/* ============ M3 CANONICAL FEED GRID (MÓDULOS) ============ */}
+        <section id="modulos" className="m3-container m3-section">
+          <div className="m3-section-head">
+            <h2 className="m3-h2">Módulos do sistema</h2>
+            <p className="m3-section-sub">
+              Cada rotina do galpão organizada em superfícies claras para reduzir erros na separação, conferência e expedição.
             </p>
-            <div className="st-final-actions">
+          </div>
+
+          <div className="m3-feed-grid">
+            {M3_MODULES.map((mod) => (
+              <article
+                key={mod.id}
+                id={mod.id}
+                className="m3-feed-card"
+                onClick={() => handleModuleAction(mod)}
+                role="button"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    handleModuleAction(mod);
+                  }
+                }}
+              >
+                <div className="m3-feed-media">
+                  <img src={mod.image} alt={mod.alt} loading="lazy" />
+                </div>
+                <div className="m3-feed-body">
+                  <h3>{mod.title}</h3>
+                  <p>{mod.desc}</p>
+                  <div className="m3-feed-meta">
+                    <span>{mod.cta}</span>
+                    <IconChevronRight size={16} />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ============ M3 CANONICAL SUPPORTING PANE (COMPARATIVO) ============ */}
+        <section id="operacao" className="m3-container m3-section">
+          <div className="m3-section-head">
+            <h2 className="m3-h2">Feito para materiais hidráulicos e construção</h2>
+            <p className="m3-section-sub">
+              Tubos longos, conexões miúdas e conferência fracionada exigem controle direto no piso do galpão.
+            </p>
+          </div>
+
+          <div className="m3-pane-grid">
+            <div className="m3-pane-card">
+              <h3>Rotina manual com planilhas e ERP</h3>
+              <ul>
+                <li>Dificuldade para distinguir bitolas similares durante a separação rápida.</li>
+                <li>Faturamento e emissão de etiquetas do Mercado Livre feitos pedido por pedido.</li>
+                <li>Falta de visibilidade em tempo real sobre intervalos de almoço e atividades abertas.</li>
+              </ul>
+            </div>
+
+            <div className="m3-pane-card is-tonal">
+              <h3>Operação integrada no Aponta CD</h3>
+              <ul>
+                <li>Endereçamento compacto no padrão 1C1105EA com mapa 2D e 3D sincronizados.</li>
+                <li>Expedição Mercado Livre com emissão de NF-e, separação e conversão ZPL para A4 ou Zebra.</li>
+                <li>Acompanhamento de produtividade, faltas, conferência e controle de almoço de 1h16.</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ M3 CALLOUT BANNER ============ */}
+        <section className="m3-container m3-section">
+          <div className="m3-callout">
+            <div>
+              <h2>Pronto para iniciar o turno?</h2>
+              <p>
+                Entre com seu código numérico na Área do Funcionário ou abra o Painel TV para o monitor da expedição.
+              </p>
+            </div>
+
+            <div className="m3-callout-actions">
               <a
                 href="/funcionario"
-                className="st-cta-primary st-cta-lg"
+                className="m3-btn m3-btn-filled m3-btn-lg"
                 onClick={openEmployeeArea}
               >
                 <span>Acessar Área do Funcionário</span>
-                <StIcon name="arrow_forward" size={17} />
+                <IconChevronRight size={18} />
               </a>
               <a
                 href="/tv"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="st-cta-secondary st-cta-lg"
+                className="m3-btn m3-btn-outlined m3-btn-lg"
               >
-                <IconTv size={17} />
-                <span>Abrir Painel TV ao Vivo</span>
+                <IconTv size={18} />
+                <span>Abrir Painel TV</span>
               </a>
             </div>
           </div>
         </section>
       </main>
 
-      {/* ============ FOOTER (STITCH 5-COLUMN + CONNECTIVITY BAR) ============ */}
-      <footer className="st-footer">
-        <div className="st-footer-inner">
-          <div className="st-footer-grid">
-            <div className="st-footer-brand">
-              <div className="st-brand-link" style={{ marginBottom: 12 }}>
-                <img
-                  src="/logo-aponta-cd-animado.gif"
-                  alt="Aponta CD"
-                  className="st-brand-gif st-brand-gif-sm"
-                />
-                <span className="st-brand-title">Aponta CD</span>
-              </div>
+      {/* ============ M3 FOOTER ============ */}
+      <footer className="m3-footer">
+        <div className="m3-container">
+          <div className="m3-footer-grid">
+            <div className="m3-footer-col">
+              <div className="m3-footer-title">Aponta CD</div>
               <p>
-                Plataforma integrada de inteligência e controle de armazenagem especializada no ecossistema de materiais hidráulicos para construção civil: tubos, conexões, registros e válvulas de alto calibre.
+                Plataforma de apontamento operacional, planta 2D/3D, expedição Mercado Livre e indicadores para centros de distribuição.
               </p>
-              <div className="st-footer-badges">
-                <span className="st-version-pill">
-                  <span className="st-cyan-dot" aria-hidden="true" />
-                  <span>Sistema Operacional v3.8</span>
-                </span>
-                <span className="st-iso-note">Offline-first • WMS Grade</span>
-              </div>
             </div>
 
-            <div className="st-footer-col">
-              <span className="st-footer-heading">Navegação do CD</span>
-              <a href="#topo">Início Geral</a>
-              <a href="#modulos">Módulos de Separação</a>
-              <a href="#mapas-picking">Roteirização 2D/3D</a>
-              <a href="#buffer-enderecamento">Pulmão &amp; Buffer A-Z</a>
-              <a href="#kpis-equipe">Painel de Produtividade</a>
+            <div className="m3-footer-col">
+              <div className="m3-footer-title">Navegação</div>
+              <a href="#topo">Início</a>
+              <a href="#modulos">Módulos</a>
+              <a href="#operacao">Operação</a>
             </div>
 
-            <div className="st-footer-col">
-              <span className="st-footer-heading">Engenharia &amp; Setor</span>
-              <span>Tubulações PVC, CPVC &amp; PPR</span>
-              <span>Sistemas de Cobre &amp; Ferro Galvanizado</span>
-              <span>Conexões de Grande Porte &amp; Valvulários</span>
-              <span>Auditoria de Racks &amp; Carga Viva</span>
-              <a href="#sobre-cd" className="st-link-cyan">Especificações Técnicas</a>
-            </div>
-
-            <div className="st-footer-col">
-              <span className="st-footer-heading">Central Operacional</span>
-              <div className="st-footer-meta-item">
-                <StIcon name="support" size={15} className="st-cyan" />
-                <span>Suporte Torre 24/7</span>
-              </div>
-              <div className="st-footer-meta-item">
-                <StIcon name="hub" size={15} className="st-cyan" />
-                <span>Integração ERP/WMS Nativa</span>
-              </div>
-              <div className="st-footer-meta-item">
-                <IconLock size={15} />
-                <span>Acesso Restrito por Perfil</span>
-              </div>
-              <a
-                href="/funcionario"
-                className="st-footer-terminal"
-                onClick={openEmployeeArea}
-              >
-                Abrir terminal operacional
-              </a>
+            <div className="m3-footer-col">
+              <div className="m3-footer-title">Acesso</div>
+              <a href="/funcionario" onClick={openEmployeeArea}>Área do Funcionário</a>
+              <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV ao vivo</a>
             </div>
           </div>
 
-          <div className="st-footer-bottom">
-            <div className="st-connectivity">
-              <span className="st-cyan-dot" aria-hidden="true" />
-              <strong>Status de Conectividade:</strong>
-              <span className="st-conn-ok">Todos os nós operacionais (Sincronia em tempo real)</span>
-            </div>
-
-            <div className="st-footer-legal">
-              <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
-              <a href="/funcionario" onClick={openEmployeeArea}>Área do Funcionário</a>
-              <a href="#topo">Voltar ao topo ↑</a>
-            </div>
-
-            <div className="st-copyright">
-              © {currentYear} Aponta CD Logística Hidráulica. Todos os direitos reservados.
-            </div>
+          <div className="m3-footer-bottom">
+            <span>© {currentYear} Aponta CD Logística</span>
+            <span>Material Design 3 · Operação em tempo real</span>
           </div>
         </div>
       </footer>
@@ -910,7 +576,7 @@ export default function LandingPage({
                   type="text"
                   inputMode="numeric"
                   className="br-code-input"
-                  placeholder="Ex.: 101"
+                  placeholder="Ex.: 384"
                   value={code}
                   readOnly={!empFieldsUnlocked}
                   onFocus={() => setEmpFieldsUnlocked(true)}
@@ -957,7 +623,7 @@ export default function LandingPage({
                     className="br-pass-toggle"
                     onClick={() => setShowPass((v) => !v)}
                   >
-                    {showPass ? "OCULTAR" : "VER"}
+                    {showPass ? "Ocultar" : "Ver"}
                   </button>
                 </div>
                 <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 5 }}>
