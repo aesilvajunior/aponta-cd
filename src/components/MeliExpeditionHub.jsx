@@ -1,6 +1,8 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabase } from "../supabaseClient";
 import ZplLabelConverter from "./ZplLabelConverter";
+import MeliXmlSandbox from "./MeliXmlSandbox";
+import { StatusBadge } from "./ui/StateBlock";
 import {
   A4_LAYOUTS,
   buildA4DocxBlob,
@@ -75,7 +77,7 @@ function fmtCurrency(val) {
 }
 
 export default function MeliExpeditionHub() {
-  const [subTab, setSubTab] = useState("queue"); // "queue" | "skus" | "setup" | "zpl"
+  const [subTab, setSubTab] = useState("queue"); // "queue" | "sandbox" | "skus" | "setup" | "zpl"
   const [settings, setSettings] = useState({
     connected: false,
     seller_id: "",
@@ -797,49 +799,34 @@ export default function MeliExpeditionHub() {
         onChange={handleXmlFileChosen}
       />
 
-      {/* ============ CABEÇALHO PRINCIPAL & CHAVES DE AUTOMAÇÃO ============ */}
+      {/* ============ CABEÇALHO ENXUTO ============ */}
       <div
         className="card"
         style={{
-          padding: "20px 24px",
+          padding: "16px 20px",
           marginBottom: 14,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 16,
+          gap: 14,
           flexWrap: "wrap",
         }}
       >
-        <div>
-          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-            <h1 style={{ fontSize: 22, fontWeight: 700, margin: 0 }}>
-              Expedição Mercado Livre — Faturamento &amp; Etiquetas (Sem ERP)
-            </h1>
-            <span
-              style={{
-                fontSize: 11.5,
-                fontWeight: 700,
-                padding: "3px 10px",
-                borderRadius: 999,
-                background: settings.connected
-                  ? "rgba(16, 185, 129, 0.16)"
-                  : "rgba(245, 158, 11, 0.15)",
-                color: settings.connected ? "var(--ok)" : "var(--warning)",
-              }}
-            >
-              {settings.connected
-                ? `● Conectado: ${settings.seller_nickname || settings.seller_id}`
-                : "○ Aguardando Conexão API (Modo Simulação Liberado)"}
-            </span>
-          </div>
-          <p style={{ margin: "6px 0 0", fontSize: 13.5, color: "var(--text-muted)" }}>
-            Separação com endereço do CD, emissão de NF-e na SEFAZ, envio automático do XML ao
-            Mercado Livre e impressão em <strong>Folha A4 (PDF/DOCX)</strong> ou{" "}
-            <strong>Zebra 10×15 cm</strong>.
-          </p>
+        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+          <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>
+            Expedição Mercado Livre
+          </h1>
+          <StatusBadge
+            status={settings.connected ? "done" : "pending"}
+            label={
+              settings.connected
+                ? `Conectado · ${settings.seller_nickname || settings.seller_id}`
+                : "Modo teste"
+            }
+          />
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           {settings.connected ? (
             <button
               type="button"
@@ -849,16 +836,15 @@ export default function MeliExpeditionHub() {
               style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <IconRotateCcw size={14} />
-              <span>Sincronizar Vendas ML</span>
+              <span>Sincronizar</span>
             </button>
           ) : (
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={handleCreateDemoOrder}
-              disabled={Boolean(busyMsg)}
+              className="btn btn-primary btn-sm"
+              onClick={() => setSubTab("sandbox")}
             >
-              + Simular Venda Real (#2000020042719532)
+              Testar com XML antigo
             </button>
           )}
           <button
@@ -868,21 +854,19 @@ export default function MeliExpeditionHub() {
             style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
           >
             <IconSettings size={14} />
-            <span>Configurar API &amp; NF-e</span>
+            <span>Configurar</span>
           </button>
         </div>
       </div>
 
-      {/* Barra de Automação & Navegação de Sub-abas */}
+      {/* Navegação limpa em 4 abas (sem controles soltos poluindo a fila) */}
       <div
-        className="card"
         style={{
-          padding: "12px 18px",
-          marginBottom: 16,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
-          gap: 14,
+          gap: 10,
+          marginBottom: 14,
           flexWrap: "wrap",
         }}
       >
@@ -892,97 +876,41 @@ export default function MeliExpeditionHub() {
             className={`quick-filter-btn ${subTab === "queue" ? "active" : ""}`}
             onClick={() => setSubTab("queue")}
           >
-            Fila de Expedição ({orders.length})
+            Coleta de hoje ({orders.length})
+          </button>
+          <button
+            type="button"
+            className={`quick-filter-btn ${subTab === "sandbox" ? "active" : ""}`}
+            onClick={() => setSubTab("sandbox")}
+          >
+            Simulador XML (Elgin L42 Pro)
           </button>
           <button
             type="button"
             className={`quick-filter-btn ${subTab === "skus" ? "active" : ""}`}
             onClick={() => setSubTab("skus")}
           >
-            SKUs, NCM &amp; Endereço CD ({skus.length})
+            SKUs &amp; Endereços ({skus.length})
           </button>
           <button
             type="button"
             className={`quick-filter-btn ${subTab === "setup" ? "active" : ""}`}
             onClick={() => setSubTab("setup")}
           >
-            Conexão ML &amp; Emissor Fiscal
+            Configuração
           </button>
+        </div>
+
+        {!settings.connected && subTab === "queue" && (
           <button
             type="button"
-            className={`quick-filter-btn ${subTab === "zpl" ? "active" : ""}`}
-            onClick={() => setSubTab("zpl")}
+            className="btn-small"
+            onClick={handleCreateDemoOrder}
+            disabled={Boolean(busyMsg)}
           >
-            Conversor ZPL avulso para A4
+            + Pedido exemplo
           </button>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              fontSize: 12.5,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-            title="Quando ativado, toda venda paga recebida via Webhook do Mercado Livre é faturada automaticamente na SEFAZ e já baixa a etiqueta ZPL."
-          >
-            <input
-              type="checkbox"
-              checked={Boolean(settings.auto_invoice_enabled)}
-              onChange={(e) =>
-                handleSaveSettings({ auto_invoice_enabled: e.target.checked })
-              }
-            />
-            <span>Auto-Faturar ao cair venda</span>
-          </label>
-
-          <label
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 7,
-              fontSize: 12.5,
-              fontWeight: 700,
-              cursor: "pointer",
-            }}
-            title="Abre a impressão automaticamente assim que uma etiqueta nova fica pronta nesta tela."
-          >
-            <input
-              type="checkbox"
-              checked={Boolean(settings.auto_print_enabled)}
-              onChange={(e) =>
-                handleSaveSettings({ auto_print_enabled: e.target.checked })
-              }
-            />
-            <span>Auto-Imprimir etiqueta pronta</span>
-          </label>
-
-          <select
-            value={settings.default_print_mode || "a4_1up"}
-            onChange={(e) =>
-              handleSaveSettings({ default_print_mode: e.target.value })
-            }
-            aria-label="Formato padrão de impressão"
-            style={{
-              padding: "6px 10px",
-              borderRadius: 8,
-              border: "1px solid var(--border-strong)",
-              background: "var(--bg)",
-              color: "var(--text)",
-              fontSize: 12,
-              fontWeight: 600,
-            }}
-          >
-            {PRINT_MODES.map((pm) => (
-              <option key={pm.id} value={pm.id}>
-                {pm.label}
-              </option>
-            ))}
-          </select>
-        </div>
+        )}
       </div>
 
       {busyMsg && (
@@ -1977,13 +1905,62 @@ export default function MeliExpeditionHub() {
               >
                 Salvar Configuração Fiscal
               </button>
+
+              <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid var(--ui-border)", display: "flex", flexDirection: "column", gap: 10 }}>
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings.auto_invoice_enabled)}
+                    onChange={(e) => handleSaveSettings({ auto_invoice_enabled: e.target.checked })}
+                  />
+                  <span>Auto-faturar pedidos de coleta de hoje ao cair venda</span>
+                </label>
+
+                <label style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings.auto_print_enabled)}
+                    onChange={(e) => handleSaveSettings({ auto_print_enabled: e.target.checked })}
+                  />
+                  <span>Auto-imprimir etiqueta assim que ficar pronta</span>
+                </label>
+
+                <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginTop: 4 }}>
+                  <select
+                    value={settings.default_print_mode || "thermal_10x15"}
+                    onChange={(e) => handleSaveSettings({ default_print_mode: e.target.value })}
+                    aria-label="Formato padrão de impressão"
+                    className="field"
+                    style={{ maxWidth: 360 }}
+                  >
+                    {PRINT_MODES.map((pm) => (
+                      <option key={pm.id} value={pm.id}>
+                        {pm.label}
+                      </option>
+                    ))}
+                  </select>
+
+                  <button
+                    type="button"
+                    className="btn-small"
+                    onClick={() => setSubTab("zpl")}
+                  >
+                    Abrir conversor ZPL → A4 avulso
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       )}
 
       {/* ====================================================================
-          SUB-ABA 4: CONVERSOR AVULSO ZPL -> FOLHA A4 (PDF / DOCX)
+          SUB-ABA: SIMULADOR SEGURO (XML ANTIGO -> ML + ELGIN L42 PRO)
+         ==================================================================== */}
+      {subTab === "sandbox" && <MeliXmlSandbox />}
+
+      {/* ====================================================================
+          SUB-ABA OCULTA: CONVERSOR AVULSO ZPL -> FOLHA A4 (PDF / DOCX)
          ==================================================================== */}
       {subTab === "zpl" && <ZplLabelConverter />}
 

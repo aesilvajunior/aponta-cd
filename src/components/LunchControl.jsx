@@ -66,6 +66,7 @@ export default function LunchControl({
   const [nowTs, setNowTs] = useState(() => Date.now());
 
   const [searchOp, setSearchOp] = useState("");
+  const [lunchView, setLunchView] = useState("live"); // "live" | "history"
   const [scheduleFilter, setScheduleFilter] = useState("all");
   const [historyDate, setHistoryDate] = useState(() => todayLocalISODate());
   const [historyRange, setHistoryRange] = useState("today"); // "today" | "7d" | "month"
@@ -639,13 +640,12 @@ export default function LunchControl({
 
   return (
     <div className="lunch-hub anim-fade-up">
-      {/* Cabeçalho */}
+      {/* Cabeçalho enxuto */}
       <div className="card lunch-header">
         <div>
-          <h1 className="lunch-title">Controle de Almoço (1h16 sem tolerância)</h1>
+          <h1 className="lunch-title">Controle de Almoço · 1h16</h1>
           <p className="lunch-sub">
-            Registre a saída quando o colaborador avisar. O sistema acompanha o limite exato de 76
-            minutos e notifica automaticamente em caso de atraso.
+            Sem tolerância · {eligibleOperators.length} colaboradores na regra
           </p>
         </div>
 
@@ -656,38 +656,71 @@ export default function LunchControl({
             onClick={openFullManualModal}
           >
             <IconPlus size={14} />
-            <span>Lançar almoço manual</span>
+            <span>Lançar manual</span>
           </button>
 
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn-small"
             onClick={toggleSound}
+            title={soundEnabled ? "Silenciar alerta sonoro" : "Ativar alerta sonoro"}
+            aria-label={soundEnabled ? "Som ativado" : "Som silenciado"}
           >
             <IconVolume2 size={14} />
-            <span>{soundEnabled ? "Som ativado" : "Som silenciado"}</span>
+            <span>{soundEnabled ? "Som" : "Mudo"}</span>
           </button>
 
           {!pushReady && (
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn-small"
               onClick={handleEnableNotifications}
             >
               <IconAlertTriangle size={14} />
-              <span>Ativar notificações</span>
+              <span>Alertas</span>
             </button>
           )}
+        </div>
+      </div>
 
+      {/* Navegação enxuta em 2 abas + resumo compacto */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
+        <div className="lunch-filter-pills">
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
-            onClick={exportCsv}
-            disabled={historyRecords.length === 0}
+            className={`quick-filter-btn ${lunchView === "live" ? "active" : ""}`}
+            onClick={() => setLunchView("live")}
           >
-            <IconDownload size={14} />
-            <span>Exportar CSV</span>
+            Ao vivo ({activeLunches.length})
           </button>
+          <button
+            type="button"
+            className={`quick-filter-btn ${lunchView === "history" ? "active" : ""}`}
+            onClick={() => setLunchView("history")}
+          >
+            Histórico ({historyRecords.length})
+          </button>
+        </div>
+
+        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", fontSize: 13 }}>
+          <span className="tabular-nums"><strong>{activeLunches.length}</strong> no almoço</span>
+          <span className="tabular-nums" style={{ color: overdueCount > 0 ? "var(--status-alert)" : "var(--ui-ink-muted)" }}>
+            <strong>{overdueCount}</strong> excedido(s)
+          </span>
+          <span className="tabular-nums" style={{ color: "var(--ui-ink-muted)" }}>
+            <strong>{completedTodayCount}</strong> finalizado(s) hoje
+          </span>
+          {lunchView === "history" && (
+            <button
+              type="button"
+              className="btn-small"
+              onClick={exportCsv}
+              disabled={historyRecords.length === 0}
+            >
+              <IconDownload size={13} />
+              <span>CSV</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -733,31 +766,9 @@ export default function LunchControl({
         </div>
       )}
 
-      {/* Resumo de lotação e status */}
-      <div className="lunch-kpi-grid">
-        <div className="card lunch-kpi">
-          <span className="lunch-kpi-label">No almoço agora</span>
-          <strong className="lunch-kpi-val is-cyan">{activeLunches.length}</strong>
-        </div>
-        <div className="card lunch-kpi">
-          <span className="lunch-kpi-label">Integral no piso</span>
-          <strong className="lunch-kpi-val">
-            {Math.max(0, eligibleOperators.length - activeLunches.length)}
-          </strong>
-        </div>
-        <div className="card lunch-kpi">
-          <span className="lunch-kpi-label">Excedidos agora</span>
-          <strong className={`lunch-kpi-val ${overdueCount > 0 ? "is-danger" : "is-ok"}`}>
-            {overdueCount}
-          </strong>
-        </div>
-        <div className="card lunch-kpi">
-          <span className="lunch-kpi-label">Retornos registrados hoje</span>
-          <strong className="lunch-kpi-val is-ok">{completedTodayCount}</strong>
-        </div>
-      </div>
-
-      {/* SEÇÃO 1: EM ALMOÇO AGORA */}
+      {/* SEÇÃO 1 E 2: AO VIVO */}
+      {lunchView === "live" && (
+      <>
       <section className="card lunch-section">
         <div className="lunch-section-head">
           <h2>
@@ -947,8 +958,11 @@ export default function LunchControl({
           )}
         </div>
       </section>
+      </>
+      )}
 
       {/* SEÇÃO 3: HISTÓRICO & RANKING DE EXCEDENTES */}
+      {lunchView === "history" && (
       <div className="lunch-bottom-grid">
         <section className="card lunch-section">
           <div className="lunch-section-head">
@@ -1099,6 +1113,7 @@ export default function LunchControl({
           )}
         </aside>
       </div>
+      )}
 
       {/* Modal de lançamento manual completo */}
       {fullManualOpen && (

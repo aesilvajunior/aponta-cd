@@ -102,12 +102,6 @@ export default function EmployeeHome({
           desc: "Separação, NF-e e etiqueta",
           Icon: IconTruck,
         },
-        {
-          key: "zpl-labels",
-          label: "Etiquetas ZPL → A4",
-          desc: "Converter para PDF ou DOCX",
-          Icon: IconPackage,
-        },
       ],
     },
     {

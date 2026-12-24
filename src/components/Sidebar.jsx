@@ -56,7 +56,6 @@ const SECTIONS = [
       { key: "errors-kiosk", label: "Apontar erro", Icon: IconAlertTriangle },
       { key: "conference", label: "Conferência", Icon: IconClipboardCheck },
       { key: "meli-expedition", label: "Expedição ML (NF-e)", Icon: IconTruck },
-      { key: "zpl-labels", label: "Etiquetas ZPL (A4)", Icon: IconDownload },
       { key: "schedules", label: "Agenda", Icon: IconCalendar },
     ],
   },
