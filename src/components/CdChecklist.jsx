@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { supabase } from "../supabaseClient";
 import { fmtClock, fmtDate, todayLocalISODate } from "../lib/format";
 import { playSound } from "../lib/sounds";
+import { useToast } from "../context/ToastContext";
 import {
   IconCheck,
   IconRefresh,
@@ -16,6 +17,7 @@ import {
 const CODE_LENGTH = 3;
 
 export default function CdChecklist({ operators, isAdmin, currentOperator = null }) {
+  const { confirm } = useToast();
   const [items, setItems] = useState([]);
   const [runs, setRuns] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -262,7 +264,14 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
   async function finishChecklist() {
     if (!runId) return;
     if (completed.size < currentItems.length) {
-      if (!window.confirm(`Faltam ${currentItems.length - completed.size} item(ns). Finalizar mesmo assim?`)) return;
+      const ok = await confirm({
+        title: `Finalizar checklist com ${currentItems.length - completed.size} item(ns) pendente(s)?`,
+        detail: "Itens não marcados ficarão registrados como pendentes na auditoria do turno.",
+        confirmLabel: "Finalizar mesmo assim",
+        cancelLabel: "Continuar marcando",
+        tone: "primary",
+      });
+      if (!ok) return;
     }
     setBusy(true);
     const { error: err } = await supabase
@@ -298,7 +307,14 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
   }
 
   async function removeItem(id) {
-    if (!window.confirm("Remover este item?")) return;
+    const ok = await confirm({
+      title: "Remover este item do checklist?",
+      detail: "O item deixará de aparecer nas próximas aberturas/fechamentos.",
+      confirmLabel: "Remover",
+      cancelLabel: "Cancelar",
+      tone: "danger",
+    });
+    if (!ok) return;
     await supabase.from("cd_checklists").delete().eq("id", id);
     await loadItems();
   }

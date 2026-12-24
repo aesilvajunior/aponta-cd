@@ -18,7 +18,7 @@ import {
   notifyLateLunch,
 } from "../lib/pushNotifications";
 import { useToast } from "../context/ToastContext";
-import { StatusBadge, StateBlock } from "./ui/StateBlock";
+import { StatusBadge, StateBlock, AuditStamp, ProgressiveAlertBanner } from "./ui/StateBlock";
 import {
   IconClock,
   IconAlertTriangle,
@@ -255,6 +255,9 @@ export default function LunchControl({
   }, [records, historyRange, historyDate, todayStr, historyStatus]);
 
   const overdueCount = activeLunches.filter((a) => a.live.isOverdue).length;
+  const nearLimitLunches = activeLunches.filter(
+    (a) => !a.live.isOverdue && a.live.remainingSec > 0 && a.live.remainingSec <= 300
+  );
   const completedTodayCount = records.filter(
     (r) => r.work_date === todayStr && r.status !== "in_progress"
   ).length;
@@ -688,6 +691,27 @@ export default function LunchControl({
         </div>
       </div>
 
+      {/* Alerta progressivo: crítico fixo no topo (>1h16) ou aviso discreto faltando <= 5 min */}
+      {overdueCount > 0 && (
+        <ProgressiveAlertBanner
+          level="critical"
+          title={`Almoço excedido (${overdueCount})`}
+          detail={activeLunches
+            .filter((a) => a.live.isOverdue)
+            .map((a) => `${a.operator_name} (+${Math.ceil(a.live.exceededSec / 60)} min)`)
+            .join(" · ")}
+        />
+      )}
+      {overdueCount === 0 && nearLimitLunches.length > 0 && (
+        <ProgressiveAlertBanner
+          level="warn"
+          title="Retorno de almoço em até 5 min"
+          detail={nearLimitLunches
+            .map((a) => `${a.operator_name} (faltam ${Math.ceil(a.live.remainingSec / 60)} min)`)
+            .join(" · ")}
+        />
+      )}
+
       {/* Feedback imediato ao registrar saída ou retorno */}
       {feedback && (
         <div
@@ -1000,6 +1024,13 @@ export default function LunchControl({
                         <strong>{r.operator_name}</strong>
                         <span className="lunch-code"> #{r.operator_code}</span>
                         {r.notes && <div className="lunch-row-note">{r.notes}</div>}
+                        <div style={{ marginTop: 3 }}>
+                          <AuditStamp
+                            actor={r.ended_by || r.started_by}
+                            at={fmtClockHM(r.updated_at || r.end_time || r.start_time)}
+                            manual={Boolean(r.adjusted_manually)}
+                          />
+                        </div>
                       </td>
                       <td data-label="Data">{r.work_date}</td>
                       <td data-label="Saída" className="lunch-mono">{fmtClockHM(r.start_time)}</td>

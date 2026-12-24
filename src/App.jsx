@@ -709,6 +709,7 @@ export default function App() {
               vehicles={vehicles}
               entries={entries}
               activeSessions={activeSessions}
+              alertThreshold={alertThreshold}
               isAdmin={isAdmin}
               currentOperator={currentOperator}
               refreshEntries={loadEntries}

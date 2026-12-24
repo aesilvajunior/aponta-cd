@@ -20,7 +20,7 @@ import { fmtClock, fmtDate, fmtDuration, todayLocalISODate, localISODate } from 
 import { supabase } from "../supabaseClient";
 import useKeyboardNav from "../hooks/useKeyboardNav";
 import { useToast } from "../context/ToastContext";
-import { StatusBadge, StateBlock } from "./ui/StateBlock";
+import { StatusBadge, StateBlock, AuditStamp, ProgressiveAlertBanner } from "./ui/StateBlock";
 import {
   IconPackage,
   IconZap,
@@ -529,6 +529,36 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
         </div>
       </div>
 
+      {(() => {
+        const criticalQueue = waiting.filter((item) => waitingSeconds(item, now) >= 15 * 60);
+        const warnQueue = waiting.filter((item) => {
+          const sec = waitingSeconds(item, now);
+          return sec >= 10 * 60 && sec < 15 * 60;
+        });
+        if (criticalQueue.length > 0) {
+          return (
+            <ProgressiveAlertBanner
+              level="critical"
+              title={`Conferência atrasada (> 15 min): ${criticalQueue.length} item(ns)`}
+              detail={criticalQueue
+                .slice(0, 3)
+                .map((i) => (i.order_number ? `#${i.order_number}` : i.transfer_number ? `${i.transfer_type} #${i.transfer_number}` : "Item"))
+                .join(" · ")}
+            />
+          );
+        }
+        if (warnQueue.length > 0) {
+          return (
+            <ProgressiveAlertBanner
+              level="warn"
+              title={`Fila de conferência acima de 10 min (${warnQueue.length})`}
+              detail="Priorize os pedidos mais antigos na mesa."
+            />
+          );
+        }
+        return null;
+      })()}
+
       <div className="card" style={{ marginBottom: 20 }}>
         <div className="card-title">Aguardando conferência ({waiting.length})</div>
         {loading ? (
@@ -726,7 +756,13 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
                     </td>
                     <td data-label="Cliente" style={{ fontFamily: "var(--font-display)", color: "var(--text-muted)" }}>{h.customer_name || "—"}</td>
                     <td data-label="Separado por" style={{ color: "var(--text-muted)" }}>{h.separated_by_name || "—"}</td>
-                    <td data-label="Conferido por" style={{ color: "var(--text-muted)" }}>{h.conference_finished_by_name || "—"}</td>
+                    <td data-label="Conferido por" style={{ color: "var(--text-muted)" }}>
+                      <AuditStamp
+                        actor={h.conference_finished_by_name}
+                        at={h.conference_finished_at ? fmtClock(h.conference_finished_at) : ""}
+                        prefix=""
+                      />
+                    </td>
                     <td data-label="Horário">{h.conference_finished_at ? fmtClock(h.conference_finished_at) : "—"}</td>
                     <td data-label="Duração">{h.duration_seconds ? fmtDuration(h.duration_seconds) : "—"}</td>
                     <td data-label="Status">

@@ -13,33 +13,33 @@ const MODULES = [
   {
     num: "01",
     id: "apontamento",
-    title: "Apontamento de atividades e erros",
-    desc: "Separação, conferência, recebimento e ocorrências por código numérico ou leitor de crachá, com fila offline que sincroniza ao reconectar.",
-    cta: "Abrir apontamento",
+    title: "Apontamento e Erros",
+    desc: "Separação, conferência e ocorrências com leitor de código e fila offline.",
+    cta: "Abrir",
     action: "employee",
   },
   {
     num: "02",
     id: "mapas-picking",
-    title: "Planta do estoque em 2D e 3D",
-    desc: "Endereçamento compacto por rua, coluna e nível (ex.: 1C1105EA) com busca de produto e visualização sincronizada do galpão.",
-    cta: "Abrir mapa",
+    title: "Planta 2D e 3D",
+    desc: "Endereços no padrão 1C1105EA com busca imediata de produtos no galpão.",
+    cta: "Abrir",
     action: "map3d",
   },
   {
     num: "03",
     id: "etiquetas-ml",
-    title: "Expedição Mercado Livre e etiquetas ZPL",
-    desc: "Separação com endereço do CD, faturamento NF-e sem etapas manuais no ERP e conversão de etiquetas ZPL para folha A4 (PDF ou DOCX).",
-    cta: "Abrir expedição",
+    title: "Expedição Mercado Livre e ZPL",
+    desc: "Separação, NF-e e conversão de etiquetas ZPL para folha A4.",
+    cta: "Abrir",
     action: "employee",
   },
   {
     num: "04",
     id: "almoco-tv",
-    title: "Controle de almoço 1h16 e Painel TV",
-    desc: "Acompanhamento de intervalo sem tolerância com alerta imediato ao líder e monitor público em tempo real para a expedição.",
-    cta: "Abrir Painel TV",
+    title: "Almoço 1h16 e Painel TV",
+    desc: "Controle de intervalo sem tolerância para líderes e monitor ao vivo.",
+    cta: "Painel TV",
     action: "tv",
   },
 ];
@@ -294,7 +294,6 @@ export default function LandingPage({
 
             <nav className="ed-nav" aria-label="Navegação principal">
               <a href="#modulos">Módulos</a>
-              <a href="#estados">Leitura de status</a>
               <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
             </nav>
 
@@ -326,8 +325,7 @@ export default function LandingPage({
                 </h1>
 
                 <p className="ed-lead">
-                  Separação, conferência, planta 2D/3D, expedição Mercado Livre e controle de
-                  almoço de 1h16 reunidos em uma interface pensada para leitura rápida à distância.
+                  Controle de separação, conferência, expedição Mercado Livre, planta 2D/3D e almoço 1h16 em uma única operação.
                 </p>
 
                 <div className="ed-cta-row">
@@ -399,12 +397,8 @@ export default function LandingPage({
         <section id="modulos" className="ed-section">
           <div className="ed-container ed-section-grid">
             <div>
-              <div className="ed-kicker">Operação integrada</div>
-              <h2 className="ed-h2">Quatro frentes que movem o turno</h2>
-              <p className="ed-sub">
-                Cada módulo mantém o fluxo que a equipe já usa, com foco em velocidade no coletor,
-                no celular e no computador da expedição.
-              </p>
+              <div className="ed-kicker">Módulos essenciais</div>
+              <h2 className="ed-h2">Operação direta no piso</h2>
             </div>
 
             <div className="ed-module-list">
@@ -426,67 +420,6 @@ export default function LandingPage({
                   </span>
                 </button>
               ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ============ PADRÃO DE STATUS OPERACIONAIS ============ */}
-        <section id="estados" className="ed-section">
-          <div className="ed-container">
-            <div className="ed-kicker">Leitura inequívoca no piso</div>
-            <h2 className="ed-h2" style={{ marginBottom: 32 }}>
-              Um único padrão de status em todo o sistema
-            </h2>
-
-            <div className="ed-status-grid">
-              <div className="ed-status-col">
-                <StatusBadge status="pending" label="Pendente" />
-                <p>Pedidos na fila de separação, conferência ou itens aguardando envio offline.</p>
-              </div>
-              <div className="ed-status-col">
-                <StatusBadge status="in_progress" label="Em andamento" />
-                <p>Atividades abertas no cronômetro do operador ou intervalos de almoço ativos.</p>
-              </div>
-              <div className="ed-status-col">
-                <StatusBadge status="done" label="Concluído" />
-                <p>Separações finalizadas no prazo, etiquetas emitidas e retornos no horário.</p>
-              </div>
-              <div className="ed-status-col">
-                <StatusBadge status="divergence" label="Divergência" />
-                <p>Faltas de material, erros de separação ou atrasos acima de 1h16.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ============ FECHAMENTO ============ */}
-        <section className="ed-closing">
-          <div className="ed-container ed-closing-inner">
-            <div>
-              <div className="ed-kicker">Acesso rápido</div>
-              <h2 className="ed-h2" style={{ marginBottom: 0 }}>
-                Pronto para apontar o turno?
-              </h2>
-            </div>
-
-            <div className="ed-cta-row">
-              <a
-                href="/funcionario"
-                className="ed-btn ed-btn-primary ed-btn-lg"
-                onClick={openEmployeeArea}
-              >
-                <span>Área do Funcionário</span>
-                <IconChevronRight size={18} />
-              </a>
-              <a
-                href="/tv"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="ed-btn ed-btn-secondary ed-btn-lg"
-              >
-                <IconTv size={18} />
-                <span>Painel TV</span>
-              </a>
             </div>
           </div>
         </section>

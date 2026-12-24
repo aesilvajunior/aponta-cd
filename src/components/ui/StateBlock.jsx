@@ -35,6 +35,54 @@ export function StatusBadge({ status = "pending", label }) {
   );
 }
 
+export function AuditStamp({ actor, at, manual = false, prefix = "Por" }) {
+  if (!actor && !at && !manual) return null;
+  return (
+    <span className="ui-audit-stamp">
+      {actor && (
+        <span>
+          {prefix} <strong>{actor}</strong>
+        </span>
+      )}
+      {at && <span className="tabular-nums">{actor ? ` · ${at}` : at}</span>}
+      {manual && <span className="ui-audit-manual">Ajuste manual</span>}
+    </span>
+  );
+}
+
+export function ProgressiveAlertBanner({
+  level = "warn", // "warn" | "critical"
+  title,
+  detail,
+  actionLabel,
+  onAction,
+}) {
+  const isCritical = level === "critical";
+  const Icon = isCritical ? IconAlertTriangle : IconClock;
+  return (
+    <div
+      className={`ui-prog-alert ${isCritical ? "is-critical" : "is-warn"}`}
+      role={isCritical ? "alert" : "status"}
+      aria-live={isCritical ? "assertive" : "polite"}
+    >
+      <div className="ui-prog-alert-main">
+        <span className="ui-prog-alert-ico" aria-hidden="true">
+          <Icon size={16} />
+        </span>
+        <div>
+          <strong className="ui-prog-alert-title">{title}</strong>
+          {detail && <span className="ui-prog-alert-detail">{detail}</span>}
+        </div>
+      </div>
+      {actionLabel && onAction && (
+        <button type="button" className="btn-small" onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
+    </div>
+  );
+}
+
 export function StateBlock({
   variant = "empty", // "loading" | "empty" | "error"
   title,

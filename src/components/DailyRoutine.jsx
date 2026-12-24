@@ -8,6 +8,7 @@ import {
 import PhysicalChecklist from "./PhysicalChecklist";
 import InconsistencyList from "./InconsistencyList";
 import RoutineHistory from "./RoutineHistory";
+import { StatusBadge, StateBlock, AuditStamp } from "./ui/StateBlock";
 
 const todayISO = () => {
   const d = new Date();
@@ -87,7 +88,13 @@ export default function DailyRoutine({ currentOperator, onOpenScanTask }) {
       {subTab === "today" && (
         <>
           {loading ? (
-            <div className="dr-loading">Carregando...</div>
+            <StateBlock variant="loading" title="Carregando rotina do líder…" />
+          ) : steps.length === 0 ? (
+            <StateBlock
+              variant="empty"
+              title="Nenhuma etapa ativa na rotina"
+              detail="Configure as etapas diárias em Config. Rotina."
+            />
           ) : (
             <ul className="dr-steps">
               {steps.map((s) => {
@@ -98,13 +105,23 @@ export default function DailyRoutine({ currentOperator, onOpenScanTask }) {
                     <button className="dr-step-main" onClick={() => toggleStep(s)}>
                       <span className="dr-check">{done ? "✓" : ""}</span>
                       <span className="dr-info">
-                        <strong>{s.label}</strong>
-                        <small>{s.description}</small>
-                        <small className="dr-deadline">
-                          Prazo: {s.deadline_time}
-                          {done && ` • concluído às ${new Date(done.completed_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })} por ${done.completed_name ?? "—"}`}
-                          {late && " • ⚠ atrasada"}
-                        </small>
+                        <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                          <strong>{s.label}</strong>
+                          <StatusBadge
+                            status={done ? "done" : late ? "divergence" : "pending"}
+                            label={done ? "Concluído" : late ? "Atrasada" : `Prazo ${s.deadline_time}`}
+                          />
+                        </span>
+                        {s.description && <small>{s.description}</small>}
+                        {done && (
+                          <div style={{ marginTop: 4 }}>
+                            <AuditStamp
+                              actor={done.completed_name || "Líder"}
+                              at={new Date(done.completed_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}
+                              prefix="Concluído por"
+                            />
+                          </div>
+                        )}
                       </span>
                     </button>
                   </li>

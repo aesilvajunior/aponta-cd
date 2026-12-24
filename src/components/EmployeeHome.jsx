@@ -73,120 +73,136 @@ export default function EmployeeHome({
     };
   }, [entries, currentOperator]);
 
-  const primaryActions = [
+  const actionGroups = [
     {
-      key: "kiosk",
-      label: "Apontar atividade",
-      desc: myActive ? `Em andamento: ${myActive.activity}` : "Iniciar ou finalizar tarefa do turno",
-      Icon: IconActivity,
-      highlight: true,
+      title: "Operação",
+      items: [
+        {
+          key: "kiosk",
+          label: "Apontar atividade",
+          desc: myActive ? `Ativa: ${myActive.activity}` : "Iniciar ou finalizar tarefa",
+          Icon: IconActivity,
+          highlight: true,
+        },
+        {
+          key: "errors-kiosk",
+          label: "Apontar erro",
+          desc: "Divergência de separação",
+          Icon: IconAlertTriangle,
+        },
+        {
+          key: "conference",
+          label: "Conferência",
+          desc: "Pedidos e transferências",
+          Icon: IconClipboardCheck,
+        },
+        {
+          key: "meli-expedition",
+          label: "Expedição ML",
+          desc: "Separação, NF-e e etiqueta",
+          Icon: IconTruck,
+        },
+        {
+          key: "zpl-labels",
+          label: "Etiquetas ZPL → A4",
+          desc: "Converter para PDF ou DOCX",
+          Icon: IconPackage,
+        },
+      ],
     },
     {
-      key: "errors-kiosk",
-      label: "Apontar erro",
-      desc: "Registrar ocorrência ou divergência de separação",
-      Icon: IconAlertTriangle,
-    },
-    {
-      key: "conference",
-      label: "Conferência",
-      desc: "Conferir pedidos, transferências e fila da mesa",
-      Icon: IconClipboardCheck,
-    },
-    {
-      key: "meli-expedition",
-      label: "Expedição ML (Auto NF-e)",
-      desc: "Separar, faturar NF-e sem ERP e imprimir etiqueta em A4 ou Zebra",
-      Icon: IconTruck,
-    },
-    {
-      key: "zpl-labels",
-      label: "Etiquetas ZPL (Mercado Livre)",
-      desc: "Converter etiqueta Zebra p/ folha A4 em PDF, DOCX ou impressão comum",
-      Icon: IconPackage,
-    },
-    {
-      key: "stock-map",
-      label: "Mapa do estoque (2D & 3D)",
-      desc: "Consultar ruas, produtos e visualizar o galpão",
-      Icon: IconMapPin,
-    },
-    {
-      key: "stock-scan",
-      label: "Coletar endereços",
-      desc: "Bipar produtos e atualizar posições no estoque",
-      Icon: IconPackage,
-    },
-    {
-      key: "schedules",
-      label: "Agenda",
-      desc: "Recebimentos programados e janelas do dia",
-      Icon: IconCalendar,
-    },
-    {
-      key: "sales-query",
-      label: "Líder da equipe comercial",
-      desc: "Consultar carteiras, líderes e representantes",
-      Icon: IconUsers,
-    },
-    {
-      key: "my-profile",
-      label: "Meu perfil",
-      desc: "Sua produtividade, ranking, foto e personalização",
-      Icon: IconUser,
-    },
-    {
-      key: "badges",
-      label: isAdmin ? "Crachás da equipe" : "Meu crachá",
-      desc: isAdmin ? "Visualizar, editar, imprimir ou exportar crachás" : "Visualizar, imprimir ou exportar seu crachá em PDF",
-      Icon: IconStar,
-    },
-    {
-      key: "equipment",
-      label: "Equipamentos",
-      desc: "Consultar coletores, notebooks e responsáveis",
-      Icon: IconTruck,
+      title: "Estoque e galpão",
+      items: [
+        {
+          key: "stock-map",
+          label: "Mapa 2D e 3D",
+          desc: "Ruas e endereços do CD",
+          Icon: IconMapPin,
+        },
+        {
+          key: "stock-scan",
+          label: "Coletar endereços",
+          desc: "Bipar posições no estoque",
+          Icon: IconPackage,
+        },
+        {
+          key: "schedules",
+          label: "Agenda",
+          desc: "Recebimentos do dia",
+          Icon: IconCalendar,
+        },
+        {
+          key: "equipment",
+          label: "Equipamentos",
+          desc: "Coletores e responsáveis",
+          Icon: IconTruck,
+        },
+      ],
     },
   ];
 
-  // Tarefas restritas apenas a Gestor/Líder ou Admin
   if (isLeader || isAdmin) {
-    primaryActions.push(
-      {
-        key: "checklist",
-        label: "Checklist do CD",
-        desc: "Abertura e fechamento operacional do galpão",
-        Icon: IconCheckSquare,
-      },
+    const leaderItems = [
       {
         key: "lunch-control",
         label: "Controle de Almoço (1h16)",
-        desc: "Registrar saída, retorno e acompanhar atrasos da equipe",
+        desc: "Saídas, retornos e atrasos",
         Icon: IconClock,
+        highlight: true,
+      },
+      {
+        key: "checklist",
+        label: "Checklist do CD",
+        desc: "Abertura e fechamento",
+        Icon: IconCheckSquare,
       },
       {
         key: "rotation",
         label: "Rotação de tarefas",
-        desc: "Escala de organização e limpeza do setor",
+        desc: "Escala do setor",
         Icon: IconRotateCcw,
       },
       {
         key: "daily-routine",
         label: "Rotina do Líder",
-        desc: "Acompanhamento de metas e inventário cíclico",
+        desc: "Etapas diárias e inventário",
         Icon: IconStar,
-      }
-    );
+      },
+    ];
+    if (isAdmin) {
+      leaderItems.push({
+        key: "panel",
+        label: "Indicadores",
+        desc: "Métricas e exportações",
+        Icon: IconLayoutDashboard,
+      });
+    }
+    actionGroups.push({ title: "Liderança e gestão", items: leaderItems });
   }
 
-  if (isAdmin) {
-    primaryActions.push({
-      key: "panel",
-      label: "Indicadores",
-      desc: "Painel completo de métricas, filtros e exportações",
-      Icon: IconLayoutDashboard,
-    });
-  }
+  actionGroups.push({
+    title: "Pessoal e comercial",
+    items: [
+      {
+        key: "my-profile",
+        label: "Meu perfil",
+        desc: "Produtividade e foto",
+        Icon: IconUser,
+      },
+      {
+        key: "badges",
+        label: isAdmin ? "Crachás da equipe" : "Meu crachá",
+        desc: "Imprimir ou exportar PDF",
+        Icon: IconStar,
+      },
+      {
+        key: "sales-query",
+        label: "Equipe comercial",
+        desc: "Líderes e carteiras",
+        Icon: IconUsers,
+      },
+    ],
+  });
 
   return (
     <div className="emp-home anim-fade-up">
@@ -198,15 +214,11 @@ export default function EmployeeHome({
           </span>
         </h1>
 
-        <p className="emp-home-sub">
-          O que você gostaria de fazer hoje?
-        </p>
-
         <div className="emp-home-status-row">
-          <span className="emp-home-chip">
+          <span className="emp-home-chip tabular-nums">
             <strong>{myToday.count}</strong> {myToday.count === 1 ? "atividade hoje" : "atividades hoje"}
           </span>
-          <span className="emp-home-chip">
+          <span className="emp-home-chip tabular-nums">
             <strong>{fmtDuration(myToday.totalSec)}</strong> no turno
           </span>
           {myActive ? (
@@ -219,31 +231,37 @@ export default function EmployeeHome({
               Em andamento: <strong>{myActive.activity}</strong> →
             </button>
           ) : (
-            <span className="emp-home-chip">Pronto para iniciar</span>
+            <span className="emp-home-chip">Disponível</span>
           )}
         </div>
       </div>
 
-      <div className="emp-home-grid">
-        {primaryActions.map(({ key, label, desc, Icon, highlight }, idx) => (
-          <button
-            key={key}
-            type="button"
-            className={`emp-action-card ${highlight ? "emp-action-primary" : ""}`}
-            style={{ animationDelay: `${idx * 35}ms` }}
-            onClick={() => onSelectTab?.(key)}
-          >
-            <div className="emp-action-top">
-              <span className="emp-action-icon">
-                <Icon size={20} />
-              </span>
-              <span className="emp-action-arrow">
-                <IconChevronRight size={15} />
-              </span>
+      <div className="emp-home-groups">
+        {actionGroups.map((group) => (
+          <section key={group.title}>
+            <h2 className="emp-group-heading">{group.title}</h2>
+            <div className="emp-home-grid">
+              {group.items.map(({ key, label, desc, Icon, highlight }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`emp-action-card ${highlight ? "emp-action-primary" : ""}`}
+                  onClick={() => onSelectTab?.(key)}
+                >
+                  <div className="emp-action-top">
+                    <span className="emp-action-icon">
+                      <Icon size={20} />
+                    </span>
+                    <span className="emp-action-arrow">
+                      <IconChevronRight size={15} />
+                    </span>
+                  </div>
+                  <div className="emp-action-title">{label}</div>
+                  <div className="emp-action-desc">{desc}</div>
+                </button>
+              ))}
             </div>
-            <div className="emp-action-title">{label}</div>
-            <div className="emp-action-desc">{desc}</div>
-          </button>
+          </section>
         ))}
       </div>
     </div>

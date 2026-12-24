@@ -673,16 +673,25 @@ export default function TvBoard() {
                 const isAlert = alertIds.has(s.operator_code);
                 const isStale = staleIds.has(s.operator_code);
                 const isPaused = !!s.paused_at;
-                const accentColor = isPaused ? p.textMuted : isStale ? p.warning : isAlert ? p.danger : s.is_encaixe ? p.warning : p.accent;
                 const pausedSecs = s.total_paused_seconds || 0;
                 const elapsedLive = Math.max(0, Math.round((now - new Date(s.start_time).getTime()) / 1000) - pausedSecs);
+                const actCfg = activities.find((a) => a.name === s.activity);
+                const rowThreshold = actCfg?.target_seconds || alertThreshold || DEFAULT_ALERT_SECONDS;
+                const isNearLimit = !isPaused && !isAlert && !isStale && elapsedLive >= Math.round(rowThreshold * 0.8);
+                const accentColor = isPaused
+                  ? p.textMuted
+                  : isAlert
+                  ? p.danger
+                  : isStale || isNearLimit || s.is_encaixe
+                  ? p.warning
+                  : p.accent;
                 return (
                   <div
                     key={s.operator_code}
                     className={`${isNew ? "tv-row-enter" : ""} ${isAlert ? "tv-alert" : ""}`}
                     style={{
                       background: p.surface,
-                      border: `1px solid ${isAlert ? "#7f1d1d" : isStale ? p.warning : p.border}`,
+                      border: `1px solid ${isAlert ? "#7f1d1d" : isStale || isNearLimit ? p.warning : p.border}`,
                       borderRadius: 12,
                       padding: "16px 22px",
                       display: "flex",

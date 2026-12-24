@@ -24,7 +24,7 @@ import { useTheme } from "../context/ThemeContext";
 import ConfettiBurst from "./ConfettiBurst";
 import WelcomeScreen from "./WelcomeScreen";
 import KioskPrefsModal from "./KioskPrefsModal";
-import { StatusBadge, StateBlock } from "./ui/StateBlock";
+import { StatusBadge, StateBlock, ProgressiveAlertBanner } from "./ui/StateBlock";
 import {
   IconActivity,
   IconClipboardCheck,
@@ -68,7 +68,7 @@ function activityIcon(name) {
   return <IconActivity size={26} />;
 }
 
-export default function Kiosk({ operators, activities, vehicles = [], entries = [], activeSessions = [], isAdmin = false, currentOperator = null, refreshEntries }) {
+export default function Kiosk({ operators, activities, vehicles = [], entries = [], activeSessions = [], alertThreshold = 1800, isAdmin = false, currentOperator = null, refreshEntries }) {
   const { resolvedTheme, setTheme } = useTheme();
 
   const [codeInput, setCodeInput] = useState("");
@@ -1350,8 +1350,35 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
               </div>
             )}
 
-            {session && (
+            {session && (() => {
+              const activeElapsedSec = Math.max(
+                0,
+                Math.round((now - new Date(session.start_time).getTime()) / 1000) -
+                  (session.total_paused_seconds || 0)
+              );
+              const actCfg = (activities || []).find((a) => a.name === session.activity);
+              const limitSec = actCfg?.target_seconds || alertThreshold || 1800;
+              const isOverLimit = !paused && activeElapsedSec >= limitSec;
+              const isNearLimit = !paused && !isOverLimit && activeElapsedSec >= Math.round(limitSec * 0.8);
+              const remainingMin = Math.max(1, Math.ceil((limitSec - activeElapsedSec) / 60));
+              const exceededMin = Math.max(1, Math.ceil((activeElapsedSec - limitSec) / 60));
+
+              return (
               <div className="kiosk-session">
+                {isOverLimit && (
+                  <ProgressiveAlertBanner
+                    level="critical"
+                    title="Tempo limite excedido"
+                    detail={`+${exceededMin} min acima do previsto (${fmtDuration(limitSec)}).`}
+                  />
+                )}
+                {isNearLimit && (
+                  <ProgressiveAlertBanner
+                    level="warn"
+                    title="Próximo do tempo limite"
+                    detail={`Faltam cerca de ${remainingMin} min para atingir ${fmtDuration(limitSec)}.`}
+                  />
+                )}
                 {session.is_encaixe && (
                   <div className="kiosk-session-encaixe">ENCAIXE</div>
                 )}
@@ -1435,7 +1462,8 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
                   )}
                 </div>
               </div>
-            )}
+              );
+            })()}
 
             {msg && (
               <div
