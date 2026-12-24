@@ -9,114 +9,155 @@ import {
 } from "framer-motion";
 import ThemeToggle from "./ThemeToggle";
 import BrandMark from "./BrandMark";
-import { StatusBadge } from "./ui/StateBlock";
 import {
-  IconTv,
   IconChevronRight,
   IconLock,
   IconCheck,
 } from "./Icons";
 
-const SPRING_SNAPPY = { type: "spring", stiffness: 420, damping: 34, mass: 0.8 };
-const SPRING_SMOOTH = { type: "spring", stiffness: 180, damping: 28, mass: 0.9 };
-const EASE_EDITORIAL = [0.16, 1, 0.3, 1];
+const EASE_LUXE = [0.16, 1, 0.3, 1];
+const SPRING_RAIL = { type: "spring", stiffness: 360, damping: 34, mass: 0.8 };
 
-const MATRIX_PILLARS = [
+const FLOW_CHAPTERS = [
   {
     num: "01",
-    tag: "VISIBILIDADE",
-    title: "Operação lida no instante em que acontece",
-    desc: "Substitua planilhas e conferências tardias por um retrato vivo de quem está operando, em qual tarefa e há quanto tempo.",
-    figure: "Tempo real",
-    caption: "Piso + Painel TV sincronizados",
+    label: "Recebimento",
+    statement: "Cada carga entra na doca com janela definida, nota vinculada e visibilidade imediata para o restante do galpão.",
+    code: "DOCA · ENTRADA",
+    signal: "Agenda sincronizada",
+    sla: "Zero espera oculta",
   },
   {
     num: "02",
-    tag: "RASTREABILIDADE",
-    title: "Cada pedido com responsável e horário auditáveis",
-    desc: "Da separação à conferência, o sistema registra quem executou, quem validou e qualquer divergência encontrada na hora.",
-    figure: "100%",
-    caption: "Histórico completo por ocorrência",
+    label: "Estoque",
+    statement: "Planta viva em 2D e 3D com endereçamento exato por rua e nível — qualquer item localizado em segundos.",
+    code: "PLANTA · 2D / 3D",
+    signal: "Endereçamento ativo",
+    sla: "Precisão de inventário",
   },
   {
     num: "03",
-    tag: "PRECISÃO",
-    title: "Endereçamento exato em planta 2D e 3D",
-    desc: "Localize SKUs em segundos por rua, coluna e nível sem depender da memória da equipe ou perder minutos procurando mercadoria.",
-    figure: "2D / 3D",
-    caption: "Planta sincronizada do galpão",
+    label: "Separação",
+    statement: "Apontamento instantâneo por código ou leitor, com fila de conferência priorizada e alertas antes do atraso.",
+    code: "PISO · TEMPO REAL",
+    signal: "Offline-first contínuo",
+    sla: "Alerta preventivo 80%",
   },
   {
     num: "04",
-    tag: "PREVISIBILIDADE",
-    title: "Alertas progressivos antes que o atraso aconteça",
-    desc: "A liderança recebe sinais antecipados quando uma atividade ou fila se aproxima do limite, agindo antes do gargalo travar a expedição.",
-    figure: "80% → 100%",
-    caption: "Escalonamento preventivo",
+    label: "Expedição",
+    statement: "Faturamento, etiquetas e leitura consolidada do turno exibidos ao vivo para a equipe e para a liderança.",
+    code: "SAÍDA · PAINEL TV",
+    signal: "Trilha 100% auditável",
+    sla: "Ritmo em tempo real",
   },
 ];
 
-const FLOW_STAGES = [
-  {
-    num: "01",
-    title: "Recebimento e Doca",
-    desc: "Controle de janelas programadas, registro imediato de chegada por fornecedor e liberação organizada para armazenagem.",
-    code: "DOCA-01",
-    status: "done",
-    statusLabel: "Conferido",
-    rows: [
-      { left: "Agenda de recebimento do turno", right: "Sincronizada" },
-      { left: "Registro de nota fiscal e fornecedor", right: "Auditado" },
-    ],
-  },
-  {
-    num: "02",
-    title: "Armazenagem e Mapa Vivo",
-    desc: "Cada produto vinculado ao endereço físico na planta 2D e 3D, pronto para consulta instantânea na separação.",
-    code: "1C1105EA",
-    status: "in_progress",
-    statusLabel: "Indexado",
-    rows: [
-      { left: "Endereço principal + reserva", right: "Rua C · Nível 1" },
-      { left: "Atualização por coleta no celular", right: "Tempo real" },
-    ],
-  },
-  {
-    num: "03",
-    title: "Separação e Conferência",
-    desc: "Apontamento ágil compatível com leitor de código de barras, fila de conferência priorizada e apontamento imediato de faltas.",
-    code: "MESA-CONF",
-    status: "pending",
-    statusLabel: "Prioridade ativa",
-    rows: [
-      { left: "Leitura por código + Enter confirma", right: "Offline-first" },
-      { left: "Alerta automático de fila > 10 min", right: "Monitorado" },
-    ],
-  },
-  {
-    num: "04",
-    title: "Expedição e Indicadores",
-    desc: "Faturamento, emissão de etiquetas e leitura consolidada de produtividade, erros e ritmo da equipe por turno.",
-    code: "EXP-LIVE",
-    status: "done",
-    statusLabel: "Pronto p/ saída",
-    rows: [
-      { left: "Produtividade e metas do turno", right: "Atualizado" },
-      { left: "Exibição contínua no Painel TV", right: "Ao vivo" },
-    ],
-  },
-];
+// Campo cinético 60fps sutil e reativo ao cursor (estética Ambi × Zaro)
+function KineticFieldCanvas() {
+  const canvasRef = useRef(null);
 
-const RACK_SAMPLE = [
-  "1A01", "1A02", "1A03", "1A04", "1A05", "1A06",
-  "1B01", "1B02", "1B03", "1B04", "1B05", "1B06",
-  "1C01", "1C02", "1C05", "1C06", "1C07", "1C08",
-];
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const prefersReduced =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return undefined;
 
-function fmtTick(totalSeconds) {
-  const m = Math.floor(totalSeconds / 60);
-  const s = totalSeconds % 60;
-  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    let rafId = 0;
+    let width = 0;
+    let height = 0;
+    const pointer = { x: 0.5, y: 0.45, tx: 0.5, ty: 0.45 };
+
+    function resize() {
+      const rect = canvas.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = rect.width;
+      height = rect.height;
+      canvas.width = Math.max(1, Math.floor(width * dpr));
+      canvas.height = Math.max(1, Math.floor(height * dpr));
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    resize();
+    window.addEventListener("resize", resize);
+
+    function onPointerMove(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      pointer.tx = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      pointer.ty = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+    }
+
+    window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+    let t = 0;
+    function draw() {
+      t += 0.008;
+      pointer.x += (pointer.tx - pointer.x) * 0.05;
+      pointer.y += (pointer.ty - pointer.y) * 0.05;
+
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width * (0.5 + (pointer.x - 0.5) * 0.08);
+      const cy = height * (0.46 + (pointer.y - 0.5) * 0.08);
+
+      // Brilho atmosférico suave em camadas (Ambi)
+      const g1 = ctx.createRadialGradient(cx, cy, 0, cx, cy, Math.max(width, height) * 0.46);
+      if (isDark) {
+        g1.addColorStop(0, "rgba(115, 173, 255, 0.14)");
+        g1.addColorStop(0.45, "rgba(72, 201, 240, 0.06)");
+        g1.addColorStop(1, "rgba(7, 9, 13, 0)");
+      } else {
+        g1.addColorStop(0, "rgba(27, 82, 153, 0.09)");
+        g1.addColorStop(0.48, "rgba(0, 115, 148, 0.04)");
+        g1.addColorStop(1, "rgba(250, 249, 246, 0)");
+      }
+      ctx.fillStyle = g1;
+      ctx.fillRect(0, 0, width, height);
+
+      // 5 ondas arquitetônicas finas em movimento orgânico
+      const lineColor = isDark ? "rgba(148, 185, 255, 0.13)" : "rgba(27, 82, 153, 0.11)";
+      ctx.lineWidth = 1;
+
+      for (let w = 0; w < 5; w++) {
+        ctx.beginPath();
+        const baseY = height * (0.28 + w * 0.115);
+        const amp = 18 + w * 6;
+        const freq = 0.0028 + w * 0.0005;
+        for (let x = 0; x <= width; x += 18) {
+          const dist = (x / Math.max(1, width) - pointer.x) * 2.2;
+          const pull = Math.exp(-dist * dist) * (pointer.y - 0.5) * 44;
+          const y =
+            baseY +
+            Math.sin(x * freq + t * (0.9 + w * 0.18) + w) * amp +
+            Math.cos(x * freq * 0.5 - t * 0.6) * (amp * 0.4) +
+            pull;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = lineColor;
+        ctx.stroke();
+      }
+
+      rafId = requestAnimationFrame(draw);
+    }
+
+    rafId = requestAnimationFrame(draw);
+
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onPointerMove);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="za-kinetic-canvas" aria-hidden="true" />;
 }
 
 export default function LandingPage({
@@ -138,10 +179,7 @@ export default function LandingPage({
   const [shake, setShake] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [empFieldsUnlocked, setEmpFieldsUnlocked] = useState(false);
-  const [stageTab, setStageTab] = useState("operacao"); // "operacao" | "estoque" | "qualidade" | "turno"
-  const [selectedRack, setSelectedRack] = useState("1C05");
-  const [activeFlowIdx, setActiveFlowIdx] = useState(0);
-  const [liveTick, setLiveTick] = useState(0);
+  const [activeChapterIdx, setActiveChapterIdx] = useState(0);
   const inputRef = useRef(null);
   const pageRef = useRef(null);
   const heroRef = useRef(null);
@@ -150,21 +188,14 @@ export default function LandingPage({
   const activeOperatorsCount = operators.filter((o) => o.active !== false).length;
   const currentYear = new Date().getFullYear();
 
-  // Física de scroll real no Palco do Hero (Ambi / Linear feel)
   const { scrollYProgress } = useScroll({
     container: pageRef,
     target: heroRef,
     offset: ["start start", "end start"],
   });
-  const smoothProgress = useSpring(scrollYProgress, { stiffness: 140, damping: 24, mass: 0.4 });
-  const stageScale = useTransform(smoothProgress, [0, 0.5], [1, 0.975]);
-  const stageY = useTransform(smoothProgress, [0, 1], [0, -28]);
-
-  useEffect(() => {
-    if (standaloneGate) return undefined;
-    const iv = setInterval(() => setLiveTick((t) => t + 1), 1000);
-    return () => clearInterval(iv);
-  }, [standaloneGate]);
+  const smoothScroll = useSpring(scrollYProgress, { stiffness: 120, damping: 24 });
+  const heroY = useTransform(smoothScroll, [0, 1], [0, -64]);
+  const heroOpacity = useTransform(smoothScroll, [0, 0.85], [1, 0.25]);
 
   useEffect(() => {
     if (!authModalOpen && !standaloneGate) return undefined;
@@ -185,15 +216,6 @@ export default function LandingPage({
       window.removeEventListener("keydown", onKey);
     };
   }, [authModalOpen, standaloneGate]);
-
-  function handleHeroPointerMove(e) {
-    if (!heroRef.current) return;
-    const rect = heroRef.current.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    heroRef.current.style.setProperty("--mx", `${x.toFixed(1)}%`);
-    heroRef.current.style.setProperty("--my", `${y.toFixed(1)}%`);
-  }
 
   function openEmployeeArea(e) {
     if (e) e.preventDefault();
@@ -376,12 +398,12 @@ export default function LandingPage({
     );
   }
 
-  const activeStage = FLOW_STAGES[activeFlowIdx] || FLOW_STAGES[0];
+  const chapter = FLOW_CHAPTERS[activeChapterIdx] || FLOW_CHAPTERS[0];
 
   return (
     <MotionConfig reducedMotion="user">
       <div ref={pageRef} className={`za-page ${isAuthenticated ? "is-embedded" : ""}`}>
-        {/* ============ HEADER EDITORIAL ============ */}
+        {/* ============ HEADER ULTRAMINIMALISTA ============ */}
         {!isAuthenticated && (
           <header className="za-header">
             <div className="za-header-inner">
@@ -390,8 +412,8 @@ export default function LandingPage({
               </a>
 
               <nav className="za-nav" aria-label="Navegação principal">
-                <a href="#controle">Controle</a>
-                <a href="#fluxo">Fluxo operacional</a>
+                <a href="#visao">Visão</a>
+                <a href="#fluxo">Operação</a>
                 <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
               </nav>
 
@@ -399,11 +421,11 @@ export default function LandingPage({
                 <ThemeToggle compact showColors={false} />
                 <a
                   href="/funcionario"
-                  className="za-btn za-btn-primary"
+                  className="za-btn-pill"
                   onClick={openEmployeeArea}
                 >
-                  <span>Área do Funcionário</span>
-                  <IconChevronRight size={15} />
+                  <span>Entrar</span>
+                  <IconChevronRight size={14} />
                 </a>
               </div>
             </div>
@@ -411,520 +433,243 @@ export default function LandingPage({
         )}
 
         <main>
-          {/* ============ SEÇÃO 1: HERO + PALCO COM FÍSICA DE SCROLL ============ */}
-          <section
-            id="topo"
-            ref={heroRef}
-            className="za-hero"
-            onPointerMove={handleHeroPointerMove}
-          >
-            <div className="za-hero-grid-bg" aria-hidden="true" />
-            <div className="za-ambient-orb za-ambient-orb--1" aria-hidden="true" />
-            <div className="za-ambient-orb za-ambient-orb--2" aria-hidden="true" />
-            <div className="za-cursor-glow" aria-hidden="true" />
+          {/* ============ HERO ESCULTURAL FULL-VIEWPORT (CANVAS 60FPS + TIPOGRAFIA PURA) ============ */}
+          <section id="topo" ref={heroRef} className="za-hero">
+            <KineticFieldCanvas />
 
-            <div className="za-wrap">
-              <div className="za-hero-center">
-                <h1 className="za-h1">
-                  <span className="za-h1-line">
-                    <motion.span
-                      initial={{ y: "105%", opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.72, ease: EASE_EDITORIAL }}
-                    >
-                      Controle total da logística,
-                    </motion.span>
-                  </span>
-                  <span className="za-h1-line">
-                    <motion.span
-                      initial={{ y: "105%", opacity: 0 }}
-                      animate={{ y: 0, opacity: 1 }}
-                      transition={{ duration: 0.72, delay: 0.1, ease: EASE_EDITORIAL }}
-                    >
-                      <em className="za-h1-serif">em tempo real.</em>
-                    </motion.span>
-                  </span>
-                </h1>
-
-                <motion.p
-                  className="za-lead"
-                  initial={{ y: 14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.65, delay: 0.2, ease: EASE_EDITORIAL }}
-                >
-                  Dê à sua operação visibilidade imediata sobre cada tarefa, endereço e entrega — do
-                  recebimento na doca à expedição, sem planilhas paralelas.
-                </motion.p>
-
-                <motion.div
-                  className="za-hero-cta"
-                  initial={{ y: 14, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  transition={{ duration: 0.65, delay: 0.28, ease: EASE_EDITORIAL }}
-                >
-                  <a
-                    href="/funcionario"
-                    className="za-btn za-btn-primary za-btn-lg"
-                    onClick={openEmployeeArea}
-                  >
-                    <span>Entrar na Área do Funcionário</span>
-                    <IconChevronRight size={17} />
-                  </a>
-
-                  {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
-                    <>
-                      <button type="button" className="za-btn za-btn-outline za-btn-lg" onClick={onOpenMap2D}>
-                        Mapa 2D
-                      </button>
-                      <button type="button" className="za-btn za-btn-outline za-btn-lg" onClick={onOpenMap3D}>
-                        Mapa 3D
-                      </button>
-                    </>
-                  ) : (
-                    <a
-                      href="/tv"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="za-btn za-btn-outline za-btn-lg"
-                    >
-                      <IconTv size={17} />
-                      <span>Abrir Painel TV</span>
-                    </a>
-                  )}
-                </motion.div>
-              </div>
-
-              {/* Palco Interativo com física de scroll + layoutId nas abas */}
+            <motion.div
+              className="za-wrap za-hero-inner"
+              style={{ y: heroY, opacity: heroOpacity }}
+            >
               <motion.div
-                className="za-stage-shell"
-                style={{ scale: stageScale, y: stageY }}
-                initial={{ opacity: 0, y: 28 }}
+                className="za-hero-index"
+                initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.8, delay: 0.32, ease: EASE_EDITORIAL }}
+                transition={{ duration: 0.7, ease: EASE_LUXE }}
               >
-                <span className="za-crosshair tl" aria-hidden="true">+</span>
-                <span className="za-crosshair tr" aria-hidden="true">+</span>
-                <span className="za-crosshair bl" aria-hidden="true">+</span>
-                <span className="za-crosshair br" aria-hidden="true">+</span>
-
-                <div className="za-stage" aria-label="Demonstração interativa do Aponta CD">
-                  <div className="za-stage-head">
-                    <div className="za-stage-tabs" role="tablist" aria-label="Visões operacionais">
-                      {[
-                        { id: "operacao", label: "Operação ao vivo" },
-                        { id: "estoque", label: "Inteligência de estoque" },
-                        { id: "qualidade", label: "Qualidade & conferência" },
-                        { id: "turno", label: "Gestão de turno" },
-                      ].map((t) => (
-                        <button
-                          key={t.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={stageTab === t.id}
-                          className={`za-stage-tab ${stageTab === t.id ? "is-active" : ""}`}
-                          onClick={() => setStageTab(t.id)}
-                        >
-                          <span>{t.label}</span>
-                          {stageTab === t.id && (
-                            <motion.span
-                              layoutId="stage-tab-underline"
-                              className="za-stage-tab-underline"
-                              transition={SPRING_SNAPPY}
-                            />
-                          )}
-                        </button>
-                      ))}
-                    </div>
-
-                    <div className="za-stage-status">
-                      <span className="za-live-dot" aria-hidden="true" />
-                      <span>
-                        AO VIVO · {activeOperatorsCount > 0 ? `${activeOperatorsCount} OPERADORES` : "SINCRONIZADO"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={stageTab}
-                      className="za-stage-body"
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6 }}
-                      transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
-                    >
-                      {stageTab === "operacao" && (
-                        <>
-                          <div className="za-stage-left">
-                            <div>
-                              <div className="za-index-label">01 / Execução no piso</div>
-                              <h2 className="za-stage-title">Saiba exatamente o que está acontecendo agora</h2>
-                              <p className="za-stage-desc">
-                                Cada tarefa aberta registra operador, tempo decorrido e ritmo de execução,
-                                sinalizando desvios para a liderança antes do atraso.
-                              </p>
-                            </div>
-                            <div className="za-stage-stats">
-                              <div>
-                                <div className="za-stat-num">{activeOperatorsCount > 0 ? activeOperatorsCount : 20}</div>
-                                <div className="za-stat-lbl">Colaboradores integrados</div>
-                              </div>
-                              <div>
-                                <div className="za-stat-num">100%</div>
-                                <div className="za-stat-lbl">Continuidade offline-first</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="za-stage-right">
-                            <div className="za-ledger">
-                              <div className="za-live-row">
-                                <div style={{ flex: 1 }}>
-                                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                                    <span className="za-mono-tag">SEP</span>
-                                    <strong>Separação · Pedido #4875</strong>
-                                  </div>
-                                  <div className="za-progress-track">
-                                    <motion.div
-                                      className="za-progress-fill"
-                                      animate={{ width: `${64 + (liveTick % 18)}%` }}
-                                      transition={SPRING_SMOOTH}
-                                    />
-                                  </div>
-                                </div>
-                                <span className="za-live-timer">{fmtTick(842 + liveTick)}</span>
-                              </div>
-
-                              <div className="za-live-row">
-                                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                                  <span className="za-mono-tag">CONF</span>
-                                  <strong>Mesa de conferência</strong>
-                                </div>
-                                <span className="za-live-timer">{fmtTick(315 + liveTick)}</span>
-                              </div>
-
-                              <div className="za-live-row">
-                                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                                  <span className="za-mono-tag">EXP</span>
-                                  <strong>Expedição e faturamento</strong>
-                                </div>
-                                <StatusBadge status="done" label="Sincronizado" />
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {stageTab === "estoque" && (
-                        <>
-                          <div className="za-stage-left">
-                            <div>
-                              <div className="za-index-label">02 / Mapa 2D e 3D</div>
-                              <h2 className="za-stage-title">Cada item no endereço certo, sem perda de tempo</h2>
-                              <p className="za-stage-desc">
-                                Consulte ruas, níveis e posições do galpão em segundos e mantenha a planta
-                                sempre alinhada com a movimentação real do estoque.
-                              </p>
-                            </div>
-                            <div className="za-stage-stats">
-                              <div>
-                                <div className="za-stat-num">{selectedRack}EA</div>
-                                <div className="za-stat-lbl">Endereço selecionado</div>
-                              </div>
-                              <div>
-                                <div className="za-stat-num">2D / 3D</div>
-                                <div className="za-stat-lbl">Planta sincronizada</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="za-stage-right">
-                            <div className="za-live-row" style={{ borderTop: "1px solid var(--za-line)", marginBottom: 10 }}>
-                              <span>Selecione uma posição do galpão</span>
-                              <span className="za-mono-tag">{selectedRack}EA</span>
-                            </div>
-                            <div className="za-rack-grid" role="grid" aria-label="Mapa de endereços">
-                              {RACK_SAMPLE.map((rack) => (
-                                <motion.button
-                                  key={rack}
-                                  type="button"
-                                  whileTap={{ scale: 0.94 }}
-                                  className={`za-rack-cell ${selectedRack === rack ? "is-selected" : ""}`}
-                                  onClick={() => setSelectedRack(rack)}
-                                >
-                                  {rack}
-                                </motion.button>
-                              ))}
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {stageTab === "qualidade" && (
-                        <>
-                          <div className="za-stage-left">
-                            <div>
-                              <div className="za-index-label">03 / Controle de qualidade</div>
-                              <h2 className="za-stage-title">Reduza divergências antes da carga sair da doca</h2>
-                              <p className="za-stage-desc">
-                                Conferência priorizada por tempo de espera, apontamento imediato de faltas
-                                e auditoria completa de quem separou e quem conferiu.
-                              </p>
-                            </div>
-                            <div className="za-stage-stats">
-                              <div>
-                                <div className="za-stat-num">10 min</div>
-                                <div className="za-stat-lbl">Alerta preventivo na fila</div>
-                              </div>
-                              <div>
-                                <div className="za-stat-num">100%</div>
-                                <div className="za-stat-lbl">Trilha auditável</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="za-stage-right">
-                            <div className="za-ledger">
-                              <div className="za-live-row">
-                                <strong>Conferência sem divergência</strong>
-                                <StatusBadge status="done" label="Concluído" />
-                              </div>
-                              <div className="za-live-row">
-                                <strong>Fila próxima do tempo limite</strong>
-                                <StatusBadge status="pending" label="Atenção" />
-                              </div>
-                              <div className="za-live-row">
-                                <strong>Divergência ou falta apontada</strong>
-                                <StatusBadge status="divergence" label="Divergência" />
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
-
-                      {stageTab === "turno" && (
-                        <>
-                          <div className="za-stage-left">
-                            <div>
-                              <div className="za-index-label">04 / Liderança e ritmo</div>
-                              <h2 className="za-stage-title">Decisões rápidas com indicadores vivos do turno</h2>
-                              <p className="za-stage-desc">
-                                Acompanhe produtividade por operador, rotinas diárias, escalas e alertas
-                                progressivos em um painel feito para quem coordena o CD.
-                              </p>
-                            </div>
-                            <div className="za-stage-stats">
-                              <div>
-                                <div className="za-stat-num">80%</div>
-                                <div className="za-stat-lbl">Aviso antes do estouro</div>
-                              </div>
-                              <div>
-                                <div className="za-stat-num">TV</div>
-                                <div className="za-stat-lbl">Painel público no galpão</div>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="za-stage-right">
-                            <div className="za-ledger">
-                              <div className="za-live-row">
-                                <strong>Abertura e rotina do turno</strong>
-                                <StatusBadge status="done" label="Verificado" />
-                              </div>
-                              <div className="za-live-row">
-                                <strong>Ritmo e produtividade da equipe</strong>
-                                <span className="za-live-timer">{fmtTick(1240 + liveTick)}</span>
-                              </div>
-                              <div className="za-live-row">
-                                <strong>Alertas automáticos para liderança</strong>
-                                <StatusBadge status="in_progress" label="Monitorado" />
-                              </div>
-                            </div>
-                          </div>
-                        </>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
+                Aponta CD · Inteligência Operacional
               </motion.div>
+
+              <h1 className="za-h1">
+                <span className="za-h1-mask">
+                  <motion.span
+                    style={{ display: "inline-block" }}
+                    initial={{ y: "108%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.9, ease: EASE_LUXE }}
+                  >
+                    Controle absoluto
+                  </motion.span>
+                </span>
+                <span className="za-h1-mask">
+                  <motion.span
+                    style={{ display: "inline-block" }}
+                    initial={{ y: "108%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.9, delay: 0.12, ease: EASE_LUXE }}
+                  >
+                    da sua <em className="za-h1-serif">logística.</em>
+                  </motion.span>
+                </span>
+              </h1>
+
+              <motion.p
+                className="za-lead"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.28, ease: EASE_LUXE }}
+              >
+                Visibilidade silenciosa em tempo real sobre cada tarefa, endereço e entrega — do
+                piso do galpão à decisão da liderança.
+              </motion.p>
+
+              <motion.div
+                className="za-hero-actions"
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.8, delay: 0.4, ease: EASE_LUXE }}
+              >
+                <a
+                  href="/funcionario"
+                  className="za-btn-pill za-btn-pill-lg"
+                  onClick={openEmployeeArea}
+                >
+                  <span>Área do Funcionário</span>
+                  <IconChevronRight size={16} />
+                </a>
+
+                {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
+                  <>
+                    <button type="button" className="za-link-quiet" onClick={onOpenMap2D}>
+                      Mapa 2D →
+                    </button>
+                    <button type="button" className="za-link-quiet" onClick={onOpenMap3D}>
+                      Mapa 3D →
+                    </button>
+                  </>
+                ) : (
+                  <a
+                    href="/tv"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="za-link-quiet"
+                  >
+                    Abrir Painel TV →
+                  </a>
+                )}
+              </motion.div>
+            </motion.div>
+
+            <div className="za-scroll-cue" aria-hidden="true">
+              <div className="za-scroll-line" />
             </div>
           </section>
 
-          {/* ============ SEÇÃO 2: MATRIZ ARQUITETÔNICA ZARO ============ */}
-          <section id="controle" className="za-section">
+          {/* ============ MANIFESTO EDITORIAL (ZERO BLOCOS) ============ */}
+          <section id="visao" className="za-manifesto">
             <div className="za-wrap">
-              <motion.div
-                className="za-section-head"
-                initial={{ opacity: 0, y: 20 }}
+              <motion.p
+                className="za-manifesto-text"
+                initial={{ opacity: 0.18, y: 24 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+                viewport={{ once: true, amount: 0.4 }}
+                transition={{ duration: 0.9, ease: EASE_LUXE }}
               >
-                <div>
-                  <div className="za-index-label">Infraestrutura de controle</div>
-                  <h2 className="za-h2">Feito para quem exige precisão na operação</h2>
-                </div>
-                <p className="za-sub">
-                  Menos ruído visual, mais clareza operacional para o operador no piso e para o
-                  gestor que conduz o turno.
-                </p>
-              </motion.div>
+                Um centro de distribuição não pode depender de planilhas do dia seguinte. O Aponta CD
+                transforma cada movimento do piso em{" "}
+                <span className="za-manifesto-serif">clareza imediata</span> para quem opera e para
+                quem lidera.
+              </motion.p>
 
-              <div className="za-matrix">
-                {MATRIX_PILLARS.map((item, idx) => (
-                  <motion.article
-                    key={item.num}
-                    className="za-matrix-cell"
-                    initial={{ opacity: 0, y: 18 }}
+              <div className="za-metrics-bare">
+                {[
+                  {
+                    num: activeOperatorsCount > 0 ? String(activeOperatorsCount).padStart(2, "0") : "20",
+                    desc: "Operadores conectados no mesmo turno, com rastreabilidade individual e alertas preventivos.",
+                  },
+                  {
+                    num: "2D / 3D",
+                    desc: "Planta sincronizada do galpão para localizar qualquer endereço em segundos.",
+                  },
+                  {
+                    num: "100%",
+                    desc: "Continuidade operacional mesmo quando o Wi-Fi oscila, sincronizando ao reconectar.",
+                  },
+                ].map((m, idx) => (
+                  <motion.div
+                    key={m.num}
+                    className="za-metric-col"
+                    initial={{ opacity: 0, y: 20 }}
                     whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.55, delay: idx * 0.06, ease: EASE_EDITORIAL }}
+                    viewport={{ once: true, amount: 0.3 }}
+                    transition={{ duration: 0.7, delay: idx * 0.1, ease: EASE_LUXE }}
                   >
-                    <div>
-                      <div className="za-matrix-meta">
-                        <span>{item.num}</span>
-                        <span>{item.tag}</span>
-                      </div>
-                      <h3 className="za-matrix-title">{item.title}</h3>
-                      <p className="za-matrix-desc">{item.desc}</p>
-                    </div>
-                    <div className="za-matrix-readout">
-                      <span className="za-matrix-figure">{item.figure}</span>
-                      <span className="za-matrix-caption">{item.caption}</span>
-                    </div>
-                  </motion.article>
+                    <div className="za-metric-num">{m.num}</div>
+                    <div className="za-metric-desc">{m.desc}</div>
+                  </motion.div>
                 ))}
               </div>
             </div>
           </section>
 
-          {/* ============ SEÇÃO 3: TIMELINE INTERATIVA AMBI (LAYOUTID + CENA ABERTA) ============ */}
-          <section id="fluxo" className="za-section">
+          {/* ============ FLUXO CINÉTICO EM TRILHO ÚNICO (ZERO CARDS) ============ */}
+          <section id="fluxo" className="za-flow-section">
             <div className="za-wrap">
               <motion.div
-                className="za-section-head"
+                className="za-flow-head"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.75, ease: EASE_LUXE }}
               >
-                <div>
-                  <div className="za-index-label">Fluxo ponta a ponta</div>
-                  <h2 className="za-h2">Do recebimento à expedição em uma linha única</h2>
-                </div>
-                <p className="za-sub">
-                  Clique em cada etapa para ver como o sistema conecta o piso do galpão sem perda de
-                  informação entre setores.
-                </p>
+                <h2 className="za-h2">
+                  Do piso à expedição,
+                  <br />
+                  <em className="za-h1-serif">sem pontos cegos.</em>
+                </h2>
               </motion.div>
 
-              <div className="za-split">
-                <div className="za-timeline" role="tablist" aria-label="Etapas da operação">
-                  {FLOW_STAGES.map((step, idx) => (
-                    <button
-                      key={step.num}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeFlowIdx === idx}
-                      className={`za-tl-item ${activeFlowIdx === idx ? "is-active" : ""}`}
-                      onClick={() => setActiveFlowIdx(idx)}
-                    >
-                      {activeFlowIdx === idx && (
-                        <motion.span
-                          layoutId="flow-active-bar"
-                          className="za-tl-bar"
-                          transition={SPRING_SNAPPY}
-                        />
-                      )}
-                      <div className="za-tl-head">
-                        <span className="za-tl-num">{step.num}</span>
-                        <h3 className="za-tl-title">{step.title}</h3>
-                      </div>
-                      <p className="za-tl-desc">{step.desc}</p>
-                    </button>
-                  ))}
-                </div>
-
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeStage.num}
-                    className="za-scene-frame"
-                    initial={{ opacity: 0, x: 10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    exit={{ opacity: 0, x: -8 }}
-                    transition={{ duration: 0.22, ease: EASE_EDITORIAL }}
+              <div className="za-flow-rail" role="tablist" aria-label="Fases da operação">
+                {FLOW_CHAPTERS.map((item, idx) => (
+                  <button
+                    key={item.num}
+                    type="button"
+                    role="tab"
+                    aria-selected={activeChapterIdx === idx}
+                    className={`za-flow-node ${activeChapterIdx === idx ? "is-active" : ""}`}
+                    onClick={() => setActiveChapterIdx(idx)}
+                    onMouseEnter={() => setActiveChapterIdx(idx)}
                   >
-                    <div className="za-scene-top">
-                      <span>ETAPA {activeStage.num} / 04</span>
-                      <span className="za-mono-tag">{activeStage.code}</span>
-                    </div>
-
-                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-                      <h3 style={{ margin: 0, fontSize: 24, fontWeight: 500, letterSpacing: "-0.025em" }}>
-                        {activeStage.title}
-                      </h3>
-                      <StatusBadge status={activeStage.status} label={activeStage.statusLabel} />
-                    </div>
-
-                    <svg className="za-scene-svg" viewBox="0 0 460 64" aria-hidden="true">
-                      <line x1="20" y1="32" x2="440" y2="32" className="za-flow-line" />
-                      <line x1="20" y1="32" x2="440" y2="32" className="za-flow-pulse" />
-                      {[40, 173, 306, 420].map((cx, i) => (
-                        <circle
-                          key={cx}
-                          cx={cx}
-                          cy={32}
-                          r={i === activeFlowIdx ? 6 : 3.5}
-                          fill={i <= activeFlowIdx ? "var(--za-brand)" : "var(--za-line-strong)"}
-                        />
-                      ))}
-                    </svg>
-
-                    <div className="za-ledger">
-                      {activeStage.rows.map((r) => (
-                        <div key={r.left} className="za-live-row">
-                          <span>{r.left}</span>
-                          <span className="za-mono-tag">{r.right}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
+                    {activeChapterIdx === idx && (
+                      <motion.span
+                        layoutId="za-rail-active"
+                        className="za-flow-active-line"
+                        transition={SPRING_RAIL}
+                      />
+                    )}
+                    <span className="za-flow-num">{item.num}</span>
+                    <span className="za-flow-label">{item.label}</span>
+                  </button>
+                ))}
               </div>
+
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={chapter.num}
+                  className="za-flow-detail"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.28, ease: EASE_LUXE }}
+                >
+                  <p className="za-flow-statement">{chapter.statement}</p>
+                  <div className="za-flow-meta">
+                    <div className="za-flow-meta-line">
+                      <span>SETOR</span>
+                      <strong>{chapter.code}</strong>
+                    </div>
+                    <div className="za-flow-meta-line">
+                      <span>SINAL</span>
+                      <strong>{chapter.signal}</strong>
+                    </div>
+                    <div className="za-flow-meta-line">
+                      <span>CONTROLE</span>
+                      <strong>{chapter.sla}</strong>
+                    </div>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
             </div>
           </section>
 
-          {/* ============ SEÇÃO 4: CHAMADA FINAL ARQUITETÔNICA ============ */}
+          {/* ============ FECHAMENTO SILENCIOSO ============ */}
           <section className="za-closing">
             <motion.div
-              className="za-wrap za-closing-bar"
-              initial={{ opacity: 0, y: 18 }}
+              className="za-wrap"
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.6, ease: EASE_EDITORIAL }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.85, ease: EASE_LUXE }}
             >
-              <div>
-                <div className="za-index-label">Acesso operacional</div>
-                <h2 className="za-h2">Comece o turno com visibilidade total.</h2>
-              </div>
-
-              <div className="za-hero-cta">
+              <h2 className="za-closing-title">
+                Sua operação, sob <em className="za-h1-serif">controle absoluto.</em>
+              </h2>
+              <div className="za-hero-actions">
                 <a
                   href="/funcionario"
-                  className="za-btn za-btn-primary za-btn-lg"
+                  className="za-btn-pill za-btn-pill-lg"
                   onClick={openEmployeeArea}
                 >
                   <span>Área do Funcionário</span>
-                  <IconChevronRight size={17} />
+                  <IconChevronRight size={16} />
                 </a>
                 <a
                   href="/tv"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="za-btn za-btn-outline za-btn-lg"
+                  className="za-link-quiet"
                 >
-                  <IconTv size={17} />
-                  <span>Abrir Painel TV</span>
+                  Abrir Painel TV →
                 </a>
               </div>
             </motion.div>
@@ -937,8 +682,8 @@ export default function LandingPage({
             <span>© {currentYear} Aponta CD</span>
             <div className="za-footer-links">
               <a href="#topo">Início</a>
-              <a href="#controle">Controle</a>
-              <a href="#fluxo">Fluxo operacional</a>
+              <a href="#visao">Visão</a>
+              <a href="#fluxo">Operação</a>
               <a href="/funcionario" onClick={openEmployeeArea}>Área do Funcionário</a>
               <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
             </div>
