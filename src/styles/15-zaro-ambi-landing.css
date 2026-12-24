@@ -1,0 +1,692 @@
+/* ============================================================================
+   Aponta CD — Landing Page (Fusão Zaro.ai + Ambi.ai)
+   Zaro: canvas editorial off-white quente (#fafaf8), divisórias finas (#dad8ce),
+   tipografia limpa de peso médio-forte e ritmo de seções estruturado.
+   Ambi: hero centralizado com palco interativo vivo em tempo real, micro-interações
+   fluidas (150–250ms) e sensação de produto operando ao vivo.
+   Cores oficiais Aponta CD (#1b5299 azul + #006680 ciano) nos destaques e CTAs.
+   ============================================================================ */
+
+.za-page {
+  --za-bg: #fafaf8;
+  --za-surface: #ffffff;
+  --za-surface-alt: #f3f2ed;
+  --za-ink: #130d0b;
+  --za-ink-muted: #524742;
+  --za-ink-faint: #7a706a;
+  --za-line: #e2dfd7;
+  --za-line-strong: #cec9be;
+  --za-brand: #1b5299;
+  --za-brand-hover: #143f78;
+  --za-brand-2: #006680;
+  --za-brand-soft: rgba(27, 82, 153, 0.09);
+  --za-live: #0d8a5a;
+  --za-live-soft: rgba(13, 138, 90, 0.12);
+  --za-shadow: 0 20px 50px -28px rgba(19, 13, 11, 0.14), 0 1px 2px rgba(19, 13, 11, 0.04);
+  --za-ease: 200ms cubic-bezier(0.2, 0, 0, 1);
+
+  min-height: 100vh;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--za-bg);
+  color: var(--za-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-theme="dark"] .za-page {
+  --za-bg: #0f1217;
+  --za-surface: #151921;
+  --za-surface-alt: #1b202b;
+  --za-ink: #f3f5f8;
+  --za-ink-muted: #a6b0c0;
+  --za-ink-faint: #788396;
+  --za-line: #252c38;
+  --za-line-strong: #363f50;
+  --za-brand: #6ca6ff;
+  --za-brand-hover: #8cb9ff;
+  --za-brand-2: #38bdf8;
+  --za-brand-soft: rgba(108, 166, 255, 0.14);
+  --za-live: #34d399;
+  --za-live-soft: rgba(52, 211, 153, 0.14);
+  --za-shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.65);
+}
+
+.za-page.is-embedded {
+  min-height: auto;
+  height: auto;
+  overflow: visible;
+}
+
+.za-wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+/* ---------- 1. Header Enxuto (Zaro) ---------- */
+.za-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--za-bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--za-line);
+}
+
+.za-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 28px;
+  height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.za-nav {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.za-nav a {
+  text-decoration: none;
+  color: var(--za-ink-muted);
+  font-size: 13.5px;
+  font-weight: 500;
+  transition: color var(--za-ease);
+}
+
+.za-nav a:hover {
+  color: var(--za-ink);
+}
+
+.za-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Botões Zaro + Ambi */
+.za-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid transparent;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--za-ease),
+    border-color var(--za-ease),
+    color var(--za-ease),
+    transform var(--za-ease);
+}
+
+.za-btn:active {
+  transform: scale(0.985);
+}
+
+.za-btn-lg {
+  min-height: 50px;
+  padding: 12px 26px;
+  font-size: 15px;
+}
+
+.za-btn-primary {
+  background: var(--za-brand);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .za-btn-primary {
+  color: #091529;
+}
+
+.za-btn-primary:hover {
+  background: var(--za-brand-hover);
+  transform: translateY(-1px);
+}
+
+.za-btn-outline {
+  background: var(--za-surface);
+  color: var(--za-ink);
+  border-color: var(--za-line-strong);
+}
+
+.za-btn-outline:hover {
+  border-color: var(--za-brand);
+  transform: translateY(-1px);
+}
+
+/* ---------- 2. Hero Centralizado + Palco Vivo (Ambi + Zaro) ---------- */
+.za-hero {
+  position: relative;
+  padding: 76px 0 84px;
+  border-bottom: 1px solid var(--za-line);
+  overflow: hidden;
+}
+
+/* Halo ambiental muito sutil (Ambi), sem parecer neon de IA */
+.za-hero::before {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(920px, 100vw);
+  height: 420px;
+  background: radial-gradient(
+    ellipse at center,
+    color-mix(in srgb, var(--za-brand) 10%, transparent) 0%,
+    color-mix(in srgb, var(--za-brand-2) 6%, transparent) 38%,
+    transparent 72%
+  );
+  pointer-events: none;
+}
+
+.za-hero-center {
+  position: relative;
+  text-align: center;
+  max-width: 780px;
+  margin: 0 auto 48px;
+  animation: zaFadeUp 260ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.za-live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--za-ink-muted);
+  margin-bottom: 22px;
+}
+
+.za-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--za-live);
+  box-shadow: 0 0 0 4px var(--za-live-soft);
+  animation: zaPulse 2.4s ease-in-out infinite;
+}
+
+.za-h1 {
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.8vw, 3.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.032em;
+  font-weight: 600;
+  color: var(--za-ink);
+}
+
+.za-lead {
+  margin: 0 auto 30px;
+  max-width: 58ch;
+  font-size: 17px;
+  line-height: 1.58;
+  color: var(--za-ink-muted);
+}
+
+.za-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* Palco Interativo ao Vivo (Ambi Centerpiece) */
+.za-stage {
+  position: relative;
+  max-width: 1020px;
+  margin: 0 auto;
+  border-radius: 20px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  box-shadow: var(--za-shadow);
+  overflow: hidden;
+  animation: zaFadeUp 320ms 60ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+
+.za-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 18px;
+  background: var(--za-surface-alt);
+  border-bottom: 1px solid var(--za-line);
+  flex-wrap: wrap;
+}
+
+.za-stage-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.za-stage-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--za-ink-muted);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color var(--za-ease), color var(--za-ease);
+}
+
+.za-stage-tab:hover {
+  color: var(--za-ink);
+}
+
+.za-stage-tab.is-active {
+  background: var(--za-surface);
+  color: var(--za-brand);
+  box-shadow: 0 1px 2px rgba(19, 13, 11, 0.08);
+}
+
+.za-stage-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--za-ink-faint);
+}
+
+.za-stage-body {
+  padding: 26px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 28px;
+  align-items: center;
+  min-height: 290px;
+}
+
+.za-stage-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--za-brand);
+  margin-bottom: 10px;
+}
+
+.za-stage-title {
+  margin: 0 0 10px;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.za-stage-desc {
+  margin: 0 0 20px;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--za-ink-muted);
+}
+
+.za-stage-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--za-line);
+}
+
+.za-stat-num {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  font-variant-numeric: tabular-nums;
+  color: var(--za-ink);
+}
+
+.za-stat-lbl {
+  font-size: 12px;
+  color: var(--za-ink-faint);
+  margin-top: 2px;
+}
+
+/* Visualização direita do Palco */
+.za-stage-panel {
+  padding: 18px;
+  border-radius: 14px;
+  background: var(--za-surface-alt);
+  border: 1px solid var(--za-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.za-live-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 10px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  font-size: 13px;
+}
+
+.za-mono-tag {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--za-brand-soft);
+  color: var(--za-brand);
+}
+
+.za-rack-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.za-rack-cell {
+  appearance: none;
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--za-line);
+  background: var(--za-surface);
+  color: var(--za-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--za-ease), background-color var(--za-ease), color var(--za-ease);
+}
+
+.za-rack-cell:hover {
+  border-color: var(--za-brand);
+}
+
+.za-rack-cell.is-selected {
+  background: var(--za-brand);
+  border-color: var(--za-brand);
+  color: #ffffff;
+}
+
+[data-theme="dark"] .za-rack-cell.is-selected {
+  color: #091529;
+}
+
+/* ---------- 3. Grade Bento dos 4 Pilares (Zaro) ---------- */
+.za-section {
+  padding: 84px 0;
+  border-bottom: 1px solid var(--za-line);
+}
+
+.za-section-head {
+  max-width: 620px;
+  margin-bottom: 40px;
+}
+
+.za-h2 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.8vw, 2.45rem);
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  color: var(--za-ink);
+}
+
+.za-sub {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: var(--za-ink-muted);
+}
+
+.za-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.za-bento-card {
+  padding: 28px;
+  border-radius: 16px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 20px;
+  transition: border-color var(--za-ease), transform var(--za-ease);
+}
+
+.za-bento-card:hover {
+  border-color: var(--za-line-strong);
+  transform: translateY(-2px);
+}
+
+.za-bento-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.za-bento-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--za-brand-soft);
+  color: var(--za-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.za-bento-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--za-ink-faint);
+}
+
+.za-bento-title {
+  margin: 14px 0 8px;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.za-bento-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.58;
+  color: var(--za-ink-muted);
+}
+
+.za-bento-foot {
+  padding-top: 14px;
+  border-top: 1px solid var(--za-line);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--za-ink-faint);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* ---------- 4. Fluxo "Do piso à expedição em tempo real" ---------- */
+.za-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.za-flow-step {
+  padding: 22px;
+  border-radius: 14px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color var(--za-ease);
+}
+
+.za-flow-step:hover {
+  border-color: var(--za-brand);
+}
+
+.za-flow-num {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--za-brand);
+}
+
+.za-flow-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.za-flow-desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--za-ink-muted);
+}
+
+/* ---------- 5. Chamada Final & Rodapé Minimalista ---------- */
+.za-closing {
+  padding: 84px 0;
+}
+
+.za-closing-card {
+  padding: 48px 40px;
+  border-radius: 22px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  text-align: center;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.za-footer {
+  border-top: 1px solid var(--za-line);
+  padding: 26px 0 38px;
+  font-size: 12.5px;
+  color: var(--za-ink-faint);
+}
+
+.za-footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.za-footer-links {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.za-footer-links a {
+  color: var(--za-ink-muted);
+  text-decoration: none;
+}
+
+.za-footer-links a:hover {
+  color: var(--za-ink);
+}
+
+@keyframes zaPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes zaFadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Responsivo */
+@media (max-width: 960px) {
+  .za-stage-body,
+  .za-bento {
+    grid-template-columns: 1fr;
+  }
+  .za-flow-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .za-nav {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .za-wrap,
+  .za-header-inner {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .za-hero {
+    padding: 48px 0 56px;
+  }
+  .za-section,
+  .za-closing {
+    padding: 56px 0;
+  }
+  .za-stage-body {
+    padding: 18px;
+  }
+  .za-flow-grid {
+    grid-template-columns: 1fr;
+  }
+  .za-hero-cta {
+    width: 100%;
+  }
+  .za-hero-cta .za-btn {
+    flex: 1 1 100%;
+    min-height: 48px;
+  }
+  .za-closing-card {
+    padding: 32px 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .za-hero-center,
+  .za-stage,
+  .za-live-dot,
+  .za-btn,
+  .za-bento-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -7,41 +7,74 @@ import {
   IconChevronRight,
   IconLock,
   IconCheck,
+  IconActivity,
+  IconMapPin,
+  IconClipboardCheck,
+  IconTrendingUp,
 } from "./Icons";
 
-const MODULES = [
+const PILLARS = [
   {
     num: "01",
-    id: "apontamento",
-    title: "Apontamento e Erros",
-    desc: "Separação, conferência e ocorrências com leitor de código e fila offline.",
-    cta: "Abrir",
-    action: "employee",
+    title: "Visibilidade sem pontos cegos",
+    desc: "Acompanhe cada operador, doca e tarefa em andamento no instante em que acontece, sem depender de planilhas ou relatórios do dia seguinte.",
+    footLeft: "Monitoramento em tempo real",
+    footRight: "Piso + TV",
+    Icon: IconActivity,
   },
   {
     num: "02",
-    id: "mapas-picking",
-    title: "Planta 2D e 3D",
-    desc: "Endereços no padrão 1C1105EA com busca imediata de produtos no galpão.",
-    cta: "Abrir",
-    action: "map3d",
+    title: "Rastreabilidade de ponta a ponta",
+    desc: "Do recebimento na doca até a conferência e expedição, cada etapa registra responsável, horário e eventuais divergências automaticamente.",
+    footLeft: "Trilha auditável por pedido",
+    footRight: "Zero retrabalho",
+    Icon: IconClipboardCheck,
   },
   {
     num: "03",
-    id: "etiquetas-ml",
-    title: "Expedição Mercado Livre e ZPL",
-    desc: "Separação, NF-e e conversão de etiquetas ZPL para folha A4.",
-    cta: "Abrir",
-    action: "employee",
+    title: "Precisão de estoque e endereçamento",
+    desc: "Localize qualquer SKU em segundos na planta 2D e 3D sincronizada do galpão, reduzindo tempo de busca e erros de separação.",
+    footLeft: "Planta viva do CD",
+    footRight: "2D & 3D",
+    Icon: IconMapPin,
   },
   {
     num: "04",
-    id: "almoco-tv",
-    title: "Almoço 1h16 e Painel TV",
-    desc: "Controle de intervalo sem tolerância para líderes e monitor ao vivo.",
-    cta: "Painel TV",
-    action: "tv",
+    title: "Decisões orientadas por dados do turno",
+    desc: "Identifique gargalos antes que virem atraso, compare produtividade entre turnos e direcione a equipe com alertas progressivos.",
+    footLeft: "Indicadores e alertas ativos",
+    footRight: "Gestão ágil",
+    Icon: IconTrendingUp,
   },
+];
+
+const FLOW_STEPS = [
+  {
+    num: "01",
+    title: "Recebimento",
+    desc: "Agenda de entregas, registro de entrada por fornecedor e controle imediato da doca.",
+  },
+  {
+    num: "02",
+    title: "Armazenagem",
+    desc: "Endereçamento padronizado no mapa 2D/3D para encontrar qualquer item sem percorrer o galpão.",
+  },
+  {
+    num: "03",
+    title: "Separação e Conferência",
+    desc: "Apontamento ágil por código ou leitor, fila de conferência priorizada e registro imediato de faltas.",
+  },
+  {
+    num: "04",
+    title: "Expedição e Controle",
+    desc: "Faturamento, emissão de etiquetas e acompanhamento ao vivo dos indicadores do turno.",
+  },
+];
+
+const RACK_SAMPLE = [
+  "1A01", "1A02", "1A03", "1A04", "1A05", "1A06",
+  "1B01", "1B02", "1B03", "1B04", "1B05", "1B06",
+  "1C01", "1C02", "1C05", "1C06", "1C07", "1C08",
 ];
 
 export default function LandingPage({
@@ -63,6 +96,8 @@ export default function LandingPage({
   const [shake, setShake] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [empFieldsUnlocked, setEmpFieldsUnlocked] = useState(false);
+  const [stageTab, setStageTab] = useState("operacao"); // "operacao" | "estoque" | "qualidade" | "turno"
+  const [selectedRack, setSelectedRack] = useState("1C05");
   const inputRef = useRef(null);
 
   const isOperatorGate = mode === "operator";
@@ -101,18 +136,6 @@ export default function LandingPage({
     } else {
       onEnterLogin?.();
     }
-  }
-
-  function handleModuleAction(mod) {
-    if (mod.action === "map3d" && isAuthenticated && onOpenMap3D) {
-      onOpenMap3D();
-      return;
-    }
-    if (mod.action === "tv") {
-      window.open("/tv", "_blank", "noopener,noreferrer");
-      return;
-    }
-    openEmployeeArea();
   }
 
   function triggerError(msg) {
@@ -283,29 +306,30 @@ export default function LandingPage({
   }
 
   return (
-    <div className={`ed-page ${isAuthenticated ? "is-embedded" : ""}`}>
-      {/* ============ CABEÇALHO EDITORIAL ============ */}
+    <div className={`za-page ${isAuthenticated ? "is-embedded" : ""}`}>
+      {/* ============ HEADER ENXUTO (ZARO) ============ */}
       {!isAuthenticated && (
-        <header className="ed-header">
-          <div className="ed-header-inner">
+        <header className="za-header">
+          <div className="za-header-inner">
             <a href="#topo" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
               <BrandMark variant="lockup" />
             </a>
 
-            <nav className="ed-nav" aria-label="Navegação principal">
-              <a href="#modulos">Módulos</a>
+            <nav className="za-nav" aria-label="Navegação principal">
+              <a href="#pilares">Controle</a>
+              <a href="#fluxo">Fluxo</a>
               <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
             </nav>
 
-            <div className="ed-header-actions">
+            <div className="za-header-actions">
               <ThemeToggle compact showColors={false} />
               <a
                 href="/funcionario"
-                className="ed-btn ed-btn-primary"
+                className="za-btn za-btn-primary"
                 onClick={openEmployeeArea}
               >
                 <span>Área do Funcionário</span>
-                <IconChevronRight size={16} />
+                <IconChevronRight size={15} />
               </a>
             </div>
           </div>
@@ -313,125 +337,362 @@ export default function LandingPage({
       )}
 
       <main>
-        {/* ============ HERO EDITORIAL ============ */}
-        <section id="topo" className="ed-hero">
-          <div className="ed-container">
-            <div className="ed-kicker">Aponta CD · Operação de Centro de Distribuição</div>
+        {/* ============ SEÇÃO 1: HERO CENTRALIZADO + PALCO VIVO (AMBI + ZARO) ============ */}
+        <section id="topo" className="za-hero">
+          <div className="za-wrap">
+            <div className="za-hero-center">
+              <div className="za-live-pill">
+                <span className="za-live-dot" aria-hidden="true" />
+                <span>Operação logística em tempo real</span>
+              </div>
 
-            <div className="ed-hero-grid">
-              <div>
-                <h1 className="ed-h1">
-                  Apontamento direto no piso do galpão, sem ruído.
-                </h1>
+              <h1 className="za-h1">
+                Controle total da operação logística, em tempo real.
+              </h1>
 
-                <p className="ed-lead">
-                  Controle de separação, conferência, expedição Mercado Livre, planta 2D/3D e almoço 1h16 em uma única operação.
-                </p>
+              <p className="za-lead">
+                Dê à sua equipe e liderança visibilidade imediata sobre cada tarefa, endereço e
+                entrega — do piso do galpão à expedição, sem planilhas paralelas.
+              </p>
 
-                <div className="ed-cta-row">
+              <div className="za-hero-cta">
+                <a
+                  href="/funcionario"
+                  className="za-btn za-btn-primary za-btn-lg"
+                  onClick={openEmployeeArea}
+                >
+                  <span>Entrar na Área do Funcionário</span>
+                  <IconChevronRight size={17} />
+                </a>
+
+                {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
+                  <>
+                    <button type="button" className="za-btn za-btn-outline za-btn-lg" onClick={onOpenMap2D}>
+                      Mapa 2D
+                    </button>
+                    <button type="button" className="za-btn za-btn-outline za-btn-lg" onClick={onOpenMap3D}>
+                      Mapa 3D
+                    </button>
+                  </>
+                ) : (
                   <a
-                    href="/funcionario"
-                    className="ed-btn ed-btn-primary ed-btn-lg"
-                    onClick={openEmployeeArea}
+                    href="/tv"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="za-btn za-btn-outline za-btn-lg"
                   >
-                    <span>Entrar na Área do Funcionário</span>
-                    <IconChevronRight size={18} />
+                    <IconTv size={17} />
+                    <span>Abrir Painel TV</span>
                   </a>
+                )}
+              </div>
+            </div>
 
-                  {isAuthenticated && onOpenMap2D && onOpenMap3D ? (
-                    <>
-                      <button type="button" className="ed-btn ed-btn-secondary ed-btn-lg" onClick={onOpenMap2D}>
-                        Mapa 2D
-                      </button>
-                      <button type="button" className="ed-btn ed-btn-secondary ed-btn-lg" onClick={onOpenMap3D}>
-                        Mapa 3D
-                      </button>
-                    </>
-                  ) : (
-                    <a
-                      href="/tv"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ed-btn ed-btn-secondary ed-btn-lg"
+            {/* Palco Interativo ao Vivo */}
+            <div className="za-stage" aria-label="Demonstração interativa do Aponta CD">
+              <div className="za-stage-head">
+                <div className="za-stage-tabs" role="tablist" aria-label="Visões operacionais">
+                  {[
+                    { id: "operacao", label: "Operação ao vivo" },
+                    { id: "estoque", label: "Inteligência de estoque" },
+                    { id: "qualidade", label: "Qualidade & conferência" },
+                    { id: "turno", label: "Gestão de turno" },
+                  ].map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={stageTab === t.id}
+                      className={`za-stage-tab ${stageTab === t.id ? "is-active" : ""}`}
+                      onClick={() => setStageTab(t.id)}
                     >
-                      <IconTv size={18} />
-                      <span>Abrir Painel TV</span>
-                    </a>
-                  )}
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="za-stage-status">
+                  <span className="za-live-dot" aria-hidden="true" />
+                  <span>SINCRONIZADO · {activeOperatorsCount > 0 ? `${activeOperatorsCount} ATIVOS` : "TEMPO REAL"}</span>
                 </div>
               </div>
 
-              {/* Bloco de contraste tipográfico: números grandes, rótulos pequenos */}
-              <div className="ed-telemetry" aria-label="Resumo operacional">
-                <div className="ed-telemetry-row">
-                  <div>
-                    <div className="ed-label-sm">Equipe ativa cadastrada</div>
-                    <div className="ed-metric-value">
-                      {activeOperatorsCount > 0 ? activeOperatorsCount : 20}
+              <div className="za-stage-body">
+                {stageTab === "operacao" && (
+                  <>
+                    <div>
+                      <div className="za-stage-kicker">Execução no piso</div>
+                      <h2 className="za-stage-title">Saiba exatamente o que está acontecendo agora</h2>
+                      <p className="za-stage-desc">
+                        Cada tarefa aberta registra operador, tempo decorrido e previsão de conclusão,
+                        avisando o líder antes que qualquer etapa atrase.
+                      </p>
+                      <div className="za-stage-stats">
+                        <div>
+                          <div className="za-stat-num">{activeOperatorsCount > 0 ? activeOperatorsCount : 20}</div>
+                          <div className="za-stat-lbl">Colaboradores integrados</div>
+                        </div>
+                        <div>
+                          <div className="za-stat-num">100%</div>
+                          <div className="za-stat-lbl">Continuidade mesmo offline</div>
+                        </div>
+                      </div>
                     </div>
-                  </div>
-                  <StatusBadge status="done" label="Sincronizado" />
-                </div>
 
-                <div className="ed-telemetry-row">
-                  <div>
-                    <div className="ed-label-sm">Regra de intervalo</div>
-                    <div className="ed-metric-value">1h 16m</div>
-                  </div>
-                  <StatusBadge status="in_progress" label="Sem tolerância" />
-                </div>
+                    <div className="za-stage-panel">
+                      <div className="za-live-row">
+                        <div>
+                          <span className="za-mono-tag">SEP</span>{" "}
+                          <strong>Separação de pedidos</strong>
+                        </div>
+                        <StatusBadge status="in_progress" label="Em andamento" />
+                      </div>
+                      <div className="za-live-row">
+                        <div>
+                          <span className="za-mono-tag">CONF</span>{" "}
+                          <strong>Mesa de conferência</strong>
+                        </div>
+                        <StatusBadge status="done" label="No prazo" />
+                      </div>
+                      <div className="za-live-row">
+                        <div>
+                          <span className="za-mono-tag">EXP</span>{" "}
+                          <strong>Expedição e faturamento</strong>
+                        </div>
+                        <StatusBadge status="pending" label="Fila priorizada" />
+                      </div>
+                    </div>
+                  </>
+                )}
 
-                <div className="ed-telemetry-row">
-                  <div>
-                    <div className="ed-label-sm">Padrão de endereçamento</div>
-                    <div className="ed-order-num">1C1105EA</div>
-                  </div>
-                  <StatusBadge status="pending" label="Offline-first" />
-                </div>
+                {stageTab === "estoque" && (
+                  <>
+                    <div>
+                      <div className="za-stage-kicker">Mapa 2D e 3D</div>
+                      <h2 className="za-stage-title">Cada item no endereço certo, sem perda de tempo</h2>
+                      <p className="za-stage-desc">
+                        Consulte ruas, níveis e posições do galpão em segundos e mantenha a planta
+                        sempre alinhada com a movimentação real do estoque.
+                      </p>
+                      <div className="za-stage-stats">
+                        <div>
+                          <div className="za-stat-num">{selectedRack}EA</div>
+                          <div className="za-stat-lbl">Endereço selecionado</div>
+                        </div>
+                        <div>
+                          <div className="za-stat-num">2D / 3D</div>
+                          <div className="za-stat-lbl">Planta sincronizada</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="za-stage-panel">
+                      <div className="za-live-row">
+                        <span>Clique em um endereço para inspecionar</span>
+                        <span className="za-mono-tag">{selectedRack}EA</span>
+                      </div>
+                      <div className="za-rack-grid" role="grid" aria-label="Mapa de endereços">
+                        {RACK_SAMPLE.map((rack) => (
+                          <button
+                            key={rack}
+                            type="button"
+                            className={`za-rack-cell ${selectedRack === rack ? "is-selected" : ""}`}
+                            onClick={() => setSelectedRack(rack)}
+                          >
+                            {rack}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {stageTab === "qualidade" && (
+                  <>
+                    <div>
+                      <div className="za-stage-kicker">Controle de qualidade</div>
+                      <h2 className="za-stage-title">Reduza divergências antes da carga sair da doca</h2>
+                      <p className="za-stage-desc">
+                        Conferência com prioridade por tempo de espera, registro rápido de faltas e
+                        auditoria clara de quem separou e quem conferiu.
+                      </p>
+                      <div className="za-stage-stats">
+                        <div>
+                          <div className="za-stat-num">10 min</div>
+                          <div className="za-stat-lbl">Alerta preventivo na fila</div>
+                        </div>
+                        <div>
+                          <div className="za-stat-num">100%</div>
+                          <div className="za-stat-lbl">Histórico auditável</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="za-stage-panel">
+                      <div className="za-live-row">
+                        <div><strong>Conferência sem divergência</strong></div>
+                        <StatusBadge status="done" label="Concluído" />
+                      </div>
+                      <div className="za-live-row">
+                        <div><strong>Fila próxima do tempo limite</strong></div>
+                        <StatusBadge status="pending" label="Atenção" />
+                      </div>
+                      <div className="za-live-row">
+                        <div><strong>Divergência ou falta apontada</strong></div>
+                        <StatusBadge status="divergence" label="Divergência" />
+                      </div>
+                    </div>
+                  </>
+                )}
+
+                {stageTab === "turno" && (
+                  <>
+                    <div>
+                      <div className="za-stage-kicker">Liderança e ritmo</div>
+                      <h2 className="za-stage-title">Decisões rápidas com indicadores vivos do turno</h2>
+                      <p className="za-stage-desc">
+                        Acompanhe produtividade por operador, rotinas diárias, escalas e alertas de
+                        atraso em um painel único feito para quem coordena o CD.
+                      </p>
+                      <div className="za-stage-stats">
+                        <div>
+                          <div className="za-stat-num">80%</div>
+                          <div className="za-stat-lbl">Aviso antes do estouro</div>
+                        </div>
+                        <div>
+                          <div className="za-stat-num">TV</div>
+                          <div className="za-stat-lbl">Painel público no galpão</div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="za-stage-panel">
+                      <div className="za-live-row">
+                        <div><strong>Rotina e abertura do turno</strong></div>
+                        <StatusBadge status="done" label="Verificado" />
+                      </div>
+                      <div className="za-live-row">
+                        <div><strong>Produtividade e ritmo da equipe</strong></div>
+                        <StatusBadge status="in_progress" label="Ao vivo" />
+                      </div>
+                      <div className="za-live-row">
+                        <div><strong>Alertas automáticos para liderança</strong></div>
+                        <StatusBadge status="pending" label="Monitorado" />
+                      </div>
+                    </div>
+                  </>
+                )}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ============ MÓDULOS EM GRID EDITORIAL ============ */}
-        <section id="modulos" className="ed-section">
-          <div className="ed-container ed-section-grid">
-            <div>
-              <div className="ed-kicker">Módulos essenciais</div>
-              <h2 className="ed-h2">Operação direta no piso</h2>
+        {/* ============ SEÇÃO 2: GRADE BENTO DOS 4 PILARES (ZARO) ============ */}
+        <section id="pilares" className="za-section">
+          <div className="za-wrap">
+            <div className="za-section-head">
+              <div className="za-stage-kicker">Por que o Aponta CD</div>
+              <h2 className="za-h2">Feito para elevar o nível de controle da sua logística</h2>
+              <p className="za-sub">
+                Menos ruído operacional, mais clareza para quem executa no piso e para quem toma
+                decisão na liderança.
+              </p>
             </div>
 
-            <div className="ed-module-list">
-              {MODULES.map((mod) => (
-                <button
-                  key={mod.id}
-                  type="button"
-                  className="ed-module-row"
-                  onClick={() => handleModuleAction(mod)}
-                >
-                  <span className="ed-module-index">{mod.num}</span>
-                  <div>
-                    <h3 className="ed-module-title">{mod.title}</h3>
-                    <p className="ed-module-desc">{mod.desc}</p>
-                  </div>
-                  <span className="ed-module-arrow">
-                    <span>{mod.cta}</span>
-                    <IconChevronRight size={15} />
-                  </span>
-                </button>
+            <div className="za-bento">
+              {PILLARS.map((item) => {
+                const Icon = item.Icon;
+                return (
+                  <article key={item.num} className="za-bento-card">
+                    <div>
+                      <div className="za-bento-top">
+                        <span className="za-bento-ico" aria-hidden="true">
+                          <Icon size={18} />
+                        </span>
+                        <span className="za-bento-num">{item.num}</span>
+                      </div>
+                      <h3 className="za-bento-title">{item.title}</h3>
+                      <p className="za-bento-desc">{item.desc}</p>
+                    </div>
+                    <div className="za-bento-foot">
+                      <span>{item.footLeft}</span>
+                      <strong>{item.footRight}</strong>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SEÇÃO 3: FLUXO DO PISO À EXPEDIÇÃO ============ */}
+        <section id="fluxo" className="za-section">
+          <div className="za-wrap">
+            <div className="za-section-head">
+              <div className="za-stage-kicker">Fluxo contínuo</div>
+              <h2 className="za-h2">Do recebimento à expedição em uma linha única</h2>
+              <p className="za-sub">
+                Cada etapa alimenta a próxima automaticamente, mantendo o time sincronizado do início
+                ao fim do turno.
+              </p>
+            </div>
+
+            <div className="za-flow-grid">
+              {FLOW_STEPS.map((step) => (
+                <div key={step.num} className="za-flow-step">
+                  <span className="za-flow-num">{step.num}</span>
+                  <h3 className="za-flow-title">{step.title}</h3>
+                  <p className="za-flow-desc">{step.desc}</p>
+                </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SEÇÃO 4: CHAMADA FINAL LIMPA ============ */}
+        <section className="za-closing">
+          <div className="za-wrap">
+            <div className="za-closing-card">
+              <div className="za-stage-kicker">Pronto para operar</div>
+              <h2 className="za-h2" style={{ marginBottom: 14 }}>
+                Comece o turno com visibilidade total
+              </h2>
+              <p className="za-sub" style={{ maxWidth: "48ch", margin: "0 auto 28px" }}>
+                Acesse a Área do Funcionário com seu código numérico ou abra o Painel TV para o
+                acompanhamento ao vivo no galpão.
+              </p>
+              <div className="za-hero-cta">
+                <a
+                  href="/funcionario"
+                  className="za-btn za-btn-primary za-btn-lg"
+                  onClick={openEmployeeArea}
+                >
+                  <span>Área do Funcionário</span>
+                  <IconChevronRight size={17} />
+                </a>
+                <a
+                  href="/tv"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="za-btn za-btn-outline za-btn-lg"
+                >
+                  <IconTv size={17} />
+                  <span>Abrir Painel TV</span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
-      {/* ============ RODAPÉ ============ */}
-      <footer className="ed-footer">
-        <div className="ed-container ed-footer-inner">
+      {/* ============ RODAPÉ MINIMALISTA ============ */}
+      <footer className="za-footer">
+        <div className="za-wrap za-footer-inner">
           <span>© {currentYear} Aponta CD</span>
-          <div className="ed-footer-links">
+          <div className="za-footer-links">
             <a href="#topo">Início</a>
-            <a href="#modulos">Módulos</a>
+            <a href="#pilares">Controle</a>
+            <a href="#fluxo">Fluxo</a>
             <a href="/funcionario" onClick={openEmployeeArea}>Área do Funcionário</a>
             <a href="/tv" target="_blank" rel="noopener noreferrer">Painel TV</a>
           </div>

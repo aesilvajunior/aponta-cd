@@ -60,7 +60,7 @@ function getInitialTheme() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === "light" || saved === "dark" || saved === "system") return saved;
   } catch { /* ignora */ }
-  return "system";
+  return "light";
 }
 
 function getInitialAccent() {
