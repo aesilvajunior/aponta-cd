@@ -1,9 +1,11 @@
 /* ============================================================================
-   Aponta CD — Landing Page (Zaro.ai + Ambi.ai Full UI/UX & Motion System)
-   Tipografia: Plus Jakarta Sans (Saans-class geometric), JetBrains Mono, Instrument Serif
-   Zaro: canvas #fafaf8, grid arquitetônico com crosshairs (+), contraste #130d0b, CTAs nítidos
-   Ambi: orbe ambiental vivo, spotlight reativo ao cursor, palco interativo com timers reais,
-   pulsos SVG em movimento, marquee contínuo e coreografia de entrada/scroll.
+   Aponta CD — Landing Page (Refino Editorial Zaro.ai + Ambi.ai)
+   Zero clichês de template IA: sem pílula acima do H1, sem marquee genérico,
+   sem 4 cards idênticos de ícone em quadrado colorido.
+   Zaro: canvas #fafaf8, matriz arquitetônica border-collapse de 1px, botões
+   retangulares nítidos, tipografia Plus Jakarta Sans + JetBrains Mono + Instrument Serif.
+   Ambi: luz ambiental viva, spotlight sutil no cursor, palco interativo em tempo
+   real e timeline vertical clicável com cena sincronizada.
    ============================================================================ */
 
 .za-page {
@@ -13,23 +15,22 @@
 
   --za-bg: #fafaf8;
   --za-surface: #ffffff;
-  --za-surface-alt: #f3f2ec;
-  --za-glass: rgba(255, 255, 255, 0.78);
+  --za-surface-alt: #f4f3ee;
+  --za-glass: rgba(255, 255, 255, 0.84);
   --za-ink: #130d0b;
   --za-ink-muted: #524742;
-  --za-ink-faint: #7d736c;
+  --za-ink-faint: #847a73;
   --za-line: #e2dfd7;
-  --za-line-strong: #cbc6bb;
+  --za-line-strong: #c8c3b8;
   --za-brand: #1b5299;
   --za-brand-hover: #133c72;
   --za-brand-2: #007799;
-  --za-brand-soft: rgba(27, 82, 153, 0.09);
+  --za-brand-soft: rgba(27, 82, 153, 0.08);
   --za-live: #0d8a5a;
   --za-live-soft: rgba(13, 138, 90, 0.14);
   --za-shadow-stage:
-    0 32px 70px -28px rgba(19, 13, 11, 0.16),
-    0 8px 20px -10px rgba(27, 82, 153, 0.08),
-    0 0 0 1px rgba(19, 13, 11, 0.05);
+    0 28px 64px -30px rgba(19, 13, 11, 0.14),
+    0 2px 6px rgba(19, 13, 11, 0.03);
   --za-ease: 220ms cubic-bezier(0.16, 1, 0.3, 1);
 
   min-height: 100vh;
@@ -44,24 +45,24 @@
 }
 
 [data-theme="dark"] .za-page {
-  --za-bg: #090b10;
-  --za-surface: #11151f;
-  --za-surface-alt: #171c29;
-  --za-glass: rgba(17, 21, 31, 0.78);
+  --za-bg: #0a0c10;
+  --za-surface: #10141d;
+  --za-surface-alt: #161b26;
+  --za-glass: rgba(16, 20, 29, 0.84);
   --za-ink: #f4f6fa;
-  --za-ink-muted: #a4aec0;
-  --za-ink-faint: #6f7b91;
-  --za-line: #1f2636;
-  --za-line-strong: #323c52;
+  --za-ink-muted: #a3adbf;
+  --za-ink-faint: #6c778c;
+  --za-line: #1e2534;
+  --za-line-strong: #313b50;
   --za-brand: #6ca8ff;
   --za-brand-hover: #8cbcff;
   --za-brand-2: #38bdf8;
-  --za-brand-soft: rgba(108, 168, 255, 0.14);
+  --za-brand-soft: rgba(108, 168, 255, 0.13);
   --za-live: #34d399;
   --za-live-soft: rgba(52, 211, 153, 0.16);
   --za-shadow-stage:
-    0 40px 90px -24px rgba(0, 0, 0, 0.8),
-    0 0 0 1px rgba(108, 168, 255, 0.14);
+    0 36px 80px -24px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(108, 168, 255, 0.12);
 }
 
 .za-page.is-embedded {
@@ -71,27 +72,27 @@
 }
 
 .za-wrap {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 32px;
+  padding: 0 36px;
 }
 
-/* ---------- 1. Header Flutuante Enxuto (Zaro + Ambi) ---------- */
+/* ---------- 1. Header Editorial Limpo (Zaro) ---------- */
 .za-header {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--za-bg) 82%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: color-mix(in srgb, var(--za-bg) 86%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--za-line);
 }
 
 .za-header-inner {
-  max-width: 1200px;
+  max-width: 1240px;
   margin: 0 auto;
-  padding: 0 32px;
-  height: 68px;
+  padding: 0 36px;
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -101,7 +102,7 @@
 .za-nav {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: 32px;
 }
 
 .za-nav a {
@@ -120,8 +121,8 @@
   left: 0;
   right: 0;
   bottom: -2px;
-  height: 1.5px;
-  background: var(--za-brand);
+  height: 1px;
+  background: var(--za-ink);
   transform: scaleX(0);
   transform-origin: left;
   transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -141,41 +142,38 @@
   gap: 10px;
 }
 
-/* Botões Zaro (nítidos, alta autoridade, micro-press) */
+/* Botões Zaro: geometria nítida (2px), alto contraste, sem excessos */
 .za-btn {
-  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 22px;
-  border-radius: 6px;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 3px;
   font-family: var(--za-font-sans);
-  font-size: 14px;
+  font-size: 13.5px;
   font-weight: 600;
   letter-spacing: -0.01em;
   text-decoration: none;
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  overflow: hidden;
   transition:
     background-color var(--za-ease),
     border-color var(--za-ease),
     color var(--za-ease),
-    transform var(--za-ease),
-    box-shadow var(--za-ease);
+    transform var(--za-ease);
 }
 
 .za-btn:active {
-  transform: scale(0.975);
+  transform: scale(0.98);
 }
 
 .za-btn-lg {
-  min-height: 52px;
-  padding: 13px 28px;
-  font-size: 15px;
+  min-height: 50px;
+  padding: 13px 26px;
+  font-size: 14.5px;
 }
 
 .za-btn-primary {
@@ -186,8 +184,6 @@
 .za-btn-primary:hover {
   background: var(--za-brand);
   color: #ffffff;
-  transform: translateY(-2px);
-  box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--za-brand) 55%, transparent);
 }
 
 [data-theme="dark"] .za-btn-primary:hover {
@@ -195,140 +191,102 @@
 }
 
 .za-btn-outline {
-  background: var(--za-surface);
+  background: transparent;
   color: var(--za-ink);
   border-color: var(--za-line-strong);
 }
 
 .za-btn-outline:hover {
   border-color: var(--za-ink);
-  transform: translateY(-2px);
+  background: var(--za-surface);
 }
 
-/* ---------- 2. Hero Imersivo com Orbe Ambiental (Ambi) + Grid (Zaro) ---------- */
+/* ---------- 2. Hero Editorial (Zaro) + Atmosfera Viva (Ambi) ---------- */
 .za-hero {
   position: relative;
-  padding: 88px 0 96px;
+  padding: 96px 0 104px;
   border-bottom: 1px solid var(--za-line);
   overflow: hidden;
   --mx: 50%;
-  --my: 28%;
+  --my: 24%;
 }
 
-/* Grid arquitetônico fino (Zaro) */
 .za-hero-grid-bg {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(to right, color-mix(in srgb, var(--za-line) 55%, transparent) 1px, transparent 1px),
-    linear-gradient(to bottom, color-mix(in srgb, var(--za-line) 55%, transparent) 1px, transparent 1px);
-  background-size: 72px 72px;
-  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 15%, transparent 80%);
-  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 15%, transparent 80%);
+    linear-gradient(to right, color-mix(in srgb, var(--za-line) 50%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--za-line) 50%, transparent) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 10%, transparent 78%);
+  -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 20%, #000 10%, transparent 78%);
   pointer-events: none;
 }
 
-/* Orbes ambientais vivos (Ambi) + spotlight que acompanha o cursor */
 .za-ambient-orb {
   position: absolute;
   border-radius: 999px;
-  filter: blur(76px);
+  filter: blur(88px);
   pointer-events: none;
   will-change: transform;
 }
 
 .za-ambient-orb--1 {
-  width: 520px;
-  height: 360px;
-  top: -110px;
-  left: calc(50% - 340px);
-  background: radial-gradient(circle, color-mix(in srgb, var(--za-brand) 22%, transparent), transparent 70%);
-  animation: zaOrbFloat1 11s ease-in-out infinite alternate;
+  width: 560px;
+  height: 340px;
+  top: -130px;
+  left: calc(50% - 360px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--za-brand) 16%, transparent), transparent 70%);
+  animation: zaOrbFloat1 13s ease-in-out infinite alternate;
 }
 
 .za-ambient-orb--2 {
-  width: 440px;
-  height: 320px;
-  top: -60px;
-  left: calc(50% - 40px);
-  background: radial-gradient(circle, color-mix(in srgb, var(--za-brand-2) 18%, transparent), transparent 70%);
-  animation: zaOrbFloat2 14s ease-in-out infinite alternate;
+  width: 460px;
+  height: 300px;
+  top: -80px;
+  left: calc(50% - 20px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--za-brand-2) 13%, transparent), transparent 70%);
+  animation: zaOrbFloat2 16s ease-in-out infinite alternate;
 }
 
 .za-cursor-glow {
   position: absolute;
   inset: 0;
   background: radial-gradient(
-    520px circle at var(--mx) var(--my),
-    color-mix(in srgb, var(--za-brand) 9%, transparent),
+    480px circle at var(--mx) var(--my),
+    color-mix(in srgb, var(--za-brand) 7%, transparent),
     transparent 65%
   );
   pointer-events: none;
-  transition: opacity 250ms ease;
 }
 
 .za-hero-center {
   position: relative;
   z-index: 2;
   text-align: center;
-  max-width: 860px;
-  margin: 0 auto 56px;
-}
-
-.za-live-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 6px 15px;
-  border-radius: 999px;
-  background: var(--za-glass);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--za-line);
-  font-family: var(--za-font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
-  color: var(--za-ink-muted);
-  margin-bottom: 24px;
-  animation: zaReveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.za-live-dot {
-  position: relative;
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--za-live);
-}
-
-.za-live-dot::after {
-  content: "";
-  position: absolute;
-  inset: -4px;
-  border-radius: 999px;
-  border: 1.5px solid var(--za-live);
-  animation: zaPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  max-width: 840px;
+  margin: 0 auto 64px;
 }
 
 .za-h1 {
-  margin: 0 0 22px;
+  margin: 0 0 24px;
   font-family: var(--za-font-sans);
-  font-size: clamp(2.65rem, 5.4vw, 4.45rem);
-  line-height: 1.02;
-  letter-spacing: -0.038em;
-  font-weight: 600;
+  font-size: clamp(2.75rem, 5.5vw, 4.65rem);
+  line-height: 1.01;
+  letter-spacing: -0.04em;
+  font-weight: 500;
   color: var(--za-ink);
 }
 
 .za-h1-line {
   display: block;
   overflow: hidden;
-  padding-bottom: 4px;
+  padding-bottom: 5px;
 }
 
 .za-h1-line > span {
   display: inline-block;
-  animation: zaLineRise 760ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: zaLineRise 780ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .za-h1-line:nth-child(2) > span {
@@ -344,12 +302,12 @@
 }
 
 .za-lead {
-  margin: 0 auto 34px;
-  max-width: 56ch;
+  margin: 0 auto 36px;
+  max-width: 54ch;
   font-size: 17.5px;
-  line-height: 1.6;
+  line-height: 1.58;
   color: var(--za-ink-muted);
-  animation: zaReveal 720ms 190ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: zaReveal 720ms 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .za-hero-cta {
@@ -358,19 +316,18 @@
   justify-content: center;
   gap: 12px;
   flex-wrap: wrap;
-  animation: zaReveal 720ms 270ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: zaReveal 720ms 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* ---------- 3. Palco Interativo Vivo (Ambi Centerpiece) ---------- */
+/* ---------- 3. Palco Interativo Vivo (Ambi + Moldura Arquitetônica Zaro) ---------- */
 .za-stage-shell {
   position: relative;
   z-index: 2;
-  max-width: 1060px;
+  max-width: 1080px;
   margin: 0 auto;
-  animation: zaStageEnter 900ms 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: zaStageEnter 900ms 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-/* Crosshairs arquitetônicos Zaro nos 4 cantos */
 .za-crosshair {
   position: absolute;
   width: 11px;
@@ -378,7 +335,7 @@
   pointer-events: none;
   color: var(--za-line-strong);
   font-family: var(--za-font-mono);
-  font-size: 13px;
+  font-size: 12px;
   line-height: 11px;
   text-align: center;
 }
@@ -389,10 +346,10 @@
 .za-crosshair.br { bottom: -18px; right: -18px; }
 
 .za-stage {
-  border-radius: 16px;
+  border-radius: 6px;
   background: var(--za-glass);
-  backdrop-filter: blur(22px) saturate(150%);
-  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
   border: 1px solid var(--za-line);
   box-shadow: var(--za-shadow-stage);
   overflow: hidden;
@@ -403,43 +360,56 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 12px 18px;
-  background: color-mix(in srgb, var(--za-surface-alt) 78%, transparent);
+  padding: 0 20px;
+  background: var(--za-surface-alt);
   border-bottom: 1px solid var(--za-line);
   flex-wrap: wrap;
 }
 
 .za-stage-tabs {
   display: flex;
-  align-items: center;
-  gap: 4px;
+  align-items: stretch;
+  gap: 0;
   flex-wrap: wrap;
 }
 
 .za-stage-tab {
+  position: relative;
   appearance: none;
-  border: 1px solid transparent;
+  border: none;
   background: transparent;
   color: var(--za-ink-muted);
   font-family: var(--za-font-sans);
-  font-size: 12.5px;
-  font-weight: 600;
-  padding: 7px 14px;
-  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 15px 18px;
   cursor: pointer;
-  transition: all var(--za-ease);
+  transition: color var(--za-ease);
+}
+
+.za-stage-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--za-brand);
+  transform: scaleX(0);
+  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .za-stage-tab:hover {
   color: var(--za-ink);
-  background: color-mix(in srgb, var(--za-surface) 60%, transparent);
 }
 
 .za-stage-tab.is-active {
-  background: var(--za-surface);
-  color: var(--za-brand);
-  border-color: var(--za-line);
-  box-shadow: 0 2px 6px -2px rgba(19, 13, 11, 0.1);
+  color: var(--za-ink);
+  font-weight: 600;
+}
+
+.za-stage-tab.is-active::after {
+  transform: scaleX(1);
 }
 
 .za-stage-status {
@@ -448,41 +418,73 @@
   gap: 8px;
   font-family: var(--za-font-mono);
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 500;
   color: var(--za-ink-faint);
+  padding: 12px 0;
+}
+
+.za-live-dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--za-live);
+}
+
+.za-live-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--za-live);
+  animation: zaPing 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
 
 .za-stage-body {
-  padding: 28px;
   display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 30px;
-  align-items: center;
-  min-height: 310px;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  min-height: 330px;
   animation: zaPanelSwap 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.za-stage-kicker {
+.za-stage-left {
+  padding: 34px 32px;
+  border-right: 1px solid var(--za-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.za-stage-right {
+  padding: 28px 30px;
+  background: color-mix(in srgb, var(--za-surface-alt) 55%, var(--za-surface));
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 10px;
+}
+
+.za-index-label {
   font-family: var(--za-font-mono);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--za-brand);
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .za-stage-title {
   margin: 0 0 10px;
-  font-family: var(--za-font-sans);
   font-size: 25px;
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.18;
 }
 
 .za-stage-desc {
-  margin: 0 0 22px;
+  margin: 0;
   font-size: 14.5px;
   line-height: 1.6;
   color: var(--za-ink-muted);
@@ -491,15 +493,15 @@
 .za-stage-stats {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
-  padding-top: 18px;
+  gap: 18px;
+  padding-top: 20px;
   border-top: 1px solid var(--za-line);
 }
 
 .za-stat-num {
   font-family: var(--za-font-mono);
   font-size: 26px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--za-ink);
@@ -511,24 +513,13 @@
   margin-top: 3px;
 }
 
-/* Painel vivo à direita do Palco */
-.za-stage-panel {
-  padding: 18px;
-  border-radius: 12px;
-  background: var(--za-surface-alt);
-  border: 1px solid var(--za-line);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
 .za-live-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
-  border-radius: 9px;
+  padding: 13px 16px;
+  border-radius: 4px;
   background: var(--za-surface);
   border: 1px solid var(--za-line);
   font-size: 13px;
@@ -550,40 +541,39 @@
 
 .za-mono-tag {
   font-family: var(--za-font-mono);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 8px;
-  border-radius: 5px;
-  background: var(--za-brand-soft);
-  color: var(--za-brand);
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 3px;
+  background: var(--za-surface-alt);
+  border: 1px solid var(--za-line);
+  color: var(--za-ink-muted);
 }
 
 .za-progress-track {
   width: 100%;
-  height: 4px;
-  border-radius: 999px;
+  height: 3px;
   background: var(--za-line);
   overflow: hidden;
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .za-progress-fill {
   height: 100%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--za-brand), var(--za-brand-2));
+  background: var(--za-brand);
   transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .za-rack-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 6px;
+  gap: 5px;
 }
 
 .za-rack-cell {
   appearance: none;
   height: 40px;
-  border-radius: 6px;
+  border-radius: 3px;
   border: 1px solid var(--za-line);
   background: var(--za-surface);
   color: var(--za-ink-muted);
@@ -595,74 +585,32 @@
 }
 
 .za-rack-cell:hover {
-  border-color: var(--za-brand);
-  transform: translateY(-1px);
+  border-color: var(--za-ink);
+  color: var(--za-ink);
 }
 
 .za-rack-cell.is-selected {
   background: var(--za-brand);
   border-color: var(--za-brand);
   color: #ffffff;
-  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--za-brand) 65%, transparent);
 }
 
 [data-theme="dark"] .za-rack-cell.is-selected {
   color: #081426;
 }
 
-/* ---------- 4. Marquee Contínuo de Telemetria ---------- */
-.za-marquee {
-  border-bottom: 1px solid var(--za-line);
-  background: var(--za-surface);
-  overflow: hidden;
-  padding: 14px 0;
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-}
-
-.za-marquee-track {
-  display: flex;
-  width: max-content;
-  gap: 36px;
-  animation: zaMarquee 32s linear infinite;
-}
-
-.za-marquee:hover .za-marquee-track {
-  animation-play-state: paused;
-}
-
-.za-marquee-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-family: var(--za-font-mono);
-  font-size: 11.5px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--za-ink-faint);
-  white-space: nowrap;
-}
-
-.za-marquee-sep {
-  width: 4px;
-  height: 4px;
-  border-radius: 999px;
-  background: var(--za-brand);
-}
-
-/* ---------- 5. Seções com Coreografia de Scroll (IntersectionObserver) ---------- */
+/* ---------- 4. Matriz Arquitetônica Zaro (Border-Collapse 1px, Zero Icon-Boxes) ---------- */
 .za-section {
-  padding: 96px 0;
+  padding: 104px 0;
   border-bottom: 1px solid var(--za-line);
 }
 
 .za-reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(22px);
   transition:
-    opacity 680ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 700ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 700ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .za-reveal.is-in {
@@ -671,123 +619,212 @@
 }
 
 .za-section-head {
-  max-width: 640px;
-  margin-bottom: 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 0.45fr);
+  gap: 40px;
+  align-items: end;
+  margin-bottom: 52px;
 }
 
 .za-h2 {
-  margin: 0 0 14px;
+  margin: 0;
   font-family: var(--za-font-sans);
-  font-size: clamp(1.9rem, 3.2vw, 2.75rem);
-  line-height: 1.06;
-  letter-spacing: -0.03em;
-  font-weight: 600;
+  font-size: clamp(2rem, 3.3vw, 2.9rem);
+  line-height: 1.05;
+  letter-spacing: -0.032em;
+  font-weight: 500;
   color: var(--za-ink);
 }
 
 .za-sub {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.6;
+  font-size: 15.5px;
+  line-height: 1.62;
   color: var(--za-ink-muted);
 }
 
-/* Grade Bento Zaro (bordas arquitetônicas nítidas + hover de luz superior) */
-.za-bento {
+/* Matriz 2x2 de bordas compartilhadas (estilo Zaro.ai) */
+.za-matrix {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 18px;
+  border-top: 1px solid var(--za-line);
+  border-left: 1px solid var(--za-line);
+  background: var(--za-surface);
 }
 
-.za-bento-card {
-  position: relative;
-  padding: 30px;
-  border-radius: 10px;
-  background: var(--za-surface);
-  border: 1px solid var(--za-line);
+.za-matrix-cell {
+  padding: 40px 36px;
+  border-right: 1px solid var(--za-line);
+  border-bottom: 1px solid var(--za-line);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 22px;
-  overflow: hidden;
-  transition: border-color var(--za-ease), transform var(--za-ease), box-shadow var(--za-ease);
+  gap: 28px;
+  transition: background-color var(--za-ease);
 }
 
-.za-bento-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--za-brand), var(--za-brand-2));
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+.za-matrix-cell:hover {
+  background: var(--za-surface-alt);
 }
 
-.za-bento-card:hover {
-  border-color: var(--za-line-strong);
-  transform: translateY(-3px);
-  box-shadow: 0 22px 44px -26px rgba(19, 13, 11, 0.14);
-}
-
-.za-bento-card:hover::before {
-  transform: scaleX(1);
-}
-
-.za-bento-top {
+.za-matrix-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
-}
-
-.za-bento-ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 8px;
-  background: var(--za-brand-soft);
-  color: var(--za-brand);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.za-bento-num {
   font-family: var(--za-font-mono);
-  font-size: 12px;
+  font-size: 11px;
+  color: var(--za-ink-faint);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.za-matrix-title {
+  margin: 18px 0 10px;
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.za-matrix-desc {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: var(--za-ink-muted);
+  max-width: 46ch;
+}
+
+.za-matrix-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 18px;
+  border-top: 1px solid var(--za-line);
+}
+
+.za-matrix-figure {
+  font-family: var(--za-font-mono);
+  font-size: 22px;
   font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--za-ink);
+}
+
+.za-matrix-caption {
+  font-family: var(--za-font-mono);
+  font-size: 11px;
   color: var(--za-ink-faint);
 }
 
-.za-bento-title {
-  margin: 16px 0 8px;
-  font-size: 21px;
-  font-weight: 600;
-  letter-spacing: -0.02em;
+/* ---------- 5. Timeline Interativa Vertical (Ambi Split) ---------- */
+.za-split {
+  display: grid;
+  grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+  gap: 48px;
+  align-items: start;
 }
 
-.za-bento-desc {
+.za-timeline {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--za-line);
+}
+
+.za-tl-item {
+  position: relative;
+  appearance: none;
+  width: 100%;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--za-line);
+  padding: 22px 0 22px 20px;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+  transition: opacity var(--za-ease);
+}
+
+.za-tl-item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--za-brand);
+  transform: scaleY(0);
+  transform-origin: top;
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.za-tl-item.is-active::before {
+  transform: scaleY(1);
+}
+
+.za-tl-item:not(.is-active) {
+  opacity: 0.62;
+}
+
+.za-tl-item:hover {
+  opacity: 1;
+}
+
+.za-tl-head {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.za-tl-num {
+  font-family: var(--za-font-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--za-brand);
+}
+
+.za-tl-title {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.6;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.za-tl-desc {
+  margin: 8px 0 0 32px;
+  font-size: 14px;
+  line-height: 1.58;
   color: var(--za-ink-muted);
 }
 
-.za-bento-foot {
-  padding-top: 14px;
-  border-top: 1px solid var(--za-line);
-  font-family: var(--za-font-mono);
-  font-size: 11.5px;
-  color: var(--za-ink-faint);
+/* Cena sincronizada à direita da Timeline */
+.za-scene-frame {
+  position: sticky;
+  top: 96px;
+  border-radius: 6px;
+  background: var(--za-surface);
+  border: 1px solid var(--za-line);
+  padding: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  animation: zaPanelSwap 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.za-scene-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--za-line);
+  font-family: var(--za-font-mono);
+  font-size: 11.5px;
+  color: var(--za-ink-faint);
 }
 
-/* ---------- 6. Fluxo Animado com Pulso SVG (Do Piso à Expedição) ---------- */
-.za-flow-svg-wrap {
-  margin-bottom: 18px;
+.za-scene-svg {
+  width: 100%;
+  height: 64px;
 }
 
 .za-flow-line {
@@ -800,86 +837,27 @@
   stroke: var(--za-brand);
   stroke-width: 2.5;
   stroke-linecap: round;
-  stroke-dasharray: 48 260;
+  stroke-dasharray: 42 220;
   fill: none;
-  animation: zaFlowDash 3.6s linear infinite;
+  animation: zaFlowDash 3s linear infinite;
 }
 
-.za-flow-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.za-flow-step {
-  padding: 24px;
-  border-radius: 10px;
-  background: var(--za-surface);
-  border: 1px solid var(--za-line);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  transition: border-color var(--za-ease), transform var(--za-ease);
-}
-
-.za-flow-step:hover {
-  border-color: var(--za-brand);
-  transform: translateY(-2px);
-}
-
-.za-flow-num {
-  font-family: var(--za-font-mono);
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--za-brand);
-}
-
-.za-flow-title {
-  margin: 0;
-  font-size: 16.5px;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-}
-
-.za-flow-desc {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.58;
-  color: var(--za-ink-muted);
-}
-
-/* ---------- 7. Chamada Final & Rodapé ---------- */
+/* ---------- 6. Chamada Final Arquitetônica (Zaro) & Rodapé ---------- */
 .za-closing {
-  padding: 96px 0;
+  padding: 88px 0;
 }
 
-.za-closing-card {
-  position: relative;
-  padding: 56px 44px;
-  border-radius: 14px;
-  background: var(--za-surface);
-  border: 1px solid var(--za-line);
-  text-align: center;
-  max-width: 900px;
-  margin: 0 auto;
-  overflow: hidden;
-}
-
-.za-closing-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(
-    ellipse 60% 50% at 50% 0%,
-    color-mix(in srgb, var(--za-brand) 9%, transparent),
-    transparent 70%
-  );
-  pointer-events: none;
+.za-closing-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  flex-wrap: wrap;
 }
 
 .za-footer {
   border-top: 1px solid var(--za-line);
-  padding: 28px 0 40px;
+  padding: 26px 0 38px;
   font-size: 12.5px;
   color: var(--za-ink-faint);
 }
@@ -894,7 +872,7 @@
 
 .za-footer-links {
   display: flex;
-  gap: 22px;
+  gap: 24px;
   flex-wrap: wrap;
 }
 
@@ -911,12 +889,12 @@
 /* ---------- Keyframes ---------- */
 @keyframes zaOrbFloat1 {
   0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(48px, 24px) scale(1.08); }
+  100% { transform: translate(44px, 22px) scale(1.07); }
 }
 
 @keyframes zaOrbFloat2 {
   0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-44px, 32px) scale(1.1); }
+  100% { transform: translate(-40px, 28px) scale(1.09); }
 }
 
 @keyframes zaPing {
@@ -930,43 +908,43 @@
 }
 
 @keyframes zaReveal {
-  from { opacity: 0; transform: translateY(14px); filter: blur(4px); }
+  from { opacity: 0; transform: translateY(12px); filter: blur(3px); }
   to { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
 @keyframes zaStageEnter {
-  from { opacity: 0; transform: translateY(28px) scale(0.985); }
+  from { opacity: 0; transform: translateY(24px) scale(0.988); }
   to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes zaPanelSwap {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes zaMarquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
 @keyframes zaFlowDash {
-  from { stroke-dashoffset: 308; }
+  from { stroke-dashoffset: 262; }
   to { stroke-dashoffset: 0; }
 }
 
 /* Responsivo */
 @media (max-width: 960px) {
   .za-stage-body,
-  .za-bento {
+  .za-section-head,
+  .za-matrix,
+  .za-split {
     grid-template-columns: 1fr;
   }
-  .za-flow-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .za-stage-left {
+    border-right: none;
+    border-bottom: 1px solid var(--za-line);
   }
   .za-nav,
-  .za-crosshair,
-  .za-flow-svg-wrap {
+  .za-crosshair {
     display: none;
+  }
+  .za-scene-frame {
+    position: static;
   }
 }
 
@@ -977,17 +955,18 @@
     padding-right: 16px;
   }
   .za-hero {
-    padding: 52px 0 60px;
+    padding: 56px 0 64px;
   }
   .za-section,
   .za-closing {
-    padding: 60px 0;
+    padding: 64px 0;
   }
-  .za-stage-body {
-    padding: 18px;
+  .za-matrix-cell {
+    padding: 26px 20px;
   }
-  .za-flow-grid {
-    grid-template-columns: 1fr;
+  .za-stage-left,
+  .za-stage-right {
+    padding: 20px;
   }
   .za-hero-cta {
     width: 100%;
@@ -996,21 +975,17 @@
     flex: 1 1 100%;
     min-height: 48px;
   }
-  .za-closing-card {
-    padding: 36px 20px;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .za-ambient-orb,
   .za-live-dot::after,
   .za-h1-line > span,
-  .za-live-pill,
   .za-lead,
   .za-hero-cta,
   .za-stage-shell,
   .za-stage-body,
-  .za-marquee-track,
+  .za-scene-frame,
   .za-flow-pulse {
     animation: none !important;
   }
