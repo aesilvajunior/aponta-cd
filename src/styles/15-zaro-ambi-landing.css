@@ -9,7 +9,7 @@
    ============================================================================ */
 
 .za-page {
-  --za-font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --za-font-sans: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
   --za-font-serif: "Instrument Serif", Georgia, serif;
   --za-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
@@ -40,6 +40,7 @@
   background: var(--za-bg);
   color: var(--za-ink);
   font-family: var(--za-font-sans);
+  font-feature-settings: "ss01" 1, "cv01" 1;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -387,18 +388,6 @@
   transition: color var(--za-ease);
 }
 
-.za-stage-tab::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: var(--za-brand);
-  transform: scaleX(0);
-  transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
 .za-stage-tab:hover {
   color: var(--za-ink);
 }
@@ -408,8 +397,13 @@
   font-weight: 600;
 }
 
-.za-stage-tab.is-active::after {
-  transform: scaleX(1);
+.za-stage-tab-underline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--za-brand);
 }
 
 .za-stage-status {
@@ -513,22 +507,29 @@
   margin-top: 3px;
 }
 
+/* Linhas editoriais abertas (sem caixinhas com borda empilhadas) */
+.za-ledger {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--za-line);
+}
+
 .za-live-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 13px 16px;
-  border-radius: 4px;
-  background: var(--za-surface);
-  border: 1px solid var(--za-line);
-  font-size: 13px;
-  transition: border-color var(--za-ease), transform var(--za-ease);
+  gap: 14px;
+  padding: 15px 4px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--za-line);
+  font-size: 13.5px;
+  transition: padding-left var(--za-ease), border-color var(--za-ease);
 }
 
 .za-live-row:hover {
-  border-color: var(--za-brand);
-  transform: translateX(3px);
+  padding-left: 8px;
+  border-bottom-color: var(--za-line-strong);
 }
 
 .za-live-timer {
@@ -738,32 +739,24 @@
   background: transparent;
   border: none;
   border-bottom: 1px solid var(--za-line);
-  padding: 22px 0 22px 20px;
+  padding: 22px 0 22px 22px;
   text-align: left;
   color: inherit;
   cursor: pointer;
   transition: opacity var(--za-ease);
 }
 
-.za-tl-item::before {
-  content: "";
+.za-tl-bar {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
   width: 2px;
   background: var(--za-brand);
-  transform: scaleY(0);
-  transform-origin: top;
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.za-tl-item.is-active::before {
-  transform: scaleY(1);
 }
 
 .za-tl-item:not(.is-active) {
-  opacity: 0.62;
+  opacity: 0.56;
 }
 
 .za-tl-item:hover {
@@ -797,18 +790,15 @@
   color: var(--za-ink-muted);
 }
 
-/* Cena sincronizada à direita da Timeline */
+/* Cena aberta à direita da Timeline (sem card-caixa fechado) */
 .za-scene-frame {
   position: sticky;
   top: 96px;
-  border-radius: 6px;
-  background: var(--za-surface);
-  border: 1px solid var(--za-line);
-  padding: 32px;
+  padding: 6px 0 6px 36px;
+  border-left: 1px solid var(--za-line);
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  animation: zaPanelSwap 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  gap: 22px;
 }
 
 .za-scene-top {
