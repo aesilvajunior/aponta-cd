@@ -70,6 +70,7 @@ const SECTIONS = [
         matchTabs: ["stock-map", "stock-map-3d", "stock-map-history"],
       },
       { key: "stock-scan", label: "Coletar endereços", Icon: IconPackage },
+      { key: "product-qr-3d", label: "Scan QR 3D & Super Estoque", Icon: IconSearch },
       { key: "address-labels", label: "Etiquetas de endereço", Icon: IconEdit3, requiresAdmin: true },
       {
         key: "faltas-group",

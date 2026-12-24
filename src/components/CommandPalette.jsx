@@ -110,6 +110,7 @@ export default function CommandPalette({
       { id: "nav-goals-dashboard", type: "action", actionKey: "nav-goals-dashboard", title: "Ir para Dashboard de metas", subtitle: "Progresso consolidado", onSelect: () => onNavigate?.("goals-dashboard") },
       { id: "nav-stock-map", type: "action", actionKey: "nav-stock-map", title: "Ir para Mapa (2D & 3D)", subtitle: "Layout interativo do galpão", onSelect: () => onNavigate?.("stock-map") },
       { id: "nav-stock-scan", type: "action", actionKey: "nav-stock-scan", title: "Ir para Coletar endereços", subtitle: "Bipar códigos de barras e endereços", onSelect: () => onNavigate?.("stock-scan") },
+      { id: "nav-product-qr-3d", type: "action", actionKey: "nav-stock-map-3d", title: "Ir para Scan QR 3D & Super Estoque", subtitle: "Ler QR do produto, ver peça 3D, picking e super estoque", onSelect: () => onNavigate?.("product-qr-3d") },
       { id: "nav-sales-query", type: "action", actionKey: "nav-sales-team", title: "Ir para Líder da equipe comercial", subtitle: "Consultar líder e vendedores", onSelect: () => onNavigate?.("sales-query") },
       { id: "nav-badges", type: "action", actionKey: "nav-admin-master", title: "Ir para Crachás", subtitle: "Visualizar, imprimir ou exportar PDF", onSelect: () => onNavigate?.("badges") },
       { id: "nav-equipment", type: "action", actionKey: "nav-kiosk", title: "Ir para Equipamentos", subtitle: "Consultar equipamentos e responsáveis", onSelect: () => onNavigate?.("equipment") },

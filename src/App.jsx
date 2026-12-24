@@ -68,6 +68,7 @@ const AddressLabels = lazyWithRetry(() => import("./components/AddressLabels"));
 const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConverter"));
 const MeliExpeditionHub = lazyWithRetry(() => import("./components/MeliExpeditionHub"));
 const LunchControl = lazyWithRetry(() => import("./components/LunchControl"));
+const ProductQr3DScanner = lazyWithRetry(() => import("./components/ProductQr3DScanner"));
 
 const TAB_LABELS = {
   welcome: "Início operacional",
@@ -80,6 +81,7 @@ const TAB_LABELS = {
   "stock-map-3d": "Mapa do estoque (3D)",
   "stock-map-history": "Histórico do mapa",
   "stock-scan": "Coletar endereços",
+  "product-qr-3d": "Scan QR 3D & Super Estoque",
   schedules: "Agenda de recebimentos",
   "lunch-control": "Controle de Almoço (1h16)",
   checklist: "Checklist do CD",
@@ -863,6 +865,15 @@ export default function App() {
           )}
           {tab === "stock-map-3d" && <StockMap3D isAdmin={isAdmin} onScanArea={goScanArea} onOpenMap={goMapArea} entries={entries} shortages={shortages} />}
           {tab === "stock-scan" && <StockScan operators={operators} currentOperator={currentOperator} onOpenMap={goMapArea} />}
+          {tab === "product-qr-3d" && (
+            <ProductQr3DScanner
+              onOpenMap2D={goMapArea}
+              onOpenMap3D={(areaId) => {
+                setMapFocusAreaId(areaId);
+                setTab("stock-map-3d");
+              }}
+            />
+          )}
           {tab === "address-labels" && isAdmin && <AddressLabels />}
           {tab === "workload" && isAdmin && <Workload entries={entries} activeSessions={activeSessions} onNavigate={setTab} />}
           {tab === "pauses" && isAdmin && <PauseReasons activeSessions={activeSessions} />}

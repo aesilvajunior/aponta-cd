@@ -120,6 +120,12 @@ export default function EmployeeHome({
           Icon: IconPackage,
         },
         {
+          key: "product-qr-3d",
+          label: "Scan QR 3D & Super Estoque",
+          desc: "Peça 3D, picking e reserva",
+          Icon: IconMapPin,
+        },
+        {
           key: "schedules",
           label: "Agenda",
           desc: "Recebimentos do dia",
