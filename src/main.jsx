@@ -22,6 +22,7 @@ import "./styles/12-landing-ui.css";
 import "./styles/13-material3.css";
 import "./styles/14-precision-ui.css";
 import "./styles/15-zaro-ambi-landing.css";
+import "./styles/16-internal-zaro-ambi.css";
 
 // Roteamento bem simples, sem biblioteca: /tv abre só o painel de
 // exibição (pensado pra TV/monitor externo), sem menu nem navegação.

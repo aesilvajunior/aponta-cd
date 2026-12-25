@@ -164,9 +164,29 @@ export default function Sidebar({ id, tab, setTab, isAdmin, onLock, onOperatorLo
 
   const [navSearch, setNavSearch] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
+  const [accountMenuOpen, setAccountMenuOpen] = useState(false);
+  const accountMenuRef = useRef(null);
   const [profileCustom, setProfileCustom] = useState(() =>
     getOperatorProfileCustom(currentOperator?.code)
   );
+
+  useEffect(() => {
+    if (!accountMenuOpen) return undefined;
+    function onDocClick(e) {
+      if (accountMenuRef.current && !accountMenuRef.current.contains(e.target)) {
+        setAccountMenuOpen(false);
+      }
+    }
+    function onKey(e) {
+      if (e.key === "Escape") setAccountMenuOpen(false);
+    }
+    document.addEventListener("mousedown", onDocClick);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDocClick);
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [accountMenuOpen]);
 
   useEffect(() => {
     setProfileCustom(getOperatorProfileCustom(currentOperator?.code));
@@ -490,90 +510,131 @@ export default function Sidebar({ id, tab, setTab, isAdmin, onLock, onOperatorLo
         )}
       </div>
 
-      <div className="sidebar-footer">
-        {!collapsed && currentOperator && (
-          <div
-            className="sidebar-user"
-            {...press(() => setTab("my-profile"))}
-            title={`Abrir Meu Perfil — ${currentOperator.name} (cód. ${currentOperator.code})`}
-            style={{ cursor: "pointer" }}
-          >
-            <div
-              className="sidebar-user-avatar"
-              style={{
-                background: getProfileTheme(profileCustom.themeId).accent,
-                color: "#fff",
-                overflow: "hidden",
+      <div className="sidebar-footer" ref={accountMenuRef}>
+        {accountMenuOpen && (
+          <div className="za-account-popover" role="menu" aria-label="Menu da conta">
+            {currentOperator && (
+              <button
+                type="button"
+                className="za-pop-item"
+                role="menuitem"
+                onClick={() => {
+                  setAccountMenuOpen(false);
+                  setTab("my-profile");
+                }}
+              >
+                <IconUser size={15} />
+                <span>Meu perfil</span>
+              </button>
+            )}
+
+            <div style={{ padding: "4px 2px" }}>
+              <ThemeToggle compact={false} />
+            </div>
+
+            <div className="za-pop-divider" />
+
+            {!isAdmin && (
+              <button
+                type="button"
+                className="za-pop-item"
+                role="menuitem"
+                onClick={() => {
+                  setAccountMenuOpen(false);
+                  setTab("panel");
+                }}
+              >
+                <IconShield size={15} />
+                <span>Acesso Admin</span>
+              </button>
+            )}
+
+            {isAdmin && (
+              <button
+                type="button"
+                className="za-pop-item"
+                role="menuitem"
+                onClick={() => {
+                  setAccountMenuOpen(false);
+                  onLock?.();
+                }}
+              >
+                <IconLogOut size={15} />
+                <span>Sair do admin</span>
+              </button>
+            )}
+
+            {onOperatorLogout && currentOperator && (
+              <button
+                type="button"
+                className="za-pop-item"
+                role="menuitem"
+                onClick={() => {
+                  setAccountMenuOpen(false);
+                  onOperatorLogout();
+                }}
+              >
+                <IconLogOut size={15} />
+                <span>Trocar operador</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              className="za-pop-item is-danger"
+              role="menuitem"
+              onClick={() => {
+                setAccountMenuOpen(false);
+                handleSignOut();
               }}
             >
-              {profileCustom.avatarDataUrl ? (
-                <img
-                  src={profileCustom.avatarDataUrl}
-                  alt={currentOperator.name}
-                  style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                />
-              ) : (
-                (currentOperator.name || "O").charAt(0).toUpperCase()
-              )}
-            </div>
-            <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                {profileCustom.nickname || currentOperator.name}
-              </div>
-              <div style={{ fontSize: 10.5, color: "var(--text-faint)" }}>Cód. {currentOperator.code} · Ver perfil</div>
-            </div>
+              <IconLogOut size={15} />
+              <span>Sair da conta</span>
+            </button>
           </div>
-        )}
-
-        {!collapsed && !currentOperator && email && (
-          <div className="sidebar-user" title={email}>
-            <div className="sidebar-user-avatar">{email.charAt(0).toUpperCase()}</div>
-            <div className="sidebar-user-email">{email}</div>
-          </div>
-        )}
-
-        <ThemeToggle compact={collapsed} />
-
-        {!isAdmin && (
-          <button
-            className="sidebar-logout"
-            onClick={() => setTab("panel")}
-            title={collapsed ? "Acesso Admin" : "Desbloquear painel de administrador"}
-          >
-            <IconShield size={16} />
-            {!collapsed && <span>Acesso Admin</span>}
-          </button>
-        )}
-
-        {onOperatorLogout && currentOperator && (
-          <button
-            className="sidebar-logout"
-            onClick={onOperatorLogout}
-            title={collapsed ? "Trocar operador" : undefined}
-          >
-            <IconLogOut size={16} />
-            {!collapsed && <span>Trocar operador</span>}
-          </button>
-        )}
-
-        {isAdmin && (
-          <button
-            className="sidebar-logout"
-            onClick={onLock}
-            title={collapsed ? "Sair do admin" : undefined}
-          >
-            <IconLogOut size={16} />
-            {!collapsed && <span>Sair do admin</span>}
-          </button>
         )}
 
         <button
-          className="sidebar-logout sidebar-logout-danger"
-          onClick={handleSignOut}
-          title={collapsed ? "Sair da conta" : undefined}
+          type="button"
+          className="za-account-trigger"
+          aria-expanded={accountMenuOpen}
+          aria-haspopup="menu"
+          onClick={() => setAccountMenuOpen((v) => !v)}
+          title={
+            currentOperator
+              ? `${currentOperator.name} (cód. ${currentOperator.code}) · Conta e tema`
+              : email || "Conta e tema"
+          }
         >
-          <IconLogOut size={16} />
-          {!collapsed && <span>Sair da conta</span>}
+          <div
+            className="sidebar-user-avatar"
+            style={{
+              background: currentOperator ? getProfileTheme(profileCustom.themeId).accent : "var(--accent)",
+              color: "#fff",
+              overflow: "hidden",
+              flexShrink: 0,
+            }}
+          >
+            {currentOperator && profileCustom.avatarDataUrl ? (
+              <img
+                src={profileCustom.avatarDataUrl}
+                alt={currentOperator.name}
+                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+              />
+            ) : (
+              ((currentOperator?.name || email || "O").charAt(0).toUpperCase())
+            )}
+          </div>
+          {!collapsed && (
+            <div style={{ minWidth: 0, flex: 1 }}>
+              <div style={{ fontSize: 12.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                {currentOperator ? (profileCustom.nickname || currentOperator.name) : (email || "Conta")}
+              </div>
+              <div style={{ fontSize: 11, color: "var(--ui-ink-faint)" }}>
+                {currentOperator ? `Cód. ${currentOperator.code} · Conta e tema` : "Conta e tema"}
+              </div>
+            </div>
+          )}
         </button>
       </div>
     </nav>

@@ -1,4 +1,5 @@
 import React, { Suspense, useEffect, useRef, useState } from "react";
+import { MotionConfig, motion } from "framer-motion";
 import { missingConfig, supabase } from "./supabaseClient";
 import { useAuth } from "./context/AuthContext";
 import { isPushEnabled, notifyLateActivity, notifyLateLunch } from "./lib/pushNotifications";
@@ -548,63 +549,34 @@ export default function App() {
       />
 
       <main className="main">
-        <div className="pui-topbar">
-          <div className="pui-topbar-left">
-            {tab !== "welcome" && (
+        {tab !== "welcome" && (
+          <div className="za-sub-back">
+            <div className="za-sub-back-left">
               <button
                 type="button"
                 className="btn-small"
                 onClick={() => setTab("welcome")}
-                title="Voltar para o início operacional"
+                title="Voltar para o início"
               >
                 ← Início
               </button>
-            )}
-            <span className="pui-topbar-crumb">
-              {TAB_LABELS[tab] || "Aponta CD"}
-            </span>
+              <span className="za-sub-title">{TAB_LABELS[tab] || "Aponta CD"}</span>
+            </div>
+
+            <div className="za-sub-meta">
+              <button
+                type="button"
+                className="btn-small"
+                onClick={() => setCmdOpen(true)}
+                title="Busca rápida (Ctrl+K)"
+                style={{ padding: "4px 8px", fontSize: 11 }}
+              >
+                <IconSearch size={12} /> Ctrl K
+              </button>
+              <span>Turno {shiftFor(new Date())} · {fmtDate(new Date())}</span>
+            </div>
           </div>
-
-          <div className="pui-topbar-right">
-            <span
-              className={`pui-sync-pill ${
-                realtimeStatus === "offline"
-                  ? "is-offline"
-                  : realtimeStatus === "connecting"
-                  ? "is-warn"
-                  : ""
-              }`}
-              title="Status da sincronização em tempo real"
-            >
-              <span className="pui-sync-dot" aria-hidden="true" />
-              <span>
-                {realtimeStatus === "offline"
-                  ? "Offline"
-                  : realtimeStatus === "connecting"
-                  ? "Reconectando"
-                  : "Sincronizado"}
-              </span>
-            </span>
-
-            <button
-              type="button"
-              className="pui-cmd-trigger"
-              onClick={() => setCmdOpen(true)}
-              title="Abrir busca rápida (Ctrl+K)"
-            >
-              <IconSearch size={13} />
-              <span>Ir para…</span>
-              <kbd className="pui-kbd">Ctrl K</kbd>
-            </button>
-
-            <span className="pui-clock-pill">
-              {isMorningNow ? <IconCloudSun size={13} /> : <IconSun size={13} />}
-              <span>Turno {shiftFor(new Date())}</span>
-              <span style={{ opacity: 0.45 }}>·</span>
-              <span>{fmtDate(new Date())}</span>
-            </span>
-          </div>
-        </div>
+        )}
         {import.meta.env.VITE_APP_ENV && import.meta.env.VITE_APP_ENV !== "production" && (
           <div className="env-banner" role="note">AMBIENTE DE {String(import.meta.env.VITE_APP_ENV).toUpperCase()}: os dados daqui não são os reais</div>
         )}
@@ -684,7 +656,14 @@ export default function App() {
             </span>
           </div>
         )}
-        <div key={tab} className="tab-stage">
+        <MotionConfig reducedMotion="user">
+        <motion.div
+          key={tab}
+          className="tab-stage"
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.17, ease: [0.16, 1, 0.3, 1] }}
+        >
           {tab === "welcome" && (
             <EmployeeHome
               currentOperator={currentOperator}
@@ -907,7 +886,8 @@ export default function App() {
           {tab === "routine-settings" && isAdmin && (
             <RoutineSettings />
           )}
-        </div>
+        </motion.div>
+        </MotionConfig>
         </Suspense>
 
         <div className="footer-note">

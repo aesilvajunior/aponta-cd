@@ -1,0 +1,563 @@
+/* ============================================================================
+   Aponta CD — Rebranding Interno da Área do Funcionário (Zaro.ai × Ambi.ai)
+   Tipografia unificada: Geist + JetBrains Mono em todo o workspace interno.
+   Paleta neutra quente (#faf9f6) / obsidiana (#07090d), divisórias de 1px,
+   zero sombras pesadas, zero caixas dentro de caixas em todas as abas.
+   ============================================================================ */
+
+/* ---------- 1. Tokens Globais Internos (Zaro × Ambi) ---------- */
+:root,
+[data-theme="light"] {
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --bg: #faf9f6;
+  --bg-gradient: #faf9f6;
+  --bg-elevated: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4f3ee;
+  --surface-raised: #f4f3ee;
+  --surface-sunken: #eeede7;
+  --border: rgba(18, 16, 14, 0.1);
+  --border-strong: rgba(18, 16, 14, 0.2);
+
+  --text: #12100e;
+  --text-muted: #5a544e;
+  --text-faint: #8b847d;
+
+  --md-sys-color-surface: #faf9f6;
+  --md-sys-color-surface-container-lowest: #ffffff;
+  --md-sys-color-surface-container-low: #f6f5f1;
+  --md-sys-color-surface-container: #f1f0ea;
+  --md-sys-color-surface-container-high: #ebeae3;
+  --md-sys-color-outline-variant: rgba(18, 16, 14, 0.11);
+  --md-sys-color-on-surface: #12100e;
+  --md-sys-color-on-surface-variant: #5a544e;
+
+  --ui-bg: #faf9f6;
+  --ui-surface: #ffffff;
+  --ui-surface-subtle: #f4f3ee;
+  --ui-ink: #12100e;
+  --ui-ink-muted: #5a544e;
+  --ui-ink-faint: #8b847d;
+  --ui-border: rgba(18, 16, 14, 0.1);
+}
+
+[data-theme="dark"] {
+  --font-display: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --bg: #07090d;
+  --bg-gradient: #07090d;
+  --bg-elevated: #0e1118;
+  --surface: #0e1118;
+  --surface-2: #141822;
+  --surface-raised: #131720;
+  --surface-sunken: #171c27;
+  --border: rgba(243, 244, 247, 0.09);
+  --border-strong: rgba(243, 244, 247, 0.18);
+
+  --text: #f3f4f7;
+  --text-muted: #98a2b3;
+  --text-faint: #646f82;
+
+  --md-sys-color-surface: #07090d;
+  --md-sys-color-surface-container-lowest: #0b0e14;
+  --md-sys-color-surface-container-low: #0f131b;
+  --md-sys-color-surface-container: #141923;
+  --md-sys-color-surface-container-high: #1a202d;
+  --md-sys-color-outline-variant: rgba(243, 244, 247, 0.09);
+  --md-sys-color-on-surface: #f3f4f7;
+  --md-sys-color-on-surface-variant: #98a2b3;
+
+  --ui-bg: #07090d;
+  --ui-surface: #0e1118;
+  --ui-surface-subtle: #141822;
+  --ui-ink: #f3f4f7;
+  --ui-ink-muted: #98a2b3;
+  --ui-ink-faint: #646f82;
+  --ui-border: rgba(243, 244, 247, 0.09);
+}
+
+body {
+  font-family: var(--font-sans) !important;
+  font-feature-settings: "ss01" 1, "cv01" 1;
+  background: var(--ui-bg) !important;
+  color: var(--ui-ink) !important;
+}
+
+/* ---------- 2. Faxina Global de Blocos, Bordas e Sombras em TODAS as Abas ---------- */
+.main {
+  background: var(--ui-bg) !important;
+}
+
+.card {
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+}
+
+/* Remove bordas duplas em cards aninhados dentro de cards */
+.card .card {
+  background: var(--ui-surface-subtle) !important;
+  border-color: var(--ui-border) !important;
+}
+
+.card-title,
+.section-title,
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+/* Tabelas minimalistas em hairline aberto */
+.data-table {
+  border-collapse: collapse;
+}
+
+.data-table thead tr {
+  background: transparent !important;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.data-table th {
+  font-family: var(--font-mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em !important;
+  color: var(--ui-ink-faint) !important;
+  padding: 10px 12px !important;
+}
+
+.data-table td {
+  border-bottom: 1px solid var(--ui-border) !important;
+  padding: 12px !important;
+}
+
+.data-table tbody tr:hover {
+  background: var(--ui-surface-subtle) !important;
+}
+
+/* Stat strips sem blocos pesados (separados apenas por fio vertical) */
+.stat-strip {
+  background: transparent !important;
+  border: none !important;
+  border-top: 1px solid var(--ui-border) !important;
+  border-bottom: 1px solid var(--ui-border) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 14px 0 !important;
+}
+
+.stat-cell {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+.stat-num {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+}
+
+.stat-label {
+  font-family: var(--font-mono);
+  font-size: 10.5px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ui-ink-faint) !important;
+}
+
+/* Filtros e botões limpos com geometria nítida */
+.quick-filter-btn {
+  border-radius: 6px !important;
+  border: 1px solid var(--ui-border) !important;
+  background: transparent !important;
+  color: var(--ui-ink-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 500 !important;
+}
+
+.quick-filter-btn:hover {
+  color: var(--ui-ink) !important;
+  border-color: var(--border-strong) !important;
+}
+
+.quick-filter-btn.active {
+  background: var(--ui-ink) !important;
+  border-color: var(--ui-ink) !important;
+  color: var(--ui-bg) !important;
+}
+
+.btn {
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 500 !important;
+  letter-spacing: -0.01em;
+}
+
+.btn-small {
+  border-radius: 6px !important;
+  border: 1px solid var(--ui-border) !important;
+  background: transparent !important;
+  color: var(--ui-ink-muted) !important;
+  box-shadow: none !important;
+}
+
+.btn-small:hover {
+  color: var(--ui-ink) !important;
+  border-color: var(--border-strong) !important;
+  background: var(--ui-surface-subtle) !important;
+}
+
+.field,
+.kiosk-field {
+  border-radius: 8px !important;
+  background: var(--ui-surface) !important;
+  border: 1px solid var(--ui-border) !important;
+  box-shadow: none !important;
+}
+
+.field:focus,
+.kiosk-field:focus {
+  border-color: var(--accent) !important;
+}
+
+/* ---------- 3. Sidebar Minimalista & Popover Único de Conta ---------- */
+.sidebar {
+  background: var(--ui-bg) !important;
+  border-right: 1px solid var(--ui-border) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+.nav-item {
+  border-radius: 7px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  color: var(--ui-ink-muted) !important;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.nav-item:hover {
+  background: var(--ui-surface-subtle) !important;
+  color: var(--ui-ink) !important;
+}
+
+.nav-item.active {
+  background: var(--ui-surface-subtle) !important;
+  color: var(--ui-ink) !important;
+  font-weight: 600 !important;
+}
+
+.sidebar-footer {
+  position: relative;
+  border-top: 1px solid var(--ui-border) !important;
+  padding-top: 10px !important;
+}
+
+.za-account-trigger {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ui-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.za-account-trigger:hover,
+.za-account-trigger[aria-expanded="true"] {
+  background: var(--ui-surface-subtle);
+  border-color: var(--ui-border);
+}
+
+.za-account-popover {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: calc(100% + 8px);
+  z-index: 60;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--ui-surface);
+  border: 1px solid var(--border-strong);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar-collapsed .za-account-popover {
+  left: calc(100% + 8px);
+  right: auto;
+  bottom: 8px;
+  width: 230px;
+}
+
+.za-pop-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--ui-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.za-pop-item:hover {
+  background: var(--ui-surface-subtle);
+}
+
+.za-pop-item.is-danger {
+  color: var(--status-alert, var(--danger));
+}
+
+.za-pop-divider {
+  height: 1px;
+  background: var(--ui-border);
+  margin: 4px 0;
+}
+
+/* ---------- 4. Faixa Discreta de Retorno em Sub-abas (Sem Topbar Duplicada) ---------- */
+.za-sub-back {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 0 14px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-sub-back-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.za-sub-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-ink-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.za-sub-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--ui-ink-faint);
+}
+
+/* ---------- 5. Tela Inicial Pós-Login (Caixa na Esteira + 4 Rápidos + Grade Limpa) ---------- */
+.za-emp-home {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 12px 0 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.za-emp-hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-emp-greeting {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-size: clamp(1.75rem, 3vw, 2.35rem);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ui-ink);
+}
+
+.za-emp-metrics {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ui-ink-muted);
+}
+
+.za-emp-metrics strong {
+  color: var(--ui-ink);
+  font-weight: 600;
+}
+
+.za-emp-live-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--status-progress-bg);
+  color: var(--status-progress);
+  border: none;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.za-emp-section-lbl {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ui-ink-faint);
+  margin: 0 0 14px;
+}
+
+/* 4 Acessos Rápidos em Destaque Limpo (Matriz Hairline Zaro) */
+.za-emp-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-top: 1px solid var(--ui-border);
+  border-left: 1px solid var(--ui-border);
+  background: var(--ui-surface);
+}
+
+.za-emp-quick-item {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 22px 20px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-ink);
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.za-emp-quick-item:hover {
+  background: var(--ui-surface-subtle);
+}
+
+.za-emp-quick-item.is-primary {
+  background: color-mix(in srgb, var(--accent) 6%, var(--ui-surface));
+}
+
+.za-emp-quick-item.is-primary:hover {
+  background: color-mix(in srgb, var(--accent) 11%, var(--ui-surface));
+}
+
+.za-emp-quick-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--accent);
+}
+
+.za-emp-quick-name {
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.za-emp-quick-sub {
+  font-size: 12px;
+  color: var(--ui-ink-faint);
+  margin-top: 3px;
+}
+
+/* Demais módulos em grade ultralimpa (ícone + nome curto, sem subtítulos) */
+.za-emp-compact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 6px 14px;
+}
+
+.za-emp-compact-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 44px;
+  padding: 10px 10px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-ink);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 150ms ease, padding-left 150ms ease;
+}
+
+.za-emp-compact-item:hover {
+  background: var(--ui-surface-subtle);
+  padding-left: 14px;
+}
+
+.za-emp-compact-ico {
+  color: var(--ui-ink-muted);
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.za-emp-compact-item:hover .za-emp-compact-ico {
+  color: var(--accent);
+}
+
+@media (max-width: 900px) {
+  .za-emp-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .za-emp-quick-grid {
+    grid-template-columns: 1fr;
+  }
+  .za-emp-compact-item {
+    min-height: 48px;
+  }
+  .za-sub-meta {
+    display: none;
+  }
+}
