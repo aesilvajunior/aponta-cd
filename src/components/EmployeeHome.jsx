@@ -97,6 +97,12 @@ export default function EmployeeHome({
           Icon: IconClipboardCheck,
         },
         {
+          key: "truck-delivery",
+          label: "Entrega na Obra",
+          desc: "Bipar caminhão, foto e assinatura",
+          Icon: IconTruck,
+        },
+        {
           key: "meli-expedition",
           label: "Expedição ML",
           desc: "Separação, NF-e e etiqueta",

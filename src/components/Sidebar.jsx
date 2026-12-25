@@ -55,6 +55,7 @@ const SECTIONS = [
       { key: "kiosk", label: "Apontar atividade", Icon: IconActivity },
       { key: "errors-kiosk", label: "Apontar erro", Icon: IconAlertTriangle },
       { key: "conference", label: "Conferência", Icon: IconClipboardCheck },
+      { key: "truck-delivery", label: "Entrega na Obra", Icon: IconTruck },
       { key: "meli-expedition", label: "Expedição ML (NF-e)", Icon: IconTruck },
       { key: "schedules", label: "Agenda", Icon: IconCalendar },
     ],

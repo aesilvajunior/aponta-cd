@@ -69,6 +69,7 @@ const ZplLabelConverter = lazyWithRetry(() => import("./components/ZplLabelConve
 const MeliExpeditionHub = lazyWithRetry(() => import("./components/MeliExpeditionHub"));
 const LunchControl = lazyWithRetry(() => import("./components/LunchControl"));
 const ProductQr3DScanner = lazyWithRetry(() => import("./components/ProductQr3DScanner"));
+const TruckDeliveryCheck = lazyWithRetry(() => import("./components/TruckDeliveryCheck"));
 
 const TAB_LABELS = {
   welcome: "Início operacional",
@@ -82,6 +83,7 @@ const TAB_LABELS = {
   "stock-map-history": "Histórico do mapa",
   "stock-scan": "Coletar endereços",
   "product-qr-3d": "Scan QR 3D & Super Estoque",
+  "truck-delivery": "Conferência de Entrega na Obra",
   schedules: "Agenda de recebimentos",
   "lunch-control": "Controle de Almoço (1h16)",
   checklist: "Checklist do CD",
@@ -873,6 +875,9 @@ export default function App() {
                 setTab("stock-map-3d");
               }}
             />
+          )}
+          {tab === "truck-delivery" && (
+            <TruckDeliveryCheck currentOperator={currentOperator} vehicles={vehicles} />
           )}
           {tab === "address-labels" && isAdmin && <AddressLabels />}
           {tab === "workload" && isAdmin && <Workload entries={entries} activeSessions={activeSessions} onNavigate={setTab} />}
