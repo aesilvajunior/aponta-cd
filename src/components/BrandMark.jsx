@@ -6,6 +6,17 @@ import React from "react";
  * neo-grotesco limpo de estúdio minimalista.
  */
 export default function BrandMark({ variant = "lockup", className = "" }) {
+  if (variant === "wordmark") {
+    return (
+      <span className={`brand-lockup brand-lockup-wordmark ${className}`.trim()}>
+        <span className="brand-wordmark">
+          <span className="brand-word-aponta">aponta</span>
+          <span className="brand-word-cd">cd</span>
+        </span>
+      </span>
+    );
+  }
+
   if (variant === "icon") {
     return (
       <span className={`brand-emblem brand-emblem-only ${className}`.trim()} aria-label="Aponta CD">

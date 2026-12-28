@@ -22,34 +22,26 @@ const FLOW_CHAPTERS = [
   {
     num: "01",
     label: "Recebimento",
-    statement: "Cada carga entra na doca com janela definida, nota vinculada e visibilidade imediata para o restante do galpão.",
-    code: "DOCA · ENTRADA",
-    signal: "Agenda sincronizada",
-    sla: "Zero espera oculta",
+    statement: "Cada carga entra na doca com janela agendada, nota fiscal vinculada e checklist de recebimento.",
+    features: ["Agenda de docas", "Vínculo de NF-e", "Checklist do CD"],
   },
   {
     num: "02",
     label: "Estoque",
-    statement: "Planta viva em 2D e 3D com endereçamento exato por rua e nível — qualquer item localizado em segundos.",
-    code: "PLANTA · 2D / 3D",
-    signal: "Endereçamento ativo",
-    sla: "Precisão de inventário",
+    statement: "Endereçamento por rua, prateleira e nível no mapa do galpão, com consulta rápida de peças e super estoque.",
+    features: ["Mapa 2D e 3D", "Scan QR 3D", "Super estoque"],
   },
   {
     num: "03",
     label: "Separação",
-    statement: "Apontamento instantâneo por código ou leitor, com fila de conferência priorizada e alertas antes do atraso.",
-    code: "PISO · TEMPO REAL",
-    signal: "Offline-first contínuo",
-    sla: "Alerta preventivo 80%",
+    statement: "Apontamento por código ou leitor, fila de conferência priorizada e registro de divergências na hora.",
+    features: ["Leitor de código", "Fila de conferência", "Registro de erros"],
   },
   {
     num: "04",
     label: "Expedição",
-    statement: "Faturamento, etiquetas e leitura consolidada do turno exibidos ao vivo para a equipe e para a liderança.",
-    code: "SAÍDA · PAINEL TV",
-    signal: "Trilha 100% auditável",
-    sla: "Ritmo em tempo real",
+    statement: "Emissão de etiquetas, conferência de entrega na obra e acompanhamento do turno no painel da TV.",
+    features: ["Expedição Mercado Livre", "Conferência na obra", "Painel TV ao vivo"],
   },
 ];
 
@@ -408,7 +400,7 @@ export default function LandingPage({
           <header className="za-header">
             <div className="za-header-inner">
               <a href="#topo" style={{ textDecoration: "none", display: "inline-flex", alignItems: "center" }}>
-                <BrandMark variant="lockup" />
+                <BrandMark variant="wordmark" />
               </a>
 
               <nav className="za-nav" aria-label="Navegação principal">
@@ -441,15 +433,6 @@ export default function LandingPage({
               className="za-wrap za-hero-inner"
               style={{ y: heroY, opacity: heroOpacity }}
             >
-              <motion.div
-                className="za-hero-index"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.7, ease: EASE_LUXE }}
-              >
-                Aponta CD · Inteligência Operacional
-              </motion.div>
-
               <h1 className="za-h1">
                 <span className="za-h1-mask">
                   <motion.span
@@ -479,8 +462,8 @@ export default function LandingPage({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.8, delay: 0.28, ease: EASE_LUXE }}
               >
-                Visibilidade silenciosa em tempo real sobre cada tarefa, endereço e entrega — do
-                piso do galpão à decisão da liderança.
+                Apontamento de atividades, endereçamento do galpão, conferência e expedição em um só
+                lugar.
               </motion.p>
 
               <motion.div
@@ -536,24 +519,23 @@ export default function LandingPage({
                 transition={{ duration: 0.9, ease: EASE_LUXE }}
               >
                 Um centro de distribuição não pode depender de planilhas do dia seguinte. O Aponta CD
-                transforma cada movimento do piso em{" "}
-                <span className="za-manifesto-serif">clareza imediata</span> para quem opera e para
-                quem lidera.
+                registra cada etapa do piso em{" "}
+                <span className="za-manifesto-serif">tempo real</span>, do recebimento à expedição.
               </motion.p>
 
               <div className="za-metrics-bare">
                 {[
                   {
-                    num: activeOperatorsCount > 0 ? String(activeOperatorsCount).padStart(2, "0") : "20",
-                    desc: "Operadores conectados no mesmo turno, com rastreabilidade individual e alertas preventivos.",
+                    num: "< 3s",
+                    desc: "Para iniciar ou encerrar uma atividade digitando o código ou usando leitor de barras.",
                   },
                   {
                     num: "2D / 3D",
-                    desc: "Planta sincronizada do galpão para localizar qualquer endereço em segundos.",
+                    desc: "Planta do galpão para localizar ruas, prateleiras e posições de super estoque.",
                   },
                   {
-                    num: "100%",
-                    desc: "Continuidade operacional mesmo quando o Wi-Fi oscila, sincronizando ao reconectar.",
+                    num: "Offline",
+                    desc: "Continua registrando no aparelho quando o Wi-Fi oscila e sincroniza ao reconectar.",
                   },
                 ].map((m, idx) => (
                   <motion.div
@@ -624,18 +606,12 @@ export default function LandingPage({
                 >
                   <p className="za-flow-statement">{chapter.statement}</p>
                   <div className="za-flow-meta">
-                    <div className="za-flow-meta-line">
-                      <span>SETOR</span>
-                      <strong>{chapter.code}</strong>
-                    </div>
-                    <div className="za-flow-meta-line">
-                      <span>SINAL</span>
-                      <strong>{chapter.signal}</strong>
-                    </div>
-                    <div className="za-flow-meta-line">
-                      <span>CONTROLE</span>
-                      <strong>{chapter.sla}</strong>
-                    </div>
+                    {chapter.features.map((feat, idx) => (
+                      <div key={feat} className="za-flow-meta-line">
+                        <span>{String(idx + 1).padStart(2, "0")}</span>
+                        <strong>{feat}</strong>
+                      </div>
+                    ))}
                   </div>
                 </motion.div>
               </AnimatePresence>
