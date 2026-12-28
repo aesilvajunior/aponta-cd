@@ -17,18 +17,18 @@
     "db:diff": "npx supabase db diff"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.45.4",
-    "@zxing/browser": "^0.1.5",
-    "@zxing/library": "^0.21.3",
+    "@supabase/supabase-js": "^2.121.0",
+    "@zxing/browser": "^0.2.1",
+    "@zxing/library": "^0.23.0",
     "framer-motion": "^15.0.3",
     "konva": "^9.3.16",
-    "papaparse": "^5.7.0",
+    "papaparse": "^5.7.2",
     "qrcode": "^1.5.4",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-konva": "^18.2.10",
     "recharts": "^2.12.7",
-    "three": "^0.170.0",
+    "three": "^0.188.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-latest/xlsx-latest.tgz"
   },
   "devDependencies": {
