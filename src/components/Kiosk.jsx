@@ -913,7 +913,7 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
   const dots = Array.from({ length: CODE_LENGTH }, (_, i) => i < codeInput.length);
 
   return (
-    <div className="kiosk-page" ref={mainContainerRef}>
+    <div className="kiosk-page za-ops-page" ref={mainContainerRef}>
       <ConfettiBurst active={confettiActive} />
 
       {showWelcome && loggedOperator && (
@@ -932,33 +932,34 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
         />
       )}
 
-      <header className="kiosk-header">
-        <div className="kiosk-header-left">
-          <div>
-            <div className="kiosk-header-title">Apontamento de Atividade</div>
-            <div className="kiosk-header-sub">Inicie, pause ou finalize sua atividade no turno</div>
-          </div>
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Apontar atividade</h1>
         </div>
 
-        <div className="kiosk-header-right">
-          <div className="kiosk-header-clock">
-            <div className="kiosk-header-time">{fmtClock(now)}</div>
-          </div>
+        <div className="za-ops-head-right">
+          <span className="za-ops-clock">{fmtClock(now)}</span>
           <button
-            className={`kiosk-header-station ${!stationName ? "kiosk-header-station-alert" : ""}`}
+            className={`za-ops-pill ${!stationName ? "is-alert" : ""}`}
             onClick={editStation}
             title="Clique para nomear esta estação/terminal"
           >
-            <IconMapPin size={14} />
+            <IconMapPin size={13} />
             {stationName || "Nomear estação"}
           </button>
           {loggedOperator && (
             <button
-              className="kiosk-header-station"
+              className="za-ops-pill"
               onClick={() => setShowPrefsModal(true)}
               title="Minhas preferências"
+              aria-label="Preferências"
             >
-              <IconSettings size={14} />
+              <IconSettings size={13} />
+            </button>
+          )}
+          {loggedOperator && isAdmin && (
+            <button className="za-ops-pill" onClick={() => reset(true)}>
+              Trocar operador
             </button>
           )}
         </div>
@@ -1045,25 +1046,13 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
         )}
 
         {loggedOperator && !confirmation && !showWelcome && (
-          <div className="kiosk-logged">
-            <div className="kiosk-operator-bar">
-              <div className="kiosk-operator-info">
-                <div className="kiosk-operator-avatar">
-                  {loggedOperator.name.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <div className="kiosk-operator-name">{loggedOperator.name}</div>
-                  <div className="kiosk-operator-role">
-                    {loggedOperator.role} · #{loggedOperator.code}
-                  </div>
-                </div>
+          <div className="kiosk-logged za-ops-logged">
+            {!currentOperator && (
+              <div className="za-ops-standalone-op">
+                <span>{loggedOperator.name}</span>
+                <span className="za-ops-mono-muted">#{loggedOperator.code} · {loggedOperator.role}</span>
               </div>
-              {isAdmin && (
-                <button className="kiosk-operator-change" onClick={() => reset(true)}>
-                  Trocar operador
-                </button>
-              )}
-            </div>
+            )}
 
             {effectiveSession && !session && (
               <div className="alert-card alert-warning" style={{ marginBottom: 16 }}>
@@ -1072,23 +1061,22 @@ export default function Kiosk({ operators, activities, vehicles = [], entries = 
               </div>
             )}
 
-            {/* Painel Pessoal do Turno (ocupa o centro de forma útil no lugar do teclado numérico) */}
-            <div className="kiosk-personal-strip">
-              <div className="kiosk-personal-card">
-                <span className="kiosk-personal-lbl">Minhas atividades hoje</span>
-                <strong className="kiosk-personal-val">{myTodayEntries.length}</strong>
+            <div className="za-ops-telemetry">
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Atividades hoje</span>
+                <strong className="za-ops-metric-val">{myTodayEntries.length}</strong>
               </div>
-              <div className="kiosk-personal-card">
-                <span className="kiosk-personal-lbl">Tempo produtivo hoje</span>
-                <strong className="kiosk-personal-val">{fmtDuration(myTodayTotalSec)}</strong>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Tempo produtivo</span>
+                <strong className="za-ops-metric-val">{fmtDuration(myTodayTotalSec)}</strong>
               </div>
-              <div className="kiosk-personal-card">
-                <span className="kiosk-personal-lbl">Média por atividade</span>
-                <strong className="kiosk-personal-val">{myTodayAvgSec > 0 ? fmtDuration(myTodayAvgSec) : "—"}</strong>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Média</span>
+                <strong className="za-ops-metric-val">{myTodayAvgSec > 0 ? fmtDuration(myTodayAvgSec) : "—"}</strong>
               </div>
-              <div className="kiosk-personal-card">
-                <span className="kiosk-personal-lbl">Status atual</span>
-                <div style={{ marginTop: 6 }}>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Status</span>
+                <div className="za-ops-metric-badge">
                   <StatusBadge
                     status={session ? (paused ? "pending" : "in_progress") : "done"}
                     label={session ? (paused ? "Em pausa" : "Em atividade") : "Disponível"}

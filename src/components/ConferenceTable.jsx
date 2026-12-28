@@ -22,11 +22,6 @@ import useKeyboardNav from "../hooks/useKeyboardNav";
 import { useToast } from "../context/ToastContext";
 import { StatusBadge, StateBlock, AuditStamp, ProgressiveAlertBanner } from "./ui/StateBlock";
 import {
-  IconPackage,
-  IconZap,
-  IconArrowLeftRight,
-  IconFlag,
-  IconUser,
   IconCheck,
   IconAlertTriangle,
   IconClock,
@@ -92,6 +87,7 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
   const [busy, setBusy] = useState(false);
 
   const [confirmation, setConfirmation] = useState(null);
+  const [activeTab, setActiveTab] = useState("queue");
 
   const codeInputRef = useRef(codeInput);
   codeInputRef.current = codeInput;
@@ -456,27 +452,21 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
   }
 
   return (
-    <div ref={mainContainerRef}>
-      <div className="page-header-row" style={{ marginBottom: 22 }}>
-        <div>
-          <h1 className="page-title">Conferência</h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
-            {stats.waiting} aguardando · {stats.inProgress} em conferência · {stats.todayFinished} conferidos hoje
-            <span style={{ marginLeft: 8, color: "var(--accent)", fontWeight: 600 }}>
-              · {loggedOperator.name} #{loggedOperator.code}
-            </span>
-            {isAdmin && <span style={{ marginLeft: 8, color: "var(--danger)", fontWeight: 600 }}>· modo admin</span>}
-          </p>
+    <div className="za-ops-page" ref={mainContainerRef}>
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Conferência</h1>
+          {isAdmin && <span className="za-ops-tag is-danger">Admin</span>}
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn-small" onClick={load}>
-            <IconRefresh size={14} /> Atualizar
+        <div className="za-ops-head-right">
+          <button className="za-ops-pill" onClick={load}>
+            <IconRefresh size={13} /> Atualizar
           </button>
           {!currentOperator && (
-            <button className="btn-small" onClick={logout}>Sair</button>
+            <button className="za-ops-pill" onClick={logout}>Sair</button>
           )}
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="alert-card alert-danger" style={{ marginBottom: 20 }}>
@@ -506,26 +496,26 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
         </div>
       )}
 
-      <div className="stat-strip" style={{ marginBottom: 20 }}>
-        <div className="stat-cell">
-          <div className="stat-num accent">{stats.waiting}</div>
-          <div className="stat-label">Aguardando</div>
+      <div className="za-ops-telemetry za-ops-telemetry-5">
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Aguardando</span>
+          <strong className="za-ops-metric-val is-accent">{stats.waiting}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num">{stats.inProgress}</div>
-          <div className="stat-label">Em conferência</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Em conferência</span>
+          <strong className="za-ops-metric-val">{stats.inProgress}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num" style={{ color: "var(--ok)" }}>{stats.finishedOk}</div>
-          <div className="stat-label">Conferidos hoje</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Conferidos hoje</span>
+          <strong className="za-ops-metric-val is-ok">{stats.finishedOk}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num danger">{stats.finishedProblem}</div>
-          <div className="stat-label">Com problema hoje</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Divergências</span>
+          <strong className="za-ops-metric-val is-danger">{stats.finishedProblem}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num">{fmtDuration(stats.avgDuration)}</div>
-          <div className="stat-label">Tempo médio</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Tempo médio</span>
+          <strong className="za-ops-metric-val">{fmtDuration(stats.avgDuration)}</strong>
         </div>
       </div>
 
@@ -559,238 +549,253 @@ export default function ConferenceTable({ operators, isAdmin = false, currentOpe
         return null;
       })()}
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-title">Aguardando conferência ({waiting.length})</div>
-        {loading ? (
-          <div className="schedule-empty">Carregando...</div>
-        ) : waiting.length === 0 ? (
-          <div className="schedule-empty">
-            <div className="schedule-empty-icon"><IconCheck size={36} /></div>
-            <div>Nenhum pedido aguardando. Mesa limpa.</div>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {waiting.map((item) => {
-              const seconds = waitingSeconds(item, now);
-              const color = waitingColor(seconds);
-              return (
-                <div
-                  key={item.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                    padding: "16px 18px",
-                    background: "var(--surface-raised)",
-                    border: `1px solid var(--border)`,
-                    borderLeft: `4px solid ${color}`,
-                    borderRadius: 12,
-                  }}
-                >
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      {item.is_encaixe && (
-                        <span style={{ background: "var(--accent-2-soft)", color: "var(--accent-2)", padding: "3px 9px", borderRadius: 5, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconZap size={11} /> ENCAIXE
-                        </span>
-                      )}
-                      {item.transfer_type && (
-                        <span style={{ background: "var(--accent-soft)", color: "var(--accent)", padding: "3px 9px", borderRadius: 5, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconArrowLeftRight size={11} /> {item.transfer_type}{item.transfer_number && ` #${item.transfer_number}`}
-                        </span>
-                      )}
-                      {item.transfer_urgent && (
-                        <span style={{ background: "var(--danger-soft)", color: "var(--danger)", padding: "3px 9px", borderRadius: 5, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconFlag size={11} /> URGENTE
-                        </span>
-                      )}
-                      {item.order_number && !item.transfer_type && (
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: "var(--text)", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconPackage size={14} /> #{item.order_number}
-                        </span>
-                      )}
-                    </div>
-                    {item.customer_name && (
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)", marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                        <IconUser size={13} /> {item.customer_name}
-                      </div>
-                    )}
-                    <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
-                      Separado por <strong>{item.separated_by_name}</strong> às {fmtClock(item.separated_at)} · esperando há{" "}
-                      <span style={{ color, fontWeight: 700 }}>{waitingLabel(seconds)}</span>
-                    </div>
-                  </div>
-                  <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                    <button className="btn-small btn-excel" onClick={() => handleAssume(item)} disabled={busy} style={{ padding: "10px 16px", fontSize: 13, fontWeight: 600, whiteSpace: "nowrap" }}>
-                      Assumir
-                    </button>
-                    {isAdmin && (
-                      <>
-                        <button className="btn-small" style={{ padding: "10px 12px" }} onClick={() => openAdminEdit(item)} title="Editar">
-                          <IconEdit size={14} />
-                        </button>
-                        <button className="btn-small" style={{ padding: "10px 12px", color: "var(--danger)", borderColor: "var(--danger)" }} onClick={() => adminDelete(item)} title="Excluir">
-                          <IconTrash size={14} />
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+      <div className="za-subtabs" role="tablist" aria-label="Visão da conferência">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "queue"}
+          className={`za-subtab ${activeTab === "queue" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("queue")}
+        >
+          Fila ativa
+          <span className="za-subtab-count">{waiting.length + inProgress.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === "history"}
+          className={`za-subtab ${activeTab === "history" ? "is-active" : ""}`}
+          onClick={() => setActiveTab("history")}
+        >
+          Conferidos hoje
+          <span className="za-subtab-count">{historyToday.length}</span>
+        </button>
       </div>
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-title">Em conferência ({inProgress.length})</div>
-        {inProgress.length === 0 ? (
-          <div className="schedule-empty" style={{ padding: "20px 0" }}>
-            <div style={{ fontSize: 13 }}>Nenhum pedido em conferência agora.</div>
-          </div>
-        ) : (
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            {inProgress.map((item) => {
-              const mine = item.conference_started_by_code === loggedOperator.code;
-              const elapsed = item.conference_started_at
-                ? Math.round((now - new Date(item.conference_started_at).getTime()) / 1000)
-                : 0;
-              return (
-                <div
-                  key={item.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 14,
-                    padding: "16px 18px",
-                    background: mine ? "var(--accent-soft)" : "var(--surface-raised)",
-                    border: `1px solid ${mine ? "var(--accent)" : "var(--border)"}`,
-                    borderLeft: `4px solid ${mine ? "var(--accent)" : "var(--warning)"}`,
-                    borderRadius: 12,
-                  }}
-                >
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                      {item.is_encaixe && (
-                        <span style={{ background: "var(--accent-2-soft)", color: "var(--accent-2)", padding: "3px 9px", borderRadius: 5, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconZap size={11} /> ENCAIXE
-                        </span>
-                      )}
-                      {item.transfer_type && (
-                        <span style={{ background: "var(--accent-soft)", color: "var(--accent)", padding: "3px 9px", borderRadius: 5, fontSize: 11, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconArrowLeftRight size={11} /> {item.transfer_type} {item.transfer_number && `#${item.transfer_number}`}
-                        </span>
-                      )}
-                      {item.order_number && !item.transfer_type && (
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 16, fontWeight: 700, color: "var(--text)", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                          <IconPackage size={14} /> #{item.order_number}
-                        </span>
-                      )}
-                    </div>
-                    {item.customer_name && (
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: "var(--text)", marginTop: 6, display: "flex", alignItems: "center", gap: 6 }}>
-                        <IconUser size={13} /> {item.customer_name}
-                      </div>
-                    )}
-                    <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 6 }}>
-                      Separado por {item.separated_by_name} · conferindo há <strong style={{ fontFamily: "var(--font-mono)" }}>{waitingLabel(elapsed)}</strong>
-                    </div>
-                  </div>
-                  {mine ? (
-                    <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
-                      <button className="btn-small" style={{ background: "var(--ok-soft)", borderColor: "var(--ok)", color: "var(--ok)", fontWeight: 700, padding: "10px 16px" }} onClick={() => openFinish(item)} disabled={busy}>
-                        <IconCheck size={14} /> Finalizar
-                      </button>
-                      <button className="btn-danger-outline" style={{ padding: "10px 16px" }} onClick={() => openProblem(item)} disabled={busy}>
-                        <IconAlertTriangle size={14} /> Problema
-                      </button>
-                    </div>
-                  ) : (
-                    <div style={{ fontSize: 12, color: "var(--text-muted)", fontWeight: 600, whiteSpace: "nowrap" }}>
-                      {item.conference_started_by_name}
-                    </div>
-                  )}
-                  {isAdmin && (
-                    <div style={{ display: "flex", gap: 6, flexShrink: 0, marginLeft: 8 }}>
-                      <button className="btn-small" style={{ padding: "10px 12px" }} onClick={() => openAdminEdit(item)} title="Editar">
-                        <IconEdit size={14} />
-                      </button>
-                      <button className="btn-small" style={{ padding: "10px 12px" }} onClick={() => adminReset(item)} title="Voltar para aguardando">
-                        <IconRotateCcw size={14} />
-                      </button>
-                      <button className="btn-small" style={{ padding: "10px 12px", color: "var(--danger)", borderColor: "var(--danger)" }} onClick={() => adminDelete(item)} title="Excluir">
-                        <IconTrash size={14} />
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        )}
-      </div>
-
-      <div className="card">
-        <div className="card-title">Conferidos hoje ({historyToday.length})</div>
-        {historyToday.length === 0 ? (
-          <StateBlock
-            variant="empty"
-            title="Nada conferido hoje ainda"
-            detail="Os pedidos e transferências finalizados na mesa aparecem aqui."
-          />
-        ) : (
-          <div style={{ overflowX: "auto" }}>
-            <table className="data-table ui-responsive-table">
-              <thead>
-                <tr>
-                  <th>Pedido/Transf.</th><th>Cliente</th><th>Separado por</th><th>Conferido por</th><th>Horário</th><th>Duração</th><th>Status</th>
-                  {isAdmin && <th style={{ width: 110 }}>Admin</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {historyToday.map((h) => (
-                  <tr key={h.id}>
-                    <td data-label="Pedido/Transf." style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>
-                      {h.is_encaixe && "ENC · "}
-                      {h.transfer_type ? `${h.transfer_type} #${h.transfer_number || ""}` : h.order_number ? `#${h.order_number}` : "—"}
-                    </td>
-                    <td data-label="Cliente" style={{ fontFamily: "var(--font-display)", color: "var(--text-muted)" }}>{h.customer_name || "—"}</td>
-                    <td data-label="Separado por" style={{ color: "var(--text-muted)" }}>{h.separated_by_name || "—"}</td>
-                    <td data-label="Conferido por" style={{ color: "var(--text-muted)" }}>
-                      <AuditStamp
-                        actor={h.conference_finished_by_name}
-                        at={h.conference_finished_at ? fmtClock(h.conference_finished_at) : ""}
-                        prefix=""
+      {activeTab === "queue" && (
+        <>
+          <section className="za-list-section">
+            <div className="za-list-section-head">
+              <span className="za-list-section-title">Em conferência</span>
+              <span className="za-list-section-count">{inProgress.length}</span>
+            </div>
+            {inProgress.length === 0 ? (
+              <div className="za-inline-empty">Nenhum pedido em conferência agora.</div>
+            ) : (
+              <div className="za-conf-list">
+                {inProgress.map((item) => {
+                  const mine = item.conference_started_by_code === loggedOperator.code;
+                  const elapsed = item.conference_started_at
+                    ? Math.round((now - new Date(item.conference_started_at).getTime()) / 1000)
+                    : 0;
+                  return (
+                    <div key={item.id} className={`za-conf-row ${mine ? "is-mine" : ""}`}>
+                      <span
+                        className="za-conf-dot"
+                        style={{ background: mine ? "var(--accent)" : "var(--warning)" }}
+                        aria-hidden="true"
                       />
-                    </td>
-                    <td data-label="Horário">{h.conference_finished_at ? fmtClock(h.conference_finished_at) : "—"}</td>
-                    <td data-label="Duração">{h.duration_seconds ? fmtDuration(h.duration_seconds) : "—"}</td>
-                    <td data-label="Status">
-                      {h.status === "conferido" ? (
-                        <StatusBadge status="done" label="Conferido" />
-                      ) : (
-                        <span title={h.problem_reason || ""}>
-                          <StatusBadge status="divergence" label={h.problem_reason || "Divergência"} />
-                        </span>
-                      )}
-                    </td>
-                    {isAdmin && (
-                      <td data-label="Admin" style={{ whiteSpace: "nowrap" }}>
-                        <button className="btn-small" style={{ padding: "5px 9px", marginRight: 4 }} onClick={() => openAdminEdit(h)} title="Editar">
-                          <IconEdit size={12} />
+                      <div className="za-conf-body">
+                        <div className="za-conf-primary">
+                          {item.order_number && !item.transfer_type && (
+                            <span className="za-conf-code">#{item.order_number}</span>
+                          )}
+                          {item.transfer_type && (
+                            <span className="za-conf-code">
+                              {item.transfer_type} {item.transfer_number && `#${item.transfer_number}`}
+                            </span>
+                          )}
+                          {item.is_encaixe && <span className="za-ops-tag is-accent">Encaixe</span>}
+                          {item.customer_name && (
+                            <span className="za-conf-customer">{item.customer_name}</span>
+                          )}
+                        </div>
+                        <div className="za-conf-meta">
+                          <span>Separado por {item.separated_by_name}</span>
+                          <span>·</span>
+                          <span>
+                            Conferindo há <strong className="za-mono">{waitingLabel(elapsed)}</strong>
+                          </span>
+                          {!mine && (
+                            <>
+                              <span>·</span>
+                              <span>{item.conference_started_by_name}</span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                      <div className="za-conf-actions">
+                        {mine && (
+                          <>
+                            <button
+                              className="za-action-btn is-ok"
+                              onClick={() => openFinish(item)}
+                              disabled={busy}
+                            >
+                              <IconCheck size={14} /> Finalizar
+                            </button>
+                            <button
+                              className="za-action-btn is-danger"
+                              onClick={() => openProblem(item)}
+                              disabled={busy}
+                            >
+                              <IconAlertTriangle size={14} /> Problema
+                            </button>
+                          </>
+                        )}
+                        {isAdmin && (
+                          <>
+                            <button className="za-icon-btn" onClick={() => openAdminEdit(item)} title="Editar">
+                              <IconEdit size={14} />
+                            </button>
+                            <button className="za-icon-btn" onClick={() => adminReset(item)} title="Voltar para aguardando">
+                              <IconRotateCcw size={14} />
+                            </button>
+                            <button className="za-icon-btn is-danger" onClick={() => adminDelete(item)} title="Excluir">
+                              <IconTrash size={14} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+
+          <section className="za-list-section">
+            <div className="za-list-section-head">
+              <span className="za-list-section-title">Aguardando conferência</span>
+              <span className="za-list-section-count">{waiting.length}</span>
+            </div>
+            {loading ? (
+              <div className="za-inline-empty">Carregando fila...</div>
+            ) : waiting.length === 0 ? (
+              <div className="za-inline-empty">Nenhum pedido aguardando. Mesa limpa.</div>
+            ) : (
+              <div className="za-conf-list">
+                {waiting.map((item) => {
+                  const seconds = waitingSeconds(item, now);
+                  const color = waitingColor(seconds);
+                  return (
+                    <div key={item.id} className="za-conf-row">
+                      <span className="za-conf-dot" style={{ background: color }} aria-hidden="true" />
+                      <div className="za-conf-body">
+                        <div className="za-conf-primary">
+                          {item.order_number && !item.transfer_type && (
+                            <span className="za-conf-code">#{item.order_number}</span>
+                          )}
+                          {item.transfer_type && (
+                            <span className="za-conf-code">
+                              {item.transfer_type}
+                              {item.transfer_number && ` #${item.transfer_number}`}
+                            </span>
+                          )}
+                          {item.is_encaixe && <span className="za-ops-tag is-accent">Encaixe</span>}
+                          {item.transfer_urgent && <span className="za-ops-tag is-danger">Urgente</span>}
+                          {item.customer_name && (
+                            <span className="za-conf-customer">{item.customer_name}</span>
+                          )}
+                        </div>
+                        <div className="za-conf-meta">
+                          <span>Separado por {item.separated_by_name} às {fmtClock(item.separated_at)}</span>
+                          <span>·</span>
+                          <span>
+                            Esperando há <strong className="za-mono" style={{ color }}>{waitingLabel(seconds)}</strong>
+                          </span>
+                        </div>
+                      </div>
+                      <div className="za-conf-actions">
+                        <button
+                          className="za-action-btn is-primary"
+                          onClick={() => handleAssume(item)}
+                          disabled={busy}
+                        >
+                          Assumir
                         </button>
-                        <button className="btn-small" style={{ padding: "5px 9px", color: "var(--danger)", borderColor: "var(--danger)" }} onClick={() => adminDelete(h)} title="Excluir">
-                          <IconTrash size={12} />
-                        </button>
-                      </td>
-                    )}
+                        {isAdmin && (
+                          <>
+                            <button className="za-icon-btn" onClick={() => openAdminEdit(item)} title="Editar">
+                              <IconEdit size={14} />
+                            </button>
+                            <button className="za-icon-btn is-danger" onClick={() => adminDelete(item)} title="Excluir">
+                              <IconTrash size={14} />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        </>
+      )}
+
+      {activeTab === "history" && (
+        <section className="za-list-section">
+          {historyToday.length === 0 ? (
+            <StateBlock
+              variant="empty"
+              title="Nada conferido hoje ainda"
+              detail="Os pedidos e transferências finalizados na mesa aparecem aqui."
+            />
+          ) : (
+            <div style={{ overflowX: "auto" }}>
+              <table className="data-table ui-responsive-table">
+                <thead>
+                  <tr>
+                    <th>Pedido/Transf.</th><th>Cliente</th><th>Separado por</th><th>Conferido por</th><th>Horário</th><th>Duração</th><th>Status</th>
+                    {isAdmin && <th style={{ width: 110 }}>Admin</th>}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                </thead>
+                <tbody>
+                  {historyToday.map((h) => (
+                    <tr key={h.id}>
+                      <td data-label="Pedido/Transf." style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>
+                        {h.is_encaixe && "ENC · "}
+                        {h.transfer_type ? `${h.transfer_type} #${h.transfer_number || ""}` : h.order_number ? `#${h.order_number}` : "—"}
+                      </td>
+                      <td data-label="Cliente" style={{ fontFamily: "var(--font-display)", color: "var(--text-muted)" }}>{h.customer_name || "—"}</td>
+                      <td data-label="Separado por" style={{ color: "var(--text-muted)" }}>{h.separated_by_name || "—"}</td>
+                      <td data-label="Conferido por" style={{ color: "var(--text-muted)" }}>
+                        <AuditStamp
+                          actor={h.conference_finished_by_name}
+                          at={h.conference_finished_at ? fmtClock(h.conference_finished_at) : ""}
+                          prefix=""
+                        />
+                      </td>
+                      <td data-label="Horário">{h.conference_finished_at ? fmtClock(h.conference_finished_at) : "—"}</td>
+                      <td data-label="Duração">{h.duration_seconds ? fmtDuration(h.duration_seconds) : "—"}</td>
+                      <td data-label="Status">
+                        {h.status === "conferido" ? (
+                          <StatusBadge status="done" label="Conferido" />
+                        ) : (
+                          <span title={h.problem_reason || ""}>
+                            <StatusBadge status="divergence" label={h.problem_reason || "Divergência"} />
+                          </span>
+                        )}
+                      </td>
+                      {isAdmin && (
+                        <td data-label="Admin" style={{ whiteSpace: "nowrap" }}>
+                          <button className="za-icon-btn" style={{ marginRight: 4 }} onClick={() => openAdminEdit(h)} title="Editar">
+                            <IconEdit size={12} />
+                          </button>
+                          <button className="za-icon-btn is-danger" onClick={() => adminDelete(h)} title="Excluir">
+                            <IconTrash size={12} />
+                          </button>
+                        </td>
+                      )}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
 
       {finishModal && (
         <div className="kiosk-modal-backdrop" onClick={() => !busy && setFinishModal(null)}>

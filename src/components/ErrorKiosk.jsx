@@ -281,41 +281,31 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
   const dots = Array.from({ length: CODE_LENGTH }, (_, i) => i < codeInput.length);
 
   return (
-    <div className="kiosk-page" ref={mainContainerRef}>
-      <header className="kiosk-header">
-        <div className="kiosk-header-left">
-          <div>
-            <div className="kiosk-header-title">Apontamento de Erro</div>
-            <div className="kiosk-header-sub">Registre ocorrências e divergências de separação</div>
-          </div>
+    <div className="kiosk-page za-ops-page" ref={mainContainerRef}>
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Apontar erro</h1>
         </div>
 
-        <div className="kiosk-header-right">
-          <div className="kiosk-header-clock">
-            <div className="kiosk-header-time">{fmtClock(now)}</div>
-          </div>
+        <div className="za-ops-head-right">
+          <span className="za-ops-clock">{fmtClock(now)}</span>
           <button
-            className={`kiosk-header-station ${!stationName ? "kiosk-header-station-alert" : ""}`}
+            className={`za-ops-pill ${!stationName ? "is-alert" : ""}`}
             onClick={editStation}
             title="Clique para nomear esta estação/terminal"
           >
-            <IconMapPin size={14} />
+            <IconMapPin size={13} />
             {stationName || "Nomear estação"}
           </button>
+          {loggedOperator && !currentOperator && (
+            <button className="za-ops-pill" onClick={() => reset(true)}>
+              Trocar operador
+            </button>
+          )}
         </div>
       </header>
 
       <main className="kiosk-main">
-        {!confirmation && (
-          <div style={{ textAlign: "center", marginBottom: 28, width: "100%", maxWidth: 900 }}>
-            <h1 style={{ fontSize: 26, fontWeight: 700, letterSpacing: "-0.025em", color: "var(--text)", margin: 0 }}>
-              Registrar erro de separação
-            </h1>
-            <p style={{ color: "var(--text-muted)", fontSize: 14, marginTop: 8 }}>
-              {!loggedOperator ? "Digite seu código para começar." : "Preencha as informações abaixo."}
-            </p>
-          </div>
-        )}
 
         {!loggedOperator && (
           <div className={`kiosk-terminal-wrap ${shake ? "shake" : ""}`}>
@@ -359,27 +349,19 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
         )}
 
         {loggedOperator && !confirmation && (
-          <div className="kiosk-logged">
-            <div className="kiosk-operator-bar">
-              <div className="kiosk-operator-info">
-                <div className="kiosk-operator-avatar" style={{ background: "var(--danger)" }}>
-                  {loggedOperator.name.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <div className="kiosk-operator-name">{loggedOperator.name}</div>
-                  <div className="kiosk-operator-role">{loggedOperator.role} · #{loggedOperator.code}</div>
-                </div>
+          <div className="kiosk-logged za-ops-logged">
+            {!currentOperator && (
+              <div className="za-ops-standalone-op">
+                <span>{loggedOperator.name}</span>
+                <span className="za-ops-mono-muted">#{loggedOperator.code} · {loggedOperator.role}</span>
               </div>
-              {!currentOperator && (
-                <button className="kiosk-operator-change" onClick={() => reset(true)}>Trocar operador</button>
-              )}
-            </div>
+            )}
 
-            <div className="kiosk-activities">
-              <div className="kiosk-error-block">
-                <div className="kiosk-error-step">
-                  <span className="kiosk-error-step-num">1</span>
-                  <span className="kiosk-error-step-title">É pedido ou transferência?</span>
+            <div className="kiosk-activities za-err-flow">
+              <section className="za-err-section">
+                <div className="za-err-step-head">
+                  <span className="za-err-step-idx">01</span>
+                  <span className="za-err-step-title">Documento</span>
                 </div>
                 <div className="kiosk-error-row-2">
                   <button
@@ -458,12 +440,12 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                     autoFocus={orderType === "pedido" || transferZone !== ""}
                   />
                 )}
-              </div>
+              </section>
 
-              <div className="kiosk-error-block">
-                <div className="kiosk-error-step">
-                  <span className="kiosk-error-step-num">2</span>
-                  <span className="kiosk-error-step-title">Quem errou na separação?</span>
+              <section className="za-err-section">
+                <div className="za-err-step-head">
+                  <span className="za-err-step-idx">02</span>
+                  <span className="za-err-step-title">Operador na separação</span>
                 </div>
 
                 {errorOperator ? (
@@ -523,12 +505,12 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                     </button>
                   </div>
                 )}
-              </div>
+              </section>
 
-              <div className="kiosk-error-block">
-                <div className="kiosk-error-step">
-                  <span className="kiosk-error-step-num">3</span>
-                  <span className="kiosk-error-step-title">O que aconteceu?</span>
+              <section className="za-err-section">
+                <div className="za-err-step-head">
+                  <span className="za-err-step-idx">03</span>
+                  <span className="za-err-step-title">Ocorrência</span>
                 </div>
                 {errorTypes.length > 0 ? (
                   <div className="kiosk-error-grid">
@@ -551,12 +533,12 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                     detail='Peça ao administrador para adicionar tipos de erro em "Cadastros".'
                   />
                 )}
-              </div>
+              </section>
 
-              <div className="kiosk-error-block">
-                <div className="kiosk-error-step">
-                  <span className="kiosk-error-step-num">4</span>
-                  <span className="kiosk-error-step-title">Observação (opcional)</span>
+              <section className="za-err-section">
+                <div className="za-err-step-head">
+                  <span className="za-err-step-idx">04</span>
+                  <span className="za-err-step-title">Observação (opcional)</span>
                 </div>
                 <textarea
                   className="kiosk-field kiosk-field-textarea"
@@ -568,7 +550,7 @@ export default function ErrorKiosk({ operators, errorTypes, currentOperator = nu
                   }}
                   rows={2}
                 />
-              </div>
+              </section>
 
               {msg && (
                 <div className="kiosk-distance-feedback is-error" role="alert" style={{ marginTop: 16 }}>

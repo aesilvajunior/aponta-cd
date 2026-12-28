@@ -88,8 +88,6 @@ function isWithinBusinessHours(iso) {
   return true;
 }
 
-const MAX_VISIBLE = 2;
-
 export default function ScheduleManager({ operators, isAdmin, currentOperator = null }) {
   const [schedules, setSchedules] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -562,36 +560,23 @@ export default function ScheduleManager({ operators, isAdmin, currentOperator = 
   }
 
   return (
-    <div ref={mainContainerRef}>
-      <div className="page-header-row" style={{ marginBottom: 22 }}>
-        <div>
-          <h1 className="page-title">Agenda</h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
+    <div className="za-ops-page" ref={mainContainerRef}>
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Agenda</h1>
+          <span className="za-ops-mono-count">
             {schedules.length} agendamento{schedules.length !== 1 ? "s" : ""}
-            {loggedOperator && (
-              <span style={{ marginLeft: 8, color: "var(--accent)", fontWeight: 600 }}>
-                · {loggedOperator.name} #{loggedOperator.code}
-              </span>
-            )}
-            {isAdmin && !loggedOperator && (
-              <span style={{ marginLeft: 8, color: "var(--accent)", fontWeight: 600 }}>
-                · Admin
-              </span>
-            )}
-          </p>
+          </span>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <div className="za-ops-head-right">
           {canCreate && (
-            <button className="btn-small btn-excel" onClick={openCreateModal} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+            <button className="za-action-btn is-primary" onClick={openCreateModal}>
               <IconPlus size={14} /> Novo agendamento
             </button>
           )}
-          {loggedOperator && !currentOperator && (
-            <button className="btn-small" onClick={logout}>Sair</button>
-          )}
           {isAdmin && (
             <a
-              className="btn-small"
+              className="za-ops-pill"
               href="https://calendar.google.com"
               target="_blank"
               rel="noopener noreferrer"
@@ -600,8 +585,11 @@ export default function ScheduleManager({ operators, isAdmin, currentOperator = 
               Google Calendar
             </a>
           )}
+          {loggedOperator && !currentOperator && (
+            <button className="za-ops-pill" onClick={logout}>Sair</button>
+          )}
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="alert-card alert-danger" style={{ marginBottom: 20 }}>
@@ -609,168 +597,207 @@ export default function ScheduleManager({ operators, isAdmin, currentOperator = 
         </div>
       )}
 
-      <div className="schedule-calendar" onClick={bump}>
-        <div className="schedule-calendar-header">
-          <div className="schedule-calendar-title">
-            {MONTHS[viewMonth]} {viewYear}
-          </div>
-          <div className="schedule-calendar-nav">
-            <button onClick={() => { bump(); if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); } else setViewMonth(viewMonth - 1); }} aria-label="Mês anterior">
-              <IconChevronLeft size={16} />
-            </button>
-            <button className="today-btn" onClick={() => { bump(); const t = new Date(); setViewYear(t.getFullYear()); setViewMonth(t.getMonth()); setSelectedDate(todayISO()); }}>
-              Hoje
-            </button>
-            <button onClick={() => { bump(); if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); } else setViewMonth(viewMonth + 1); }} aria-label="Próximo mês">
-              <IconChevronRight size={16} />
-            </button>
-          </div>
-        </div>
-
-        <div className="schedule-weekdays">
-          {WEEKDAYS.map((d) => <div key={d} className="schedule-weekday">{d}</div>)}
-        </div>
-
-        <div className="schedule-grid">
-          {monthGrid.map((cell, i) => {
-            if (!cell) return <div key={`empty-${i}`} className="schedule-day empty" />;
-            const dayList = byDay[cell.iso] || [];
-            const isToday = cell.iso === todayISO();
-            const isSelected = cell.iso === selectedDate;
-            const hasException = dayList.some((s) => s.is_exception);
-            const visible = dayList.slice(0, MAX_VISIBLE);
-            const remaining = dayList.length - visible.length;
-
-            return (
-              <div
-                key={cell.iso}
-                className={`schedule-day ${isToday ? "today" : ""} ${isSelected ? "selected" : ""} ${hasException ? "has-exception" : ""}`}
-                onClick={() => { bump(); setSelectedDate(cell.iso); }}
+      <div className="za-sched-split" onClick={bump}>
+        <section className="za-sched-cal">
+          <div className="za-sched-cal-head">
+            <div className="za-sched-cal-month">
+              {MONTHS[viewMonth]} <span className="za-mono">{viewYear}</span>
+            </div>
+            <div className="za-sched-cal-nav">
+              <button
+                type="button"
+                className="za-icon-btn"
+                onClick={() => {
+                  bump();
+                  if (viewMonth === 0) { setViewMonth(11); setViewYear(viewYear - 1); }
+                  else setViewMonth(viewMonth - 1);
+                }}
+                aria-label="Mês anterior"
               >
-                <div className="schedule-day-num">{cell.day}</div>
-                {visible.length > 0 && (
-                  <div className="schedule-day-events">
-                    {visible.map((s) => (
-                      <div
-                        key={s.id}
-                        className={`schedule-day-event ${s.is_exception ? "exception" : ""}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          bump();
-                          if (isAdmin || s.created_by_code === loggedOperator?.code) {
-                            openEditModal(s);
-                          } else {
-                            setSelectedDate(cell.iso);
-                          }
-                        }}
-                        title={`${fmtTime(s.scheduled_at)} — ${s.supplier_name} · NF ${s.invoice_number}`}
-                      >
-                        <div className="schedule-day-event-time">{fmtTime(s.scheduled_at)}</div>
-                        <div className="schedule-day-event-name">{s.supplier_name}</div>
-                        <div className="schedule-day-event-invoice">NF {s.invoice_number}</div>
-                      </div>
-                    ))}
-                    {remaining > 0 && <div className="schedule-day-more">+{remaining} mais</div>}
-                  </div>
-                )}
+                <IconChevronLeft size={15} />
+              </button>
+              <button
+                type="button"
+                className="za-ops-pill"
+                onClick={() => {
+                  bump();
+                  const t = new Date();
+                  setViewYear(t.getFullYear());
+                  setViewMonth(t.getMonth());
+                  setSelectedDate(todayISO());
+                }}
+              >
+                Hoje
+              </button>
+              <button
+                type="button"
+                className="za-icon-btn"
+                onClick={() => {
+                  bump();
+                  if (viewMonth === 11) { setViewMonth(0); setViewYear(viewYear + 1); }
+                  else setViewMonth(viewMonth + 1);
+                }}
+                aria-label="Próximo mês"
+              >
+                <IconChevronRight size={15} />
+              </button>
+            </div>
+          </div>
+
+          <div className="za-sched-weekdays">
+            {WEEKDAYS.map((d) => <div key={d} className="za-sched-weekday">{d}</div>)}
+          </div>
+
+          <div className="za-sched-grid">
+            {monthGrid.map((cell, i) => {
+              if (!cell) return <div key={`empty-${i}`} className="za-sched-cell is-empty" />;
+              const dayList = byDay[cell.iso] || [];
+              const isToday = cell.iso === todayISO();
+              const isSelected = cell.iso === selectedDate;
+              const hasException = dayList.some((s) => s.is_exception);
+
+              return (
+                <button
+                  key={cell.iso}
+                  type="button"
+                  className={`za-sched-cell ${isToday ? "is-today" : ""} ${isSelected ? "is-selected" : ""} ${hasException ? "has-exception" : ""}`}
+                  onClick={() => { bump(); setSelectedDate(cell.iso); }}
+                >
+                  <span className="za-sched-day-num">{cell.day}</span>
+                  {dayList.length > 0 && (
+                    <span className="za-sched-day-meta">
+                      <span className="za-sched-dots" aria-hidden="true">
+                        {dayList.slice(0, 3).map((s) => (
+                          <span
+                            key={s.id}
+                            className={`za-sched-dot ${s.is_exception ? "is-exception" : ""}`}
+                          />
+                        ))}
+                      </span>
+                      <span className="za-sched-day-count">{dayList.length}</span>
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        <aside className="za-sched-day">
+          <div className="za-sched-day-head">
+            <div>
+              <div className="za-sched-day-date">{fmtDateBR(selectedDate)}</div>
+              <div className="za-sched-day-sub">
+                {daySchedules.length} agendamento{daySchedules.length !== 1 ? "s" : ""}
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      <div className="card" style={{ marginBottom: 20 }} onClick={bump}>
-        <div className="card-title">
-          {fmtDateBR(selectedDate)} — {daySchedules.length} agendamento{daySchedules.length !== 1 ? "s" : ""}
-        </div>
-
-        {loading ? (
-          <div className="schedule-empty">Carregando...</div>
-        ) : daySchedules.length === 0 ? (
-          <div className="schedule-empty">
-            <div className="schedule-empty-icon"><IconCalendar size={36} /></div>
-            <div>Nenhum agendamento nesse dia.</div>
+            </div>
             {canCreate && (
-              <button className="btn-small" style={{ marginTop: 16 }} onClick={openCreateModal}>
-                <IconPlus size={14} /> Criar agendamento para {fmtDateBR(selectedDate)}
+              <button type="button" className="za-ops-pill" onClick={openCreateModal}>
+                <IconPlus size={13} /> Agendar
               </button>
             )}
           </div>
-        ) : (
-          <div className="schedule-list">
-            {daySchedules.map((s) => (
-              <div key={s.id} className="schedule-item">
-                <div className="schedule-item-time">{fmtTime(s.scheduled_at)}</div>
-                <div className="schedule-item-content">
-                  <div className="schedule-item-supplier">
-                    {s.supplier_name}
+
+          {loading ? (
+            <div className="za-inline-empty">Carregando...</div>
+          ) : daySchedules.length === 0 ? (
+            <div className="za-sched-day-empty">
+              <IconCalendar size={26} />
+              <span>Nenhum agendamento neste dia.</span>
+              {canCreate && (
+                <button type="button" className="za-ops-pill" onClick={openCreateModal}>
+                  <IconPlus size={13} /> Criar para {fmtDateBR(selectedDate)}
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="za-sched-day-list">
+              {daySchedules.map((s) => (
+                <div key={s.id} className="za-sched-row">
+                  <div className="za-sched-row-top">
+                    <span className="za-sched-row-time">{fmtTime(s.scheduled_at)}</span>
+                    <span className="za-sched-row-supplier">{s.supplier_name}</span>
                     {s.is_exception && (
-                      <span className="schedule-item-badge exception" style={{ marginLeft: 8, display: "inline-flex", alignItems: "center", gap: 4 }}>
-                        <IconAlertTriangle size={11} /> Exceção
+                      <span className="za-ops-tag is-warn">
+                        <IconAlertTriangle size={10} /> Exceção
                       </span>
                     )}
+                    {(isAdmin || s.created_by_code === loggedOperator?.code) && (
+                      <div className="za-sched-row-actions">
+                        <button
+                          type="button"
+                          className="za-icon-btn"
+                          onClick={() => openEditModal(s)}
+                          title="Editar"
+                        >
+                          <IconEdit size={13} />
+                        </button>
+                        <button
+                          type="button"
+                          className="za-icon-btn is-danger"
+                          onClick={() => removeSchedule(s)}
+                          title="Remover"
+                        >
+                          <IconTrash size={13} />
+                        </button>
+                      </div>
+                    )}
                   </div>
-                  <div className="schedule-item-details">
-                    <span>NF {s.invoice_number}</span>
-                    {s.carrier && <span>{s.carrier}</span>}
-                    {s.purchase_order && <span>Pedido {s.purchase_order}</span>}
-                    <span>{s.volume_weight}</span>
-                    <span>{s.responsible_name}</span>
-                    {s.created_by_name && <span>por {s.created_by_name}</span>}
+                  <div className="za-sched-row-meta">
+                    <span className="za-mono">NF {s.invoice_number}</span>
+                    {s.carrier && <span>· {s.carrier}</span>}
+                    {s.purchase_order && <span>· Pedido {s.purchase_order}</span>}
+                    <span>· {s.volume_weight}</span>
+                    <span>· {s.responsible_name}</span>
+                    {s.created_by_name && <span>· por {s.created_by_name}</span>}
                   </div>
                   {s.is_exception && s.exception_reason && (
-                    <div style={{ fontSize: 12, color: "var(--warning)", marginTop: 8, display: "flex", alignItems: "flex-start", gap: 6 }}>
-                      <IconAlertTriangle size={13} style={{ marginTop: 2, flexShrink: 0 }} />
-                      <span><strong>Motivo da exceção:</strong> {s.exception_reason}</span>
+                    <div className="za-sched-row-note is-warn">
+                      Exceção: {s.exception_reason}
                     </div>
                   )}
                   {s.observation && (
-                    <div style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 8, fontStyle: "italic" }}>
-                      "{s.observation}"
-                    </div>
+                    <div className="za-sched-row-note">“{s.observation}”</div>
                   )}
                 </div>
-                {(isAdmin || s.created_by_code === loggedOperator?.code) && (
-                  <div className="schedule-item-actions">
-                    <button className="btn-small" onClick={() => openEditModal(s)} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                      <IconEdit size={13} /> Editar
-                    </button>
-                    <button className="btn-danger-outline" onClick={() => removeSchedule(s)} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-                      <IconTrash size={13} /> Remover
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </aside>
       </div>
 
       {upcoming.length > 0 && (
-        <div className="card" onClick={bump}>
-          <div className="card-title">Próximos agendamentos</div>
+        <section className="za-list-section" style={{ marginTop: 28 }} onClick={bump}>
+          <div className="za-list-section-head">
+            <span className="za-list-section-title">Próximos agendamentos</span>
+            <span className="za-list-section-count">{upcoming.length}</span>
+          </div>
           <div style={{ overflowX: "auto" }}>
-            <table className="data-table">
+            <table className="data-table ui-responsive-table">
               <thead>
                 <tr><th>Data</th><th>Hora</th><th>Fornecedor</th><th>NF</th><th>Responsável</th><th>Status</th></tr>
               </thead>
               <tbody>
                 {upcoming.map((s) => (
                   <tr key={s.id} style={{ cursor: "pointer" }} onClick={() => setSelectedDate(s.scheduled_date)}>
-                    <td>{fmtDateBR(s.scheduled_date)}</td>
-                    <td style={{ fontFamily: "var(--font-mono)" }}>{fmtTime(s.scheduled_at)}</td>
-                    <td style={{ fontFamily: "var(--font-display)" }}>{s.supplier_name}</td>
-                    <td style={{ fontFamily: "var(--font-mono)" }}>{s.invoice_number}</td>
-                    <td>{s.responsible_name}</td>
-                    <td>
-                      {s.is_exception ? <span className="schedule-item-badge exception">Exceção</span> : <span className="schedule-item-badge regular">Regular</span>}
+                    <td data-label="Data">{fmtDateBR(s.scheduled_date)}</td>
+                    <td data-label="Hora" style={{ fontFamily: "var(--font-mono)" }}>{fmtTime(s.scheduled_at)}</td>
+                    <td data-label="Fornecedor" style={{ fontFamily: "var(--font-display)", fontWeight: 500 }}>{s.supplier_name}</td>
+                    <td data-label="NF" style={{ fontFamily: "var(--font-mono)" }}>{s.invoice_number}</td>
+                    <td data-label="Responsável">{s.responsible_name}</td>
+                    <td data-label="Status">
+                      {s.is_exception ? (
+                        <span className="za-ops-tag is-warn">Exceção</span>
+                      ) : (
+                        <span className="za-ops-tag">Regular</span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
       )}
 
       {showModal && (
