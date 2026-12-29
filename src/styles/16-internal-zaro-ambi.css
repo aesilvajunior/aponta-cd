@@ -1371,3 +1371,260 @@ h1, h2, h3 {
     padding: 6px;
   }
 }
+
+/* ============================================================================
+   GLOBAL BRAND MONOGRAM & ZARO x AMBI AUTH PAGES (/funcionario & LoginScreen)
+   ============================================================================ */
+
+.brand-monogram {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-border-strong);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ui-ink);
+  line-height: 1;
+}
+
+.za-auth-page {
+  min-height: 100dvh;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  font-family: var(--font-display);
+  display: flex;
+  flex-direction: column;
+}
+
+.za-auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px clamp(20px, 4vw, 48px);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-auth-topbar-left,
+.za-auth-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.za-auth-back {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--ui-ink-muted);
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  padding: 6px 4px;
+  transition: color 150ms ease;
+}
+
+.za-auth-back:hover {
+  color: var(--ui-ink);
+}
+
+.za-auth-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px 64px;
+}
+
+.za-auth-shell {
+  width: 100%;
+  max-width: 380px;
+}
+
+.za-auth-modal {
+  width: 100%;
+  max-width: 420px;
+  background: var(--ui-bg);
+  color: var(--ui-ink);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 10px;
+  padding: 28px;
+}
+
+.za-auth-head {
+  margin-bottom: 28px;
+}
+
+.za-auth-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: var(--ui-ink);
+  line-height: 1.15;
+}
+
+.za-auth-sub {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--ui-ink-muted);
+  line-height: 1.45;
+}
+
+.za-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.za-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.za-auth-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ui-ink-muted);
+}
+
+.za-auth-input {
+  width: 100%;
+  min-height: 50px;
+  padding: 0 14px;
+  background: var(--ui-surface);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 6px;
+  color: var(--ui-ink);
+  font-family: var(--font-display);
+  font-size: 16px;
+  outline: none;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.za-auth-input-mono {
+  font-family: var(--font-mono);
+  letter-spacing: 0.08em;
+}
+
+.za-auth-input-pass {
+  padding-right: 76px;
+}
+
+.za-auth-input::placeholder {
+  color: var(--ui-ink-faint);
+}
+
+.za-auth-input-pass:focus::placeholder {
+  color: transparent;
+}
+
+.za-auth-input:focus {
+  border-color: var(--accent);
+}
+
+.za-auth-pass-wrap {
+  position: relative;
+}
+
+.za-auth-pass-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--ui-ink-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  padding: 8px 10px;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+
+.za-auth-pass-toggle:hover {
+  color: var(--ui-ink);
+}
+
+.za-auth-hint {
+  font-size: 12px;
+  color: var(--ui-ink-faint);
+  line-height: 1.4;
+}
+
+.za-auth-error {
+  padding: 11px 13px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.za-auth-submit {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 50px;
+  margin-top: 6px;
+  padding: 0 20px;
+  border: 1px solid var(--ui-ink);
+  border-radius: 6px;
+  background: var(--ui-ink);
+  color: var(--ui-bg);
+  font-family: var(--font-display);
+  font-size: 14.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+}
+
+.za-auth-submit:hover:not(:disabled) {
+  opacity: 0.88;
+}
+
+.za-auth-submit:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+.za-auth-secondary {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  background: transparent;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: 6px;
+  color: var(--ui-ink-muted);
+  font-family: var(--font-display);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 150ms ease, border-color 150ms ease;
+}
+
+.za-auth-secondary:hover {
+  color: var(--ui-ink);
+  border-color: var(--ui-ink);
+}
+
+.za-auth-foot-note {
+  margin: 22px 0 0;
+  font-size: 12.5px;
+  color: var(--ui-ink-faint);
+  line-height: 1.5;
+}

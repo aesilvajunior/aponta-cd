@@ -38,103 +38,89 @@ export default function LoginScreen({ onBackToLanding }) {
   }
 
   return (
-    <div className="login-page">
-      <div className="login-theme-corner">
-        <ThemeToggle compact />
-      </div>
-      <div className="login-card">
-        <div className="login-brand" style={{ justifyContent: "center" }}>
-          <BrandMark variant="lockup" />
+    <div className="za-auth-page">
+      <header className="za-auth-topbar">
+        <div className="za-auth-topbar-left">
+          <BrandMark variant="wordmark" />
         </div>
-
-        <h1 className="login-title">Entrar</h1>
-        <p className="login-sub">Acesso restrito à equipe</p>
-
-        <form onSubmit={handleLogin} style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-          <div>
-            <label className="login-label">E-mail</label>
-            <input
-              type="email"
-              className="login-field"
-              placeholder="seuemail@exemplo.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              autoFocus
-              autoComplete="email"
-              disabled={loading}
-            />
-          </div>
-
-          <div>
-            <label className="login-label">Senha</label>
-            <div style={{ position: "relative" }}>
-              <input
-                type={showPassword ? "text" : "password"}
-                className="login-field"
-                placeholder="Sua senha"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                autoComplete="current-password"
-                disabled={loading}
-                style={{ paddingRight: 80 }}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                style={{
-                  position: "absolute",
-                  right: 10,
-                  top: "50%",
-                  transform: "translateY(-50%)",
-                  background: "transparent",
-                  border: "none",
-                  color: "var(--text-muted)",
-                  cursor: "pointer",
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: "6px 10px",
-                  fontFamily: "inherit",
-                  letterSpacing: "0.05em",
-                  borderRadius: 6,
-                }}
-              >
-                {showPassword ? "OCULTAR" : "MOSTRAR"}
-              </button>
-            </div>
-          </div>
-
-          {error && (
-            <div className="login-error">{error}</div>
+        <div className="za-auth-topbar-right">
+          {onBackToLanding && (
+            <button
+              type="button"
+              className="za-auth-back"
+              onClick={onBackToLanding}
+            >
+              ← Início
+            </button>
           )}
+          <ThemeToggle compact showColors={false} />
+        </div>
+      </header>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ marginTop: 8 }}
-            disabled={loading}
-          >
-            {loading ? "Entrando..." : "Entrar"}
-          </button>
-        </form>
+      <main className="za-auth-main">
+        <div className="za-auth-shell">
+          <div className="za-auth-head">
+            <h1 className="za-auth-title">Entrar</h1>
+            <p className="za-auth-sub">Acesso restrito à equipe do CD.</p>
+          </div>
 
-        <p style={{ fontSize: 12, color: "var(--text-faint)", marginTop: 22, textAlign: "center", lineHeight: 1.5 }}>
-          Não tem acesso? Fale com o administrador do sistema.
-        </p>
-        {onBackToLanding && (
-          <button
-            type="button"
-            className="btn-small"
-            style={{ width: "100%", marginTop: 12, justifyContent: "center" }}
-            onClick={onBackToLanding}
-          >
-            ← Voltar para a apresentação
-          </button>
-        )}
-      </div>
+          <form onSubmit={handleLogin} className="za-auth-form">
+            <div className="za-auth-field">
+              <label className="za-auth-label" htmlFor="login-email">E-mail</label>
+              <input
+                id="login-email"
+                type="email"
+                className="za-auth-input"
+                placeholder="nome@empresa.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                autoFocus
+                autoComplete="email"
+                disabled={loading}
+              />
+            </div>
 
-      <div className="login-footer">
-        Aponta CD
-      </div>
+            <div className="za-auth-field">
+              <label className="za-auth-label" htmlFor="login-pass">Senha</label>
+              <div className="za-auth-pass-wrap">
+                <input
+                  id="login-pass"
+                  type={showPassword ? "text" : "password"}
+                  className="za-auth-input za-auth-input-pass"
+                  placeholder="••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  className="za-auth-pass-toggle"
+                  onClick={() => setShowPassword((v) => !v)}
+                >
+                  {showPassword ? "Ocultar" : "Ver"}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="za-auth-error" role="alert">{error}</div>
+            )}
+
+            <button
+              type="submit"
+              className="za-auth-submit"
+              disabled={loading}
+            >
+              {loading ? "Entrando..." : "Entrar"}
+            </button>
+          </form>
+
+          <p className="za-auth-foot-note">
+            Sem acesso? Fale com o líder ou administrador do CD.
+          </p>
+        </div>
+      </main>
     </div>
   );
 }

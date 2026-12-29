@@ -6,21 +6,11 @@ import React from "react";
  * neo-grotesco limpo de estúdio minimalista.
  */
 export default function BrandMark({ variant = "lockup", className = "" }) {
-  if (variant === "wordmark") {
-    return (
-      <span className={`brand-lockup brand-lockup-wordmark ${className}`.trim()}>
-        <span className="brand-wordmark">
-          <span className="brand-word-aponta">aponta</span>
-          <span className="brand-word-cd">cd</span>
-        </span>
-      </span>
-    );
-  }
-
   if (variant === "icon") {
     return (
-      <span className={`brand-emblem brand-emblem-only ${className}`.trim()} aria-label="Aponta CD">
-        <img src="/logo-aponta-cd.jpg" alt="Aponta CD" className="brand-emblem-img" />
+      <span className={`brand-monogram ${className}`.trim()} aria-label="Aponta CD">
+        <span>a</span>
+        <span className="brand-word-cd">c</span>
       </span>
     );
   }
@@ -38,14 +28,10 @@ export default function BrandMark({ variant = "lockup", className = "" }) {
   }
 
   return (
-    <span className={`brand-lockup ${className}`.trim()}>
-      <span className="brand-emblem">
-        <img src="/logo-aponta-cd.jpg" alt="" aria-hidden="true" className="brand-emblem-img" />
-      </span>
+    <span className={`brand-lockup brand-lockup-wordmark ${className}`.trim()}>
       <span className="brand-wordmark">
         <span className="brand-word-aponta">aponta</span>
         <span className="brand-word-cd">cd</span>
-        <span className="brand-word-slash" aria-hidden="true">/</span>
       </span>
     </span>
   );

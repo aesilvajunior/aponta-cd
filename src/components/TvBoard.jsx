@@ -90,36 +90,36 @@ function stdDev(arr) {
 
 const PALETTES = {
   dark: {
-    bg: "#0a0e14",
-    surface: "#111823",
-    border: "#1f2937",
-    text: "#f3f4f6",
-    textMuted: "#94a3b8",
+    bg: "#07090d",
+    surface: "#0d1118",
+    border: "rgba(255, 255, 255, 0.09)",
+    text: "#f4f3ef",
+    textMuted: "rgba(244, 243, 239, 0.56)",
     accent: ACCENT_DARK,
     danger: "#f87171",
     warning: "#fbbf24",
     ok: "#34d399",
     purple: "#c084fc",
     blue: "#60a5fa",
-    gradient: "radial-gradient(ellipse at top, #0f1a2e 0%, #0a0e14 60%)",
+    gradient: "#07090d",
     medalColors: ["#fbbf24", "#cbd5e1", "#b45309"],
-    medalText: "#0a0e14",
+    medalText: "#07090d",
   },
   light: {
-    bg: "#f5f6f8",
+    bg: "#faf9f6",
     surface: "#ffffff",
-    border: "#e5e7eb",
-    text: "#111827",
-    textMuted: "#6b7280",
+    border: "rgba(11, 14, 20, 0.10)",
+    text: "#0b0e14",
+    textMuted: "rgba(11, 14, 20, 0.56)",
     accent: ACCENT_LIGHT,
-    danger: "#ef4444",
-    warning: "#f59e0b",
-    ok: "#10b981",
-    purple: "#8b5cf6",
-    blue: "#3b82f6",
-    gradient: "radial-gradient(ellipse at top, #e0eaf3 0%, #f5f6f8 60%)",
-    medalColors: ["#fbbf24", "#cbd5e1", "#b45309"],
-    medalText: "#0a0e14",
+    danger: "#dc2626",
+    warning: "#d97706",
+    ok: "#059669",
+    purple: "#7c3aed",
+    blue: "#2563eb",
+    gradient: "#faf9f6",
+    medalColors: ["#d97706", "#64748b", "#92400e"],
+    medalText: "#ffffff",
   },
 };
 
@@ -504,8 +504,8 @@ export default function TvBoard() {
         minHeight: "100vh",
         background: p.gradient,
         color: p.text,
-        fontFamily: "'PP Neue Montreal', 'Inter', -apple-system, system-ui, sans-serif",
-        padding: "28px 36px 100px 36px",
+        fontFamily: "'Geist', -apple-system, system-ui, sans-serif",
+        padding: "28px 36px 96px 36px",
         display: "flex",
         flexDirection: "column",
         overflow: "hidden",
@@ -549,84 +549,87 @@ export default function TvBoard() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 22,
+          marginBottom: 24,
           borderBottom: `1px solid ${p.border}`,
-          paddingBottom: 16,
+          paddingBottom: 18,
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 20 }}>
-          <BrandMark variant="lockup" />
-          <div style={{ width: 1, height: 34, background: p.border }} />
+          <BrandMark variant="wordmark" />
+          <div style={{ width: 1, height: 28, background: p.border }} />
           <div>
-            <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-0.03em", display: "flex", alignItems: "center", gap: 12 }}>
+            <div style={{ fontSize: 22, fontWeight: 500, letterSpacing: "-0.025em", display: "flex", alignItems: "center", gap: 12 }}>
               <span>Atividades em andamento</span>
               <span
                 style={{
                   display: "inline-flex",
                   alignItems: "center",
                   gap: 6,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  padding: "4px 10px",
-                  borderRadius: 999,
-                  background: isMorningShift ? "rgba(14, 165, 198, 0.16)" : "rgba(245, 158, 11, 0.16)",
-                  color: isMorningShift ? "#38bdf8" : "#fbbf24",
-                  border: `1px solid ${isMorningShift ? "rgba(56, 189, 248, 0.35)" : "rgba(251, 191, 36, 0.35)"}`,
+                  fontFamily: "'JetBrains Mono', monospace",
+                  fontSize: 11,
+                  fontWeight: 500,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  padding: "3px 9px",
+                  borderRadius: 4,
+                  color: p.textMuted,
+                  border: `1px solid ${p.border}`,
                 }}
               >
-                {isMorningShift ? <IconCloudSun size={14} /> : <IconSun size={14} />}
+                {isMorningShift ? <IconCloudSun size={12} /> : <IconSun size={12} />}
                 {isMorningShift ? "Turno Manhã" : "Turno Tarde"}
               </span>
             </div>
-            <div style={{ color: p.textMuted, fontSize: 13, marginTop: 3, fontWeight: 500 }}>
-              Operação ao vivo
-              {stationFilter && (
-                <span
-                  style={{
-                    marginLeft: 12,
-                    background: p.accent,
-                    color: "#0a0e14",
-                    padding: "3px 10px",
-                    borderRadius: 6,
-                    fontWeight: 700,
-                    fontSize: 12,
-                    display: "inline-flex",
-                    alignItems: "center",
-                    gap: 5,
-                  }}
-                >
-                  <IconMapPin size={11} /> {stationFilter}
-                </span>
-              )}
-              {activityAlerts.length > 0 && (
-                <span style={{ marginLeft: 14, color: p.danger, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                  <IconAlertTriangle size={13} /> {activityAlerts.length} alerta{activityAlerts.length > 1 ? "s" : ""}
-                </span>
-              )}
-              {staleIds.size > 0 && (
-                <span style={{ marginLeft: 14, color: p.warning, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}>
-                  <IconClock size={13} /> {staleIds.size} sumiu{staleIds.size > 1 ? "ram" : ""}
-                </span>
-              )}
-            </div>
+            {(stationFilter || activityAlerts.length > 0 || staleIds.size > 0) && (
+              <div style={{ color: p.textMuted, fontSize: 12.5, marginTop: 4, fontWeight: 500, display: "flex", alignItems: "center", gap: 12 }}>
+                {stationFilter && (
+                  <span
+                    style={{
+                      border: `1px solid ${p.accent}`,
+                      color: p.accent,
+                      padding: "2px 8px",
+                      borderRadius: 4,
+                      fontFamily: "'JetBrains Mono', monospace",
+                      fontSize: 11,
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                  >
+                    <IconMapPin size={11} /> {stationFilter}
+                  </span>
+                )}
+                {activityAlerts.length > 0 && (
+                  <span style={{ color: p.danger, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <IconAlertTriangle size={13} /> {activityAlerts.length} alerta{activityAlerts.length > 1 ? "s" : ""}
+                  </span>
+                )}
+                {staleIds.size > 0 && (
+                  <span style={{ color: p.warning, fontFamily: "'JetBrains Mono', monospace", fontSize: 12, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 5 }}>
+                    <IconClock size={13} /> {staleIds.size} sem retorno
+                  </span>
+                )}
+              </div>
+            )}
           </div>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-          <ThemeToggle compact />
+          <ThemeToggle compact showColors={false} />
           <div style={{ textAlign: "right" }}>
             <div
               style={{
                 fontFamily: "'JetBrains Mono', monospace",
-                fontSize: 34,
-                fontWeight: 600,
+                fontSize: 38,
+                fontWeight: 500,
                 letterSpacing: "-0.03em",
                 fontVariantNumeric: "tabular-nums",
                 color: p.text,
+                lineHeight: 1,
               }}
             >
               {fmtClock(now)}
             </div>
-            <div style={{ color: p.textMuted, fontSize: 13, textTransform: "capitalize", marginTop: 2 }}>
+            <div style={{ color: p.textMuted, fontSize: 12, textTransform: "capitalize", marginTop: 4, fontFamily: "'JetBrains Mono', monospace" }}>
               {fmtDate(now)}
             </div>
           </div>
@@ -667,7 +670,7 @@ export default function TvBoard() {
                 : "Nenhuma atividade em andamento"}
             </div>
           ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+            <div style={{ display: "flex", flexDirection: "column" }}>
               {sorted.map((s, i) => {
                 const isNew = !seenSessions.current.has(s.operator_code);
                 const isAlert = alertIds.has(s.operator_code);
@@ -690,100 +693,96 @@ export default function TvBoard() {
                     key={s.operator_code}
                     className={`${isNew ? "tv-row-enter" : ""} ${isAlert ? "tv-alert" : ""}`}
                     style={{
-                      background: p.surface,
-                      border: `1px solid ${isAlert ? "#7f1d1d" : isStale || isNearLimit ? p.warning : p.border}`,
-                      borderRadius: 12,
-                      padding: "16px 22px",
+                      background: isAlert
+                        ? "rgba(248, 113, 113, 0.08)"
+                        : isNearLimit || isStale
+                        ? "rgba(251, 191, 36, 0.06)"
+                        : "transparent",
+                      borderBottom: `1px solid ${isAlert ? p.danger : isNearLimit || isStale ? p.warning : p.border}`,
+                      borderRadius: isAlert || isNearLimit || isStale ? 6 : 0,
+                      padding: "16px 14px",
                       display: "flex",
                       alignItems: "center",
                       gap: 18,
                       position: "relative",
                       overflow: "hidden",
                       animationDelay: isNew ? `${i * 0.05}s` : "0s",
-                      opacity: isPaused ? 0.85 : 1,
+                      opacity: isPaused ? 0.65 : 1,
                     }}
                   >
-                    <div style={{ position: "absolute", top: 0, left: 0, bottom: 0, width: 4, background: accentColor }} />
                     <div
                       className={isPaused ? "" : "tv-pulse"}
                       style={{
-                        width: 10, height: 10, borderRadius: "50%",
+                        width: 8, height: 8, borderRadius: "50%",
                         background: accentColor, flexShrink: 0,
-                        boxShadow: `0 0 10px ${accentColor}`,
                       }}
                     />
-                    <div style={{ flex: "0 0 200px", minWidth: 0 }}>
-                      <div style={{ fontSize: 19, fontWeight: 700, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                    <div style={{ flex: "0 0 210px", minWidth: 0 }}>
+                      <div style={{ fontSize: 18, fontWeight: 500, letterSpacing: "-0.015em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {displayName(s.operator_name)}
                       </div>
-                      <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 3, flexWrap: "wrap" }}>
+                      <div style={{ display: "flex", gap: 6, alignItems: "center", marginTop: 4, flexWrap: "wrap" }}>
                         {s.station && (
-                          <span style={{ fontSize: 11, color: p.textMuted, display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <span style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: p.textMuted, display: "inline-flex", alignItems: "center", gap: 3 }}>
                             <IconMapPin size={10} /> {s.station}
                           </span>
                         )}
                         {s.is_encaixe && (
-                          <span style={{ background: `${p.warning}26`, color: p.warning, padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                          <span style={{ border: `1px solid ${p.warning}`, color: p.warning, padding: "1px 6px", borderRadius: 4, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
                             <IconZap size={10} /> ENCAIXE
                           </span>
                         )}
                         {isPaused && (
-  <span
-    style={{
-      background: `${p.textMuted}33`,
-      color: p.textMuted,
-      padding: "2px 8px",
-      borderRadius: 4,
-      fontSize: 10,
-      fontWeight: 700,
-      letterSpacing: "0.04em",
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 4,
-    }}
-  >
-    <IconPause size={10} /> PAUSADO
-  </span>
-)}
+                          <span style={{ border: `1px solid ${p.border}`, color: p.textMuted, padding: "1px 6px", borderRadius: 4, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                            <IconPause size={10} /> PAUSADO
+                          </span>
+                        )}
                         {isAlert && !isPaused && (
-                          <span style={{ background: `${p.danger}33`, color: p.danger, padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                            <IconAlertTriangle size={10} /> DEMORADA
+                          <span style={{ border: `1px solid ${p.danger}`, color: p.danger, padding: "1px 6px", borderRadius: 4, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                            <IconAlertTriangle size={10} /> ACIMA DO LIMITE
+                          </span>
+                        )}
+                        {isNearLimit && !isPaused && (
+                          <span style={{ border: `1px solid ${p.warning}`, color: p.warning, padding: "1px 6px", borderRadius: 4, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em" }}>
+                            80%
                           </span>
                         )}
                         {isStale && (
-                          <span style={{ background: `${p.warning}33`, color: p.warning, padding: "2px 8px", borderRadius: 4, fontSize: 10, fontWeight: 700, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
-                            <IconClock size={10} /> SUMIU
+                          <span style={{ border: `1px solid ${p.warning}`, color: p.warning, padding: "1px 6px", borderRadius: 4, fontFamily: "'JetBrains Mono', monospace", fontSize: 10, fontWeight: 600, letterSpacing: "0.04em", display: "inline-flex", alignItems: "center", gap: 3 }}>
+                            <IconClock size={10} /> SEM RETORNO
                           </span>
                         )}
                       </div>
                     </div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ color: p.accent, fontSize: 18, fontWeight: 700, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <div style={{ color: p.text, fontSize: 17, fontWeight: 500, letterSpacing: "-0.015em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {s.activity}
                       </div>
                       {(s.transfer_type || s.customer_name || s.order_number || s.vehicle) && (
-                        <div style={{ fontSize: 12, color: p.textMuted, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <div style={{ fontSize: 12.5, color: p.textMuted, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {s.transfer_type && (<>{s.transfer_type}{s.transfer_number ? ` #${s.transfer_number}` : ""}{s.transfer_urgent ? " · urgente" : ""}</>)}
                           {s.customer_name && (s.transfer_type ? " · " : "") + s.customer_name}
-                          {s.order_number && ` · Pedido ${s.order_number}`}
+                          {s.order_number && ` · #${s.order_number}`}
                           {s.vehicle && ` · ${s.vehicle}`}
                         </div>
                       )}
                     </div>
-                    <div style={{ textAlign: "right", flexShrink: 0, minWidth: 120 }}>
+                    <div style={{ textAlign: "right", flexShrink: 0, minWidth: 136 }}>
                       <div
                         style={{
                           fontFamily: "'JetBrains Mono', monospace",
-                          fontSize: 20, fontWeight: 600,
-                          color: isPaused ? p.textMuted : isAlert ? p.danger : isStale ? p.warning : p.text,
-                          letterSpacing: "-0.02em",
+                          fontSize: 26, fontWeight: 500,
+                          fontVariantNumeric: "tabular-nums",
+                          color: isPaused ? p.textMuted : isAlert ? p.danger : isStale || isNearLimit ? p.warning : p.text,
+                          letterSpacing: "-0.025em",
+                          lineHeight: 1.1,
                         }}
                       >
                         {timeAgo(s.start_time, now - pausedSecs * 1000)}
                       </div>
-                      <div style={{ fontSize: 11, color: p.textMuted, marginTop: 3 }}>
-                        início {fmtClock(s.start_time)}
-                        {pausedSecs > 0 && ` · pausado ${fmtDuration(pausedSecs)}`}
+                      <div style={{ fontSize: 11, fontFamily: "'JetBrains Mono', monospace", color: p.textMuted, marginTop: 4 }}>
+                        {fmtClock(s.start_time)}
+                        {pausedSecs > 0 && ` · pausa ${fmtDuration(pausedSecs)}`}
                       </div>
                     </div>
                   </div>
@@ -793,20 +792,21 @@ export default function TvBoard() {
           )}
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: 14, overflowY: "auto", paddingRight: 4 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 22, overflowY: "auto", paddingLeft: 20, borderLeft: `1px solid ${p.border}` }}>
           <div
             style={{
-              background: p.surface,
-              border: `1px solid ${mesaAcumulando ? p.danger : p.border}`,
-              borderRadius: 14,
-              padding: "18px 20px",
+              background: mesaAcumulando ? "rgba(248, 113, 113, 0.08)" : "transparent",
+              border: mesaAcumulando ? `1px solid ${p.danger}` : "none",
+              borderBottom: mesaAcumulando ? `1px solid ${p.danger}` : `1px solid ${p.border}`,
+              borderRadius: mesaAcumulando ? 8 : 0,
+              padding: mesaAcumulando ? "16px 16px" : "0 0 18px",
             }}
           >
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: p.accent, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 500, color: p.textMuted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
                 Mesa de conferência
               </div>
-              <div style={{ display: "flex", gap: 12, fontSize: 12, fontWeight: 600 }}>
+              <div style={{ display: "flex", gap: 12, fontFamily: "'JetBrains Mono', monospace", fontSize: 11.5, fontWeight: 500 }}>
                 <span style={{ color: waiting.length > 0 ? p.warning : p.textMuted }}>
                   {waiting.length} aguard.
                 </span>
@@ -854,49 +854,46 @@ export default function TvBoard() {
             )}
           </div>
 
-          <div style={{ background: p.surface, border: `1px solid ${p.border}`, borderRadius: 14, padding: "18px 20px" }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: p.accent, letterSpacing: "0.08em", textTransform: "uppercase", marginBottom: 6 }}>
-              Ranking do dia
-            </div>
-            <div style={{ fontSize: 11, color: p.textMuted, marginBottom: 14 }}>
-              {todayEntries.length} registros hoje
-              {todayShortages.length > 0 && (
-                <span style={{ color: p.danger, fontWeight: 600 }}>
-                  {" · "} {todayShortages.length} falta{todayShortages.length > 1 ? "s" : ""}
-                </span>
-              )}
+          <div style={{ padding: "0 0 16px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 12 }}>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, fontWeight: 500, color: p.textMuted, letterSpacing: "0.08em", textTransform: "uppercase" }}>
+                Ranking do dia
+              </div>
+              <div style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: p.textMuted }}>
+                {todayEntries.length} reg.
+                {todayShortages.length > 0 && (
+                  <span style={{ color: p.danger, fontWeight: 600 }}>
+                    {" · "} {todayShortages.length} falta{todayShortages.length > 1 ? "s" : ""}
+                  </span>
+                )}
+              </div>
             </div>
 
             {ranking.length === 0 ? (
-              <div style={{ color: p.textMuted, fontSize: 12.5, padding: "10px 0", textAlign: "center" }}>
+              <div style={{ color: p.textMuted, fontSize: 12.5, padding: "10px 0" }}>
                 Sem registros ainda
               </div>
             ) : (
-              <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", flexDirection: "column" }}>
                 {ranking.map((r, i) => {
                   const isTop3 = i < 3;
                   return (
-                    <div key={r.name} className="tv-rank-enter" style={{ display: "flex", gap: 10, padding: "7px 0", borderBottom: i < ranking.length - 1 ? `1px solid ${p.border}` : "none", animationDelay: `${i * 0.06}s` }}>
+                    <div key={r.name} className="tv-rank-enter" style={{ display: "flex", alignItems: "baseline", gap: 12, padding: "9px 0", borderBottom: i < ranking.length - 1 ? `1px solid ${p.border}` : "none", animationDelay: `${i * 0.06}s` }}>
                       <div
                         style={{
-                          width: 26, height: 26, borderRadius: "50%",
-                          background: isTop3 ? p.medalColors[i] : p.border,
-                          color: isTop3 ? p.medalText : p.textMuted,
-                          display: "flex", alignItems: "center", justifyContent: "center",
-                          fontWeight: 800, fontSize: 11, flexShrink: 0,
+                          fontFamily: "'JetBrains Mono', monospace",
+                          color: isTop3 ? p.accent : p.textMuted,
+                          fontWeight: 600, fontSize: 12, flexShrink: 0, width: 22,
                         }}
                       >
-                        {i + 1}
+                        {String(i + 1).padStart(2, "0")}
                       </div>
                       <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ fontSize: 12.5, fontWeight: 700, color: p.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                        <div style={{ fontSize: 13.5, fontWeight: 500, color: p.text, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                           {displayName(r.name)}
                         </div>
-                        <div style={{ fontSize: 11, color: p.accent, fontWeight: 600, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                          {r.mainActivity}
-                        </div>
-                        <div style={{ fontSize: 10, color: p.textMuted, marginTop: 2 }}>
-                          {fmtDuration(r.totalSeconds)} · {r.count} {r.count === 1 ? "registro" : "registros"}
+                        <div style={{ fontSize: 11, color: p.textMuted, marginTop: 2, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                          {r.mainActivity} · <span style={{ fontFamily: "'JetBrains Mono', monospace" }}>{fmtDuration(r.totalSeconds)}</span> · {r.count}
                         </div>
                       </div>
                     </div>

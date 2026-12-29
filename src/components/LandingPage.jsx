@@ -11,8 +11,6 @@ import ThemeToggle from "./ThemeToggle";
 import BrandMark from "./BrandMark";
 import {
   IconChevronRight,
-  IconLock,
-  IconCheck,
 } from "./Icons";
 
 const EASE_LUXE = [0.16, 1, 0.3, 1];
@@ -261,131 +259,122 @@ export default function LandingPage({
   // Página dedicada em /funcionario para o colaborador entrar com código + senha
   if (standaloneGate) {
     return (
-      <div className="login-page">
-        <div className="login-theme-corner">
-          <ThemeToggle compact showColors={false} />
-        </div>
-
-        <div className={`br-modal-card ${shake ? "shake" : ""}`} style={{ maxWidth: 440 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
-            <BrandMark variant="lockup" />
+      <div className="za-auth-page">
+        <header className="za-auth-topbar">
+          <div className="za-auth-topbar-left">
+            <BrandMark variant="wordmark" />
+          </div>
+          <div className="za-auth-topbar-right">
             {onBackToLanding && (
               <a
                 href="/"
-                className="btn-small"
-                style={{ textDecoration: "none" }}
+                className="za-auth-back"
                 onClick={(e) => {
                   e.preventDefault();
                   onBackToLanding();
                 }}
               >
-                Voltar ao início
+                ← Início
               </a>
             )}
+            <ThemeToggle compact showColors={false} />
           </div>
+        </header>
 
-          <div className="br-operator-head" style={{ marginBottom: 18 }}>
-            <div className="br-operator-icon">
-              <IconLock size={18} />
-            </div>
-            <div>
-              <h2 id="employee-modal-title">Área do Funcionário</h2>
-              <p>Informe seu código e sua senha para acessar</p>
-            </div>
-          </div>
-
-          <form onSubmit={handleCodeSubmit} autoComplete="off" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            <div>
-              <label className="br-field-label" htmlFor="emp-code-standalone">Código do funcionário</label>
-              <input
-                id="emp-code-standalone"
-                name="aponta_emp_code_guard"
-                ref={inputRef}
-                type="text"
-                inputMode="numeric"
-                className="br-code-input"
-                placeholder="Digite seu código"
-                value={code}
-                readOnly={!empFieldsUnlocked}
-                onFocus={() => setEmpFieldsUnlocked(true)}
-                onPointerDown={() => setEmpFieldsUnlocked(true)}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  if (val.includes("@")) return;
-                  setCodeError("");
-                  setCode(val);
-                }}
-                autoComplete="off"
-                data-lpignore="true"
-                data-1p-ignore="true"
-                data-form-type="other"
-              />
+        <main className="za-auth-main">
+          <div className={`za-auth-shell ${shake ? "shake" : ""}`}>
+            <div className="za-auth-head">
+              <h1 id="employee-modal-title" className="za-auth-title">Área do Funcionário</h1>
+              <p className="za-auth-sub">Informe seu código e senha para acessar.</p>
             </div>
 
-            <div>
-              <label className="br-field-label" htmlFor="emp-pass-standalone">Senha</label>
-              <div style={{ position: "relative" }}>
+            <form onSubmit={handleCodeSubmit} autoComplete="off" className="za-auth-form">
+              <div className="za-auth-field">
+                <label className="za-auth-label" htmlFor="emp-code-standalone">Código</label>
                 <input
-                  id="emp-pass-standalone"
-                  name="aponta_emp_pass_guard"
-                  type={showPass ? "text" : "password"}
+                  id="emp-code-standalone"
+                  name="aponta_emp_code_guard"
+                  ref={inputRef}
+                  type="text"
                   inputMode="numeric"
-                  className="br-code-input"
-                  style={{ paddingRight: 78 }}
-                  placeholder="••••"
-                  value={password}
+                  className="za-auth-input za-auth-input-mono"
+                  placeholder="Digite seu código"
+                  value={code}
                   readOnly={!empFieldsUnlocked}
                   onFocus={() => setEmpFieldsUnlocked(true)}
                   onPointerDown={() => setEmpFieldsUnlocked(true)}
                   onChange={(e) => {
+                    const val = e.target.value;
+                    if (val.includes("@")) return;
                     setCodeError("");
-                    setPassword(e.target.value);
+                    setCode(val);
                   }}
-                  autoComplete="new-password"
+                  autoComplete="off"
                   data-lpignore="true"
                   data-1p-ignore="true"
                   data-form-type="other"
                 />
-                <button
-                  type="button"
-                  className="br-pass-toggle"
-                  onClick={() => setShowPass((v) => !v)}
-                >
-                  {showPass ? "Ocultar" : "Ver"}
-                </button>
               </div>
-              <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 5 }}>
-                Primeiro acesso: use os números do seu próprio código como senha.
-              </div>
-            </div>
 
-            {codeError && (
-              <div className="login-error" role="alert" style={{ margin: 0 }}>
-                {codeError}
+              <div className="za-auth-field">
+                <label className="za-auth-label" htmlFor="emp-pass-standalone">Senha</label>
+                <div className="za-auth-pass-wrap">
+                  <input
+                    id="emp-pass-standalone"
+                    name="aponta_emp_pass_guard"
+                    type={showPass ? "text" : "password"}
+                    inputMode="numeric"
+                    className="za-auth-input za-auth-input-mono za-auth-input-pass"
+                    placeholder="••••"
+                    value={password}
+                    readOnly={!empFieldsUnlocked}
+                    onFocus={() => setEmpFieldsUnlocked(true)}
+                    onPointerDown={() => setEmpFieldsUnlocked(true)}
+                    onChange={(e) => {
+                      setCodeError("");
+                      setPassword(e.target.value);
+                    }}
+                    autoComplete="new-password"
+                    data-lpignore="true"
+                    data-1p-ignore="true"
+                    data-form-type="other"
+                  />
+                  <button
+                    type="button"
+                    className="za-auth-pass-toggle"
+                    onClick={() => setShowPass((v) => !v)}
+                  >
+                    {showPass ? "Ocultar" : "Ver"}
+                  </button>
+                </div>
+                <div className="za-auth-hint">
+                  Primeiro acesso: use os números do seu código como senha.
+                </div>
               </div>
+
+              {codeError && (
+                <div className="za-auth-error" role="alert">
+                  {codeError}
+                </div>
+              )}
+
+              <button type="submit" className="za-auth-submit">
+                <span>Entrar</span>
+                <IconChevronRight size={15} />
+              </button>
+            </form>
+
+            {activeOperatorsCount === 0 && onOperatorLogin && (
+              <button
+                type="button"
+                className="za-auth-secondary"
+                onClick={() => onOperatorLogin({ code: "ADMIN", name: "Administrador", role: "lider" })}
+              >
+                Primeiro acesso (cadastrar equipe)
+              </button>
             )}
-
-            <button type="submit" className="br-submit-btn" style={{ marginTop: 4 }}>
-              <span>Entrar no sistema</span>
-              <IconChevronRight size={16} />
-            </button>
-          </form>
-
-          {activeOperatorsCount === 0 && onOperatorLogin && (
-            <button
-              type="button"
-              className="btn-small"
-              style={{ width: "100%", marginTop: 12, justifyContent: "center" }}
-              onClick={() => onOperatorLogin({ code: "ADMIN", name: "Administrador", role: "lider" })}
-            >
-              Primeiro acesso (cadastrar equipe)
-            </button>
-          )}
-
-          <div className="br-operator-foot" style={{ justifyContent: "center" }}>
-            <span><IconCheck size={13} /> Acesso protegido</span>
           </div>
-        </div>
+        </main>
       </div>
     );
   }
@@ -670,17 +659,17 @@ export default function LandingPage({
         {isOperatorGate && authModalOpen && (
           <div className="br-modal-backdrop" onClick={() => setAuthModalOpen(false)}>
             <div
-              className={`br-modal-card ${shake ? "shake" : ""}`}
+              className={`za-auth-modal ${shake ? "shake" : ""}`}
               onClick={(e) => e.stopPropagation()}
               role="dialog"
               aria-modal="true"
               aria-labelledby="employee-modal-title"
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-                <BrandMark variant="lockup" />
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 24 }}>
+                <BrandMark variant="wordmark" />
                 <button
                   type="button"
-                  className="br-modal-close"
+                  className="za-icon-btn"
                   onClick={() => setAuthModalOpen(false)}
                   aria-label="Fechar"
                 >
@@ -688,26 +677,21 @@ export default function LandingPage({
                 </button>
               </div>
 
-              <div className="br-operator-head" style={{ marginBottom: 18 }}>
-                <div className="br-operator-icon">
-                  <IconLock size={18} />
-                </div>
-                <div>
-                  <h2 id="employee-modal-title">Área do Funcionário</h2>
-                  <p>Informe seu código e sua senha para acessar</p>
-                </div>
+              <div className="za-auth-head">
+                <h2 id="employee-modal-title" className="za-auth-title">Área do Funcionário</h2>
+                <p className="za-auth-sub">Informe seu código e senha para acessar.</p>
               </div>
 
-              <form onSubmit={handleCodeSubmit} autoComplete="off" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div>
-                  <label className="br-field-label" htmlFor="emp-code">Código do funcionário</label>
+              <form onSubmit={handleCodeSubmit} autoComplete="off" className="za-auth-form">
+                <div className="za-auth-field">
+                  <label className="za-auth-label" htmlFor="emp-code">Código</label>
                   <input
                     id="emp-code"
                     name="aponta_emp_code_guard"
                     ref={inputRef}
                     type="text"
                     inputMode="numeric"
-                    className="br-code-input"
+                    className="za-auth-input za-auth-input-mono"
                     placeholder="Digite seu código"
                     value={code}
                     readOnly={!empFieldsUnlocked}
@@ -726,16 +710,15 @@ export default function LandingPage({
                   />
                 </div>
 
-                <div>
-                  <label className="br-field-label" htmlFor="emp-pass">Senha</label>
-                  <div style={{ position: "relative" }}>
+                <div className="za-auth-field">
+                  <label className="za-auth-label" htmlFor="emp-pass">Senha</label>
+                  <div className="za-auth-pass-wrap">
                     <input
                       id="emp-pass"
                       name="aponta_emp_pass_guard"
                       type={showPass ? "text" : "password"}
                       inputMode="numeric"
-                      className="br-code-input"
-                      style={{ paddingRight: 78 }}
+                      className="za-auth-input za-auth-input-mono za-auth-input-pass"
                       placeholder="••••"
                       value={password}
                       readOnly={!empFieldsUnlocked}
@@ -752,34 +735,33 @@ export default function LandingPage({
                     />
                     <button
                       type="button"
-                      className="br-pass-toggle"
+                      className="za-auth-pass-toggle"
                       onClick={() => setShowPass((v) => !v)}
                     >
                       {showPass ? "Ocultar" : "Ver"}
                     </button>
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-faint)", marginTop: 5 }}>
-                    Primeiro acesso: use os números do seu próprio código como senha.
+                  <div className="za-auth-hint">
+                    Primeiro acesso: use os números do seu código como senha.
                   </div>
                 </div>
 
                 {codeError && (
-                  <div className="login-error" role="alert" style={{ margin: 0 }}>
+                  <div className="za-auth-error" role="alert">
                     {codeError}
                   </div>
                 )}
 
-                <button type="submit" className="br-submit-btn" style={{ marginTop: 4 }}>
-                  <span>Entrar no sistema</span>
-                  <IconChevronRight size={16} />
+                <button type="submit" className="za-auth-submit">
+                  <span>Entrar</span>
+                  <IconChevronRight size={15} />
                 </button>
               </form>
 
               {activeOperatorsCount === 0 && onOperatorLogin && (
                 <button
                   type="button"
-                  className="btn-small"
-                  style={{ width: "100%", marginTop: 12, justifyContent: "center" }}
+                  className="za-auth-secondary"
                   onClick={() => {
                     setAuthModalOpen(false);
                     onOperatorLogin({ code: "ADMIN", name: "Administrador", role: "lider" });
@@ -788,10 +770,6 @@ export default function LandingPage({
                   Primeiro acesso (cadastrar equipe)
                 </button>
               )}
-
-              <div className="br-operator-foot" style={{ justifyContent: "center" }}>
-                <span><IconCheck size={13} /> Acesso protegido</span>
-              </div>
             </div>
           </div>
         )}
