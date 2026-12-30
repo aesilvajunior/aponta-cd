@@ -257,38 +257,30 @@ export default function EquipmentManager({ isAdmin = false, operators = [] }) {
   }, [items, search]);
 
   return (
-    <div>
-      <div className="page-header-row" style={{ marginBottom: 20 }}>
-        <div>
-          <h1 className="page-title">Equipamentos</h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
-            {isAdmin
-              ? "Cadastro, destinação a funcionários e manutenção preventiva/corretiva"
-              : "Consulta de equipamentos cadastrados e responsáveis"}
-          </p>
+    <div className="za-ops-page">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Equipamentos</h1>
+          <span className="za-ops-mono-count">{filteredItems.length} registro(s)</span>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <div style={{ position: "relative" }}>
-            <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", color: "var(--text-faint)", display: "flex" }}>
-              <IconSearch size={14} />
-            </span>
+        <div className="za-ops-head-right">
+          <label className="za-lunch-search">
+            <IconSearch size={13} />
             <input
               type="search"
-              className="field"
-              style={{ paddingLeft: 32, width: 220 }}
-              placeholder="Buscar equipamento ou funcionário..."
+              placeholder="Buscar equipamento ou pessoa…"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
-          </div>
-          <button className="btn-small" onClick={load}><IconRefresh size={14} /> Atualizar</button>
+          </label>
+          <button className="za-ops-pill" onClick={load}><IconRefresh size={13} /> Atualizar</button>
           {isAdmin && (
-            <button className="btn-small btn-excel" onClick={() => { setEditingId(null); resetForm(); setShowForm(true); }}>
-              <IconPlus size={14} /> Novo equipamento
+            <button className="za-action-btn is-primary" onClick={() => { setEditingId(null); resetForm(); setShowForm(true); }}>
+              <IconPlus size={14} /> Novo
             </button>
           )}
         </div>
-      </div>
+      </header>
 
       {error && <div className="alert-card alert-danger" style={{ marginBottom: 20 }}>{error}</div>}
 

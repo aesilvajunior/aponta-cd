@@ -229,38 +229,37 @@ export default function TruckDeliveryCheck({ currentOperator = null, vehicles = 
   const mergedHistory = [...offlineQueue.map((q) => ({ ...q, id: q.client_ref, _offline: true })), ...history];
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 1120, margin: "0 auto" }}>
-      {/* Cabeçalho enxuto */}
-      <div className="card" style={{ padding: "16px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div>
-          <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700, display: "flex", alignItems: "center", gap: 8 }}>
+    <div className="za-ops-page">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title" style={{ display: "inline-flex", alignItems: "center", gap: 10 }}>
             <IconTruck size={20} />
-            <span>Conferência de Entrega na Obra</span>
+            <span>Entrega na Obra</span>
           </h1>
-          <p style={{ margin: "3px 0 0", fontSize: 13, color: "var(--ui-ink-muted)" }}>
-            Motorista e recebedor bipam os volumes, registram divergências e assinam na tela (funciona offline).
-          </p>
+          <StatusBadge status={online ? "done" : "pending"} label={online ? "Online" : "Offline"} />
         </div>
+      </header>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <StatusBadge status={online ? "done" : "pending"} label={online ? "Online" : "Modo Offline"} />
-          <div className="lunch-filter-pills">
-            <button
-              type="button"
-              className={`quick-filter-btn ${view === "new" ? "active" : ""}`}
-              onClick={() => setView("new")}
-            >
-              Nova entrega
-            </button>
-            <button
-              type="button"
-              className={`quick-filter-btn ${view === "history" ? "active" : ""}`}
-              onClick={() => setView("history")}
-            >
-              Histórico ({mergedHistory.length})
-            </button>
-          </div>
-        </div>
+      <div className="za-subtabs" role="tablist" aria-label="Visão de entregas na obra">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "new"}
+          className={`za-subtab ${view === "new" ? "is-active" : ""}`}
+          onClick={() => setView("new")}
+        >
+          Nova entrega
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "history"}
+          className={`za-subtab ${view === "history" ? "is-active" : ""}`}
+          onClick={() => setView("history")}
+        >
+          Histórico
+          <span className="za-subtab-count">{mergedHistory.length}</span>
+        </button>
       </div>
 
       {/* Aviso de fila offline pendente */}
@@ -302,10 +301,13 @@ export default function TruckDeliveryCheck({ currentOperator = null, vehicles = 
               </div>
             </div>
           ) : (
-            <form onSubmit={handleFinishDelivery} style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+            <form onSubmit={handleFinishDelivery} style={{ display: "flex", flexDirection: "column" }}>
               {/* Bloco 1: Identificação da entrega */}
-              <div className="card" style={{ padding: 20 }}>
-                <div className="ed-label-sm" style={{ marginBottom: 12 }}>1 · Dados da Entrega e Responsáveis</div>
+              <div className="za-err-section">
+                <div className="za-err-step-head">
+                  <span className="za-err-step-idx">01</span>
+                  <span className="za-err-step-title">Dados da entrega e responsáveis</span>
+                </div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 10 }}>
                   <div>
                     <label htmlFor="del-order" style={{ display: "block", fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
@@ -405,18 +407,21 @@ export default function TruckDeliveryCheck({ currentOperator = null, vehicles = 
               </div>
 
               {/* Bloco 2: Bipagem de volumes + divergências */}
-              <div className="card" style={{ padding: 20 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-                  <div className="ed-label-sm">
-                    2 · Bipagem de Volumes ({okCount} OK · {divCount} divergência)
+              <div className="za-err-section">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                  <div className="za-err-step-head" style={{ marginBottom: 0 }}>
+                    <span className="za-err-step-idx">02</span>
+                    <span className="za-err-step-title">
+                      Bipagem de volumes ({okCount} OK · {divCount} divergência)
+                    </span>
                   </div>
                   {cameraSupported() && (
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="za-ops-pill"
                       onClick={() => setCameraOpen((v) => !v)}
                     >
-                      <IconPackage size={14} />
+                      <IconPackage size={13} />
                       <span>{cameraOpen ? "Fechar câmera" : "Bipar pela câmera"}</span>
                     </button>
                   )}
@@ -531,9 +536,12 @@ export default function TruckDeliveryCheck({ currentOperator = null, vehicles = 
               </div>
 
               {/* Bloco 3: Foto do canhoto / entrega + Observações */}
-              <div className="card" style={{ padding: 20 }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
-                  <div className="ed-label-sm">3 · Foto do Canhoto / Entrega</div>
+              <div className="za-err-section">
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                  <div className="za-err-step-head" style={{ marginBottom: 0 }}>
+                    <span className="za-err-step-idx">03</span>
+                    <span className="za-err-step-title">Foto do canhoto / entrega</span>
+                  </div>
                   <div>
                     <input
                       ref={photoInputRef}
@@ -545,7 +553,7 @@ export default function TruckDeliveryCheck({ currentOperator = null, vehicles = 
                     />
                     <button
                       type="button"
-                      className="btn btn-secondary btn-sm"
+                      className="za-ops-pill"
                       onClick={() => photoInputRef.current?.click()}
                     >
                       {photoDataUrl ? "Trocar foto" : "Tirar foto do canhoto"}

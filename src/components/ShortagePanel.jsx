@@ -269,47 +269,47 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
   const hasFilters = dateFrom || dateTo || filterProduct || filterCustomer || filterOperator || filterEncaixe;
 
     return (
-    <div>
-      <div className="page-header-row" style={{ marginBottom: 16 }}>
-        <div>
-          <h1 className="page-title">
+    <div className="za-ops-page">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">
             {scope === "transferencia"
               ? "Faltas por transferência"
               : scope === "pedido"
               ? "Faltas em pedidos"
-              : "Todas as faltas"}
+              : "Faltas"}
           </h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
-            {filteredRows.length} falta{filteredRows.length !== 1 ? "s" : ""} no período · {stats.totalPedidos} pedido{stats.totalPedidos !== 1 ? "s" : ""} afetado{stats.totalPedidos !== 1 ? "s" : ""}
-          </p>
+          <span className="za-ops-mono-count">
+            {filteredRows.length} falta{filteredRows.length !== 1 ? "s" : ""} · {stats.totalPedidos} pedido{stats.totalPedidos !== 1 ? "s" : ""}
+          </span>
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn-small" onClick={triggerAllFilteredShortages} disabled={filteredRows.length === 0}>
-            Gerar contagem cega ({pendingCyclicCount} pendente{pendingCyclicCount !== 1 ? "s" : ""})
+        <div className="za-ops-head-right">
+          <button className="za-ops-pill" onClick={triggerAllFilteredShortages} disabled={filteredRows.length === 0}>
+            Contagem cega ({pendingCyclicCount})
           </button>
           {onOpenScanTask && pendingCyclicCount > 0 && (
-            <button className="btn-small btn-excel" onClick={() => onOpenScanTask(null)}>
-              Abrir inventário cíclico →
+            <button className="za-action-btn is-primary" onClick={() => onOpenScanTask(null)}>
+              Inventário cíclico →
             </button>
           )}
-          <button className="btn-small btn-excel" onClick={handleExport}>
-            <IconDownload size={14} /> Exportar CSV
+          <button className="za-ops-pill" onClick={handleExport}>
+            <IconDownload size={13} /> CSV
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Filtro rápido de escopo de faltas */}
-      <div className="quick-filters" style={{ marginBottom: 18 }}>
-        <span className="quick-filters-label">Categoria:</span>
+      <div className="za-subtabs" role="tablist" aria-label="Categoria de faltas">
         {[
-          { key: "all", label: "Todas as faltas" },
+          { key: "all", label: "Todas" },
           { key: "transferencia", label: "Por transferência" },
           { key: "pedido", label: "Somente pedidos" },
         ].map((opt) => (
           <button
             key={opt.key}
             type="button"
-            className={`quick-filter-btn ${scope === opt.key ? "active" : ""}`}
+            role="tab"
+            aria-selected={scope === opt.key}
+            className={`za-subtab ${scope === opt.key ? "is-active" : ""}`}
             onClick={() => setScope(opt.key)}
           >
             {opt.label}
@@ -329,33 +329,32 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
         </div>
       )}
 
-      <div className="stat-strip" style={{ marginBottom: 20 }}>
-        <div className="stat-cell">
-          <div className="stat-num danger">{stats.totalFaltas}</div>
-          <div className="stat-label">Faltas registradas</div>
+      <div className="za-ops-telemetry">
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Faltas registradas</span>
+          <strong className="za-ops-metric-val is-danger">{stats.totalFaltas}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num">{stats.totalPedidos}</div>
-          <div className="stat-label">Pedidos afetados</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Pedidos afetados</span>
+          <strong className="za-ops-metric-val">{stats.totalPedidos}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num accent">{stats.totalProdutos}</div>
-          <div className="stat-label">Produtos distintos</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Produtos distintos</span>
+          <strong className="za-ops-metric-val is-accent">{stats.totalProdutos}</strong>
         </div>
-        <div className="stat-cell">
-          <div className="stat-num">{stats.totalQtd}</div>
-          <div className="stat-label">Unidades faltantes</div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Unidades faltantes</span>
+          <strong className="za-ops-metric-val">{stats.totalQtd}</strong>
         </div>
       </div>
 
-      <div className="card" style={{ marginBottom: 20 }}>
-        <div className="card-title">Filtros</div>
+      <div className="za-rot-toolbar">
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
           <input type="date" className="field" style={{ width: "auto" }} value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} />
-          <span style={{ color: "var(--text-faint)", fontSize: 12 }}>até</span>
+          <span style={{ color: "var(--ui-ink-faint)", fontSize: 12 }}>até</span>
           <input type="date" className="field" style={{ width: "auto" }} value={dateTo} onChange={(e) => setDateTo(e.target.value)} />
-          <input className="field" style={{ width: 160, fontFamily: "var(--font-mono)" }} placeholder="Código produto" value={filterProduct} onChange={(e) => setFilterProduct(e.target.value)} />
-          <input className="field" style={{ width: 200 }} placeholder="Cliente" value={filterCustomer} onChange={(e) => setFilterCustomer(e.target.value)} />
+          <input className="field" style={{ width: 150, fontFamily: "var(--font-mono)" }} placeholder="Código produto" value={filterProduct} onChange={(e) => setFilterProduct(e.target.value)} />
+          <input className="field" style={{ width: 180 }} placeholder="Cliente" value={filterCustomer} onChange={(e) => setFilterCustomer(e.target.value)} />
           <select className="field" style={{ width: "auto" }} value={filterOperator} onChange={(e) => setFilterOperator(e.target.value)}>
             <option value="">Todos operadores</option>
             {operators.map((o) => (
@@ -368,8 +367,8 @@ export default function ShortagePanel({ onOpenScanTask, initialScope = "all" }) 
             <option value="no">Sem encaixe</option>
           </select>
           {hasFilters && (
-            <button className="btn-small" onClick={clearFilters}>
-              <IconX size={13} /> Limpar filtros
+            <button className="za-ops-pill" onClick={clearFilters}>
+              <IconX size={13} /> Limpar
             </button>
           )}
         </div>

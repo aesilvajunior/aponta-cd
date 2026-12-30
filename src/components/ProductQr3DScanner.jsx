@@ -191,31 +191,28 @@ export default function ProductQr3DScanner({ onOpenMap2D, onOpenMap3D }) {
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 1240, margin: "0 auto" }}>
-      {/* Cabeçalho enxuto + Barra de Leitura QR / Código */}
-      <div className="card" style={{ padding: "18px 20px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", marginBottom: 14 }}>
-          <div>
-            <h1 style={{ margin: 0, fontSize: 20, fontWeight: 700 }}>
-              Scan QR 3D · Endereçamento &amp; Super Estoque
-            </h1>
-            <p style={{ margin: "3px 0 0", fontSize: 13, color: "var(--ui-ink-muted)" }}>
-              Bipe ou leia o QR Code do produto para visualizar a peça em 3D, o picking e o super estoque.
-            </p>
-          </div>
+    <div className="za-ops-page" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+      <header className="za-ops-head" style={{ marginBottom: 4 }}>
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Scan QR 3D</h1>
+          <span className="za-ops-mono-count">Endereçamento &amp; Super Estoque</span>
+        </div>
 
+        <div className="za-ops-head-right">
           {cameraSupported() && (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="za-action-btn is-primary"
               onClick={() => setCameraOpen((v) => !v)}
             >
-              <IconPackage size={15} />
+              <IconPackage size={14} />
               <span>{cameraOpen ? "Fechar câmera" : "Ler QR / Barras"}</span>
             </button>
           )}
         </div>
+      </header>
 
+      <div style={{ paddingBottom: 16, borderBottom: "1px solid var(--ui-border)" }}>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -247,15 +244,15 @@ export default function ProductQr3DScanner({ onOpenMap2D, onOpenMap3D }) {
             />
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ minHeight: 48 }}>
+          <button type="submit" className="za-action-btn is-primary" style={{ minHeight: 48 }}>
             Localizar peça
           </button>
 
           {(query || selectedCode) && (
             <button
               type="button"
-              className="btn btn-secondary"
-              style={{ minHeight: 48 }}
+              className="za-icon-btn"
+              style={{ width: 48, height: 48 }}
               onClick={() => {
                 setQuery("");
                 setSelectedCode("");
@@ -275,17 +272,17 @@ export default function ProductQr3DScanner({ onOpenMap2D, onOpenMap3D }) {
               <button
                 key={p.product_code}
                 type="button"
-                className={`quick-filter-btn ${activeProduct?.product_code === p.product_code ? "active" : ""}`}
+                className={`za-ops-pill ${activeProduct?.product_code === p.product_code ? "is-active" : ""}`}
                 onClick={() => {
                   setSelectedCode(p.product_code);
                   setQuery(p.product_code);
                 }}
               >
-                <span style={{ fontFamily: "var(--font-mono)", fontWeight: 700 }}>{p.product_code}</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontWeight: 600 }}>{p.product_code}</span>
                 {p.product_name && p.product_name !== p.product_code && (
-                  <span style={{ opacity: 0.78, marginLeft: 6 }}>
-                    {p.product_name.slice(0, 26)}
-                    {p.product_name.length > 26 ? "…" : ""}
+                  <span style={{ opacity: 0.72 }}>
+                    {p.product_name.slice(0, 24)}
+                    {p.product_name.length > 24 ? "…" : ""}
                   </span>
                 )}
               </button>
@@ -361,22 +358,19 @@ export default function ProductQr3DScanner({ onOpenMap2D, onOpenMap3D }) {
           </div>
 
           {/* COLUNA DIREITA: ENDEREÇAMENTO DE PICKING + SUPER ESTOQUE */}
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            {/* Resumo numérico */}
-            <div className="card" style={{ padding: "16px 20px", display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 12 }}>
-              <div>
-                <div className="ed-label-sm">Picking</div>
-                <div className="ed-metric-value" style={{ fontSize: 26 }}>{stockSplit?.pickingQty ?? 0}</div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+            <div className="za-ops-telemetry" style={{ gridTemplateColumns: "repeat(3, minmax(0, 1fr))", marginBottom: 4 }}>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Picking</span>
+                <strong className="za-ops-metric-val">{stockSplit?.pickingQty ?? 0}</strong>
               </div>
-              <div>
-                <div className="ed-label-sm">Super Estoque</div>
-                <div className="ed-metric-value" style={{ fontSize: 26, color: "var(--ui-accent)" }}>
-                  {stockSplit?.superStockQty ?? 0}
-                </div>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Super Estoque</span>
+                <strong className="za-ops-metric-val is-accent">{stockSplit?.superStockQty ?? 0}</strong>
               </div>
-              <div>
-                <div className="ed-label-sm">Total no CD</div>
-                <div className="ed-metric-value" style={{ fontSize: 26 }}>{stockSplit?.totalQty ?? 0}</div>
+              <div className="za-ops-metric">
+                <span className="za-ops-metric-lbl">Total no CD</span>
+                <strong className="za-ops-metric-val">{stockSplit?.totalQty ?? 0}</strong>
               </div>
             </div>
 

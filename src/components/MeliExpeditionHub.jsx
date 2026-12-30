@@ -790,7 +790,7 @@ export default function MeliExpeditionHub() {
   }
 
   return (
-    <div className="anim-fade-up meli-hub" style={{ maxWidth: 1280, margin: "0 auto" }}>
+    <div className="za-ops-page meli-hub">
       <input
         ref={xmlInputRef}
         type="file"
@@ -799,23 +799,9 @@ export default function MeliExpeditionHub() {
         onChange={handleXmlFileChosen}
       />
 
-      {/* ============ CABEÇALHO ENXUTO ============ */}
-      <div
-        className="card"
-        style={{
-          padding: "16px 20px",
-          marginBottom: 14,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 14,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-          <h1 style={{ fontSize: 20, fontWeight: 700, margin: 0 }}>
-            Expedição Mercado Livre
-          </h1>
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Expedição Mercado Livre</h1>
           <StatusBadge
             status={settings.connected ? "done" : "pending"}
             label={
@@ -826,14 +812,13 @@ export default function MeliExpeditionHub() {
           />
         </div>
 
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+        <div className="za-ops-head-right">
           {settings.connected ? (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="za-action-btn is-primary"
               disabled={Boolean(busyMsg)}
               onClick={handleSyncMeliOrders}
-              style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
             >
               <IconRotateCcw size={14} />
               <span>Sincronizar</span>
@@ -841,7 +826,7 @@ export default function MeliExpeditionHub() {
           ) : (
             <button
               type="button"
-              className="btn btn-primary btn-sm"
+              className="za-action-btn is-primary"
               onClick={() => setSubTab("sandbox")}
             >
               Testar com XML antigo
@@ -849,52 +834,51 @@ export default function MeliExpeditionHub() {
           )}
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="za-ops-pill"
             onClick={() => setSubTab("setup")}
-            style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
           >
-            <IconSettings size={14} />
+            <IconSettings size={13} />
             <span>Configurar</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Navegação limpa em 4 abas (sem controles soltos poluindo a fila) */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          gap: 10,
-          marginBottom: 14,
-          flexWrap: "wrap",
-        }}
-      >
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap", borderBottom: "1px solid var(--ui-border)", marginBottom: 22 }}>
+        <div className="za-subtabs" role="tablist" aria-label="Abas da expedição Mercado Livre" style={{ borderBottom: "none", marginBottom: 0 }}>
           <button
             type="button"
-            className={`quick-filter-btn ${subTab === "queue" ? "active" : ""}`}
+            role="tab"
+            aria-selected={subTab === "queue"}
+            className={`za-subtab ${subTab === "queue" ? "is-active" : ""}`}
             onClick={() => setSubTab("queue")}
           >
-            Coleta de hoje ({orders.length})
+            Coleta de hoje
+            <span className="za-subtab-count">{orders.length}</span>
           </button>
           <button
             type="button"
-            className={`quick-filter-btn ${subTab === "sandbox" ? "active" : ""}`}
+            role="tab"
+            aria-selected={subTab === "sandbox"}
+            className={`za-subtab ${subTab === "sandbox" ? "is-active" : ""}`}
             onClick={() => setSubTab("sandbox")}
           >
-            Simulador XML (Elgin L42 Pro)
+            Simulador XML
           </button>
           <button
             type="button"
-            className={`quick-filter-btn ${subTab === "skus" ? "active" : ""}`}
+            role="tab"
+            aria-selected={subTab === "skus"}
+            className={`za-subtab ${subTab === "skus" ? "is-active" : ""}`}
             onClick={() => setSubTab("skus")}
           >
-            SKUs &amp; Endereços ({skus.length})
+            SKUs &amp; Endereços
+            <span className="za-subtab-count">{skus.length}</span>
           </button>
           <button
             type="button"
-            className={`quick-filter-btn ${subTab === "setup" ? "active" : ""}`}
+            role="tab"
+            aria-selected={subTab === "setup"}
+            className={`za-subtab ${subTab === "setup" ? "is-active" : ""}`}
             onClick={() => setSubTab("setup")}
           >
             Configuração
@@ -904,7 +888,8 @@ export default function MeliExpeditionHub() {
         {!settings.connected && subTab === "queue" && (
           <button
             type="button"
-            className="btn-small"
+            className="za-ops-pill"
+            style={{ marginBottom: 6 }}
             onClick={handleCreateDemoOrder}
             disabled={Boolean(busyMsg)}
           >
@@ -941,7 +926,7 @@ export default function MeliExpeditionHub() {
           }}
         >
           <span>{toast.text}</span>
-          <button type="button" className="btn-small" onClick={() => setToast(null)}>
+          <button type="button" className="za-ops-pill" onClick={() => setToast(null)}>
             Fechar
           </button>
         </div>
@@ -952,72 +937,40 @@ export default function MeliExpeditionHub() {
          ==================================================================== */}
       {subTab === "queue" && (
         <>
-          {/* Cards de Resumo */}
-          <div
-            style={{
-              display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-              gap: 12,
-              marginBottom: 16,
-            }}
-          >
-            <div className="card" style={{ padding: "14px 18px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 700 }}>
-                AGUARDANDO NF-E
-              </div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: "var(--warning)", marginTop: 4 }}>
+          <div className="za-ops-telemetry">
+            <div className="za-ops-metric">
+              <span className="za-ops-metric-lbl">Aguardando NF-e</span>
+              <strong className="za-ops-metric-val" style={{ color: counts.pending > 0 ? "var(--warning)" : undefined }}>
                 {counts.pending}
-              </div>
+              </strong>
             </div>
-            <div className="card" style={{ padding: "14px 18px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 700 }}>
-                ETIQUETAS PRONTAS P/ IMPRIMIR
-              </div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: "var(--ok)", marginTop: 4 }}>
-                {counts.ready}
-              </div>
+            <div className="za-ops-metric">
+              <span className="za-ops-metric-lbl">Etiquetas prontas</span>
+              <strong className="za-ops-metric-val is-ok">{counts.ready}</strong>
             </div>
-            <div className="card" style={{ padding: "14px 18px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 700 }}>
-                JÁ IMPRESSOS
-              </div>
-              <div style={{ fontSize: 26, fontWeight: 800, marginTop: 4 }}>{counts.printed}</div>
+            <div className="za-ops-metric">
+              <span className="za-ops-metric-lbl">Impressos</span>
+              <strong className="za-ops-metric-val">{counts.printed}</strong>
             </div>
-            <div className="card" style={{ padding: "14px 18px" }}>
-              <div style={{ fontSize: 11.5, color: "var(--text-muted)", fontWeight: 700 }}>
-                COM ERRO / REJEIÇÃO
-              </div>
-              <div style={{ fontSize: 26, fontWeight: 800, color: "var(--danger)", marginTop: 4 }}>
-                {counts.error}
-              </div>
+            <div className="za-ops-metric">
+              <span className="za-ops-metric-lbl">Com erro</span>
+              <strong className="za-ops-metric-val is-danger">{counts.error}</strong>
             </div>
           </div>
 
-          {/* Barra de Filtros + Ações em Lote */}
-          <div
-            className="card"
-            style={{
-              padding: "14px 18px",
-              marginBottom: 14,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              flexWrap: "wrap",
-            }}
-          >
+          <div className="za-rot-toolbar">
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               {[
                 { id: "all", label: "Todos" },
                 { id: "aguardando_faturamento", label: "Aguardando NF-e" },
-                { id: "etiqueta_pronta", label: "Etiqueta Pronta" },
+                { id: "etiqueta_pronta", label: "Etiqueta pronta" },
                 { id: "impresso", label: "Impressos" },
-                { id: "erro", label: "Com Erro" },
+                { id: "erro", label: "Com erro" },
               ].map((f) => (
                 <button
                   key={f.id}
                   type="button"
-                  className={`quick-filter-btn ${stageFilter === f.id ? "active" : ""}`}
+                  className={`za-ops-pill ${stageFilter === f.id ? "is-active" : ""}`}
                   onClick={() => setStageFilter(f.id)}
                 >
                   {f.label}
