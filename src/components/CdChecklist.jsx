@@ -330,25 +330,23 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
   const dots = Array.from({ length: CODE_LENGTH }, (_, i) => i < codeInput.length);
 
   return (
-    <div className="anim-fade-up">
-      <div className="page-header-row" style={{ marginBottom: 22 }}>
-        <div>
-          <h1 className="page-title">Checklist do CD</h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
-            Abertura e fechamento diário · {fmtDate(new Date())}
-          </p>
+    <div className="za-ops-page">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Checklist do CD</h1>
+          <span className="za-ops-mono-count">{fmtDate(new Date())}</span>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
+        <div className="za-ops-head-right">
           {isAdmin && (
-            <button className="btn-small" onClick={() => setEditingItems((v) => !v)}>
-              {editingItems ? <><IconX size={14} /> Fechar edição</> : "Editar itens"}
+            <button className="za-ops-pill" onClick={() => setEditingItems((v) => !v)}>
+              {editingItems ? <><IconX size={13} /> Fechar edição</> : "Editar itens"}
             </button>
           )}
-          <button className="btn-small" onClick={() => { loadItems(); loadRuns(); }}>
-            <IconRefresh size={14} /> Atualizar
+          <button className="za-ops-pill" onClick={() => { loadItems(); loadRuns(); }}>
+            <IconRefresh size={13} /> Atualizar
           </button>
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="alert-card alert-danger" style={{ marginBottom: 20 }}>
@@ -356,58 +354,52 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
         </div>
       )}
 
-      <div className="quick-filters" style={{ marginBottom: 20 }}>
-        <span className="quick-filters-label">Tipo:</span>
+      <div className="za-subtabs" role="tablist" aria-label="Tipo de checklist">
         <button
-          className={`quick-filter-btn ${checklistType === "abertura" ? "active" : ""}`}
+          type="button"
+          role="tab"
+          aria-selected={checklistType === "abertura"}
+          className={`za-subtab ${checklistType === "abertura" ? "is-active" : ""}`}
           onClick={() => switchType("abertura")}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
         >
-          <IconCloudSun size={15} /> Abertura
+          <IconCloudSun size={14} /> Abertura
         </button>
         <button
-          className={`quick-filter-btn ${checklistType === "fechamento" ? "active" : ""}`}
+          type="button"
+          role="tab"
+          aria-selected={checklistType === "fechamento"}
+          className={`za-subtab ${checklistType === "fechamento" ? "is-active" : ""}`}
           onClick={() => switchType("fechamento")}
-          style={{ display: "inline-flex", alignItems: "center", gap: 6 }}
         >
-          <IconMoon size={14} /> Fechamento
+          <IconMoon size={13} /> Fechamento
         </button>
       </div>
 
       {finishedToday.length > 0 && (
-        <div className="card" style={{ marginBottom: 20 }}>
-          <div className="card-title" style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <IconCheck size={16} /> Concluído hoje ({finishedToday.length})
+        <section className="za-list-section">
+          <div className="za-list-section-head">
+            <span className="za-list-section-title">Concluído hoje</span>
+            <span className="za-list-section-count">{finishedToday.length}</span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="za-check-list">
             {finishedToday.map((r) => (
-              <div
-                key={r.id}
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 12,
-                  padding: "12px 16px",
-                  background: "var(--ok-soft)",
-                  border: "1px solid var(--ok)",
-                  borderRadius: 10,
-                }}
-              >
-                <IconCheck size={16} style={{ color: "var(--ok)" }} />
+              <div key={r.id} className="za-check-done-row">
+                <IconCheck size={15} style={{ color: "var(--ok)", flexShrink: 0 }} />
                 <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 13.5, fontWeight: 700 }}>
+                  <div style={{ fontSize: 13.5, fontWeight: 500, color: "var(--ui-ink)" }}>
                     {r.operator_name} finalizou
                   </div>
-                  <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 3 }}>
-                    {fmtClock(r.started_at)} → {fmtClock(r.finished_at)} ·{" "}
-                    {(r.completed_items || []).length} item(ns)
-                    {r.note && ` · "${r.note}"`}
+                  <div className="za-conf-meta">
+                    <span className="za-mono">{fmtClock(r.started_at)} → {fmtClock(r.finished_at)}</span>
+                    <span>·</span>
+                    <span>{(r.completed_items || []).length} item(ns)</span>
+                    {r.note && <><span>·</span><span>“{r.note}”</span></>}
                   </div>
                 </div>
               </div>
             ))}
           </div>
-        </div>
+        </section>
       )}
 
       {!loggedOperator && (
@@ -444,56 +436,37 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
       )}
 
       {loggedOperator && (
-        <div className="card">
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 12 }}>
-            <div className="card-title" style={{ marginBottom: 0, display: "flex", alignItems: "center", gap: 8 }}>
-              <IconClipboardCheck size={16} />
+        <section className="za-list-section">
+          <div className="za-list-section-head">
+            <span className="za-list-section-title" style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+              <IconClipboardCheck size={14} />
               {checklistType === "abertura" ? "Itens de abertura" : "Itens de fechamento"}
-            </div>
-            <div style={{ fontSize: 13, color: "var(--text-muted)" }}>
-              {completed.size} / {currentItems.length} concluídos
-              {" · "}<strong>{loggedOperator.name}</strong>
+            </span>
+            <span className="za-list-section-count">
+              {completed.size} / {currentItems.length} concluídos · {loggedOperator.name}
               {currentRun && currentRun.operator_code !== loggedOperator.code && ` (iniciado por ${currentRun.operator_name})`}
-            </div>
+            </span>
           </div>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+          <div className="za-check-list">
             {currentItems.map((it) => {
               const isDone = completed.has(it.item_key);
               return (
                 <div
                   key={it.id}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    gap: 12,
-                    padding: "12px 14px",
-                    background: isDone ? "var(--ok-soft)" : "var(--surface-raised)",
-                    border: `1px solid ${isDone ? "var(--ok)" : "var(--border)"}`,
-                    borderRadius: 10,
-                    cursor: "pointer",
-                    transition: "all 180ms ease",
-                  }}
+                  className={`za-check-row ${isDone ? "is-done" : ""}`}
                   onClick={() => toggleItem(it.item_key)}
                 >
-                  <div style={{
-                    width: 24, height: 24, borderRadius: 6,
-                    background: isDone ? "var(--ok)" : "transparent",
-                    border: `2px solid ${isDone ? "var(--ok)" : "var(--border-strong)"}`,
-                    display: "flex", alignItems: "center", justifyContent: "center",
-                    flexShrink: 0,
-                  }}>
-                    {isDone && <IconCheck size={14} style={{ color: "#fff" }} />}
-                  </div>
-                  <span style={{ fontSize: 14, fontWeight: isDone ? 600 : 500, flex: 1 }}>
-                    {it.item_label}
+                  <span className={`za-check-box ${isDone ? "is-done" : ""}`} aria-hidden="true">
+                    {isDone && <IconCheck size={13} />}
                   </span>
+                  <span className="za-check-label">{it.item_label}</span>
                   {editingItems && isAdmin && (
                     <button
                       type="button"
-                      className="btn-small"
-                      style={{ padding: "5px 9px", color: "var(--danger)", borderColor: "var(--danger)" }}
+                      className="za-icon-btn is-danger"
                       onClick={(e) => { e.stopPropagation(); removeItem(it.id); }}
+                      title="Remover item"
                     >
                       <IconTrash size={12} />
                     </button>
@@ -512,14 +485,16 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
                 value={newItemLabel}
                 onChange={(e) => setNewItemLabel(e.target.value)}
               />
-              <button type="button" className="btn-small btn-excel" onClick={addItem}>
+              <button type="button" className="za-action-btn is-primary" onClick={addItem}>
                 <IconPlus size={14} /> Adicionar
               </button>
             </div>
           )}
 
-          <div style={{ marginTop: 20 }}>
-            <label className="schedule-modal-label">Observação (opcional)</label>
+          <div style={{ marginTop: 22 }}>
+            <label className="za-auth-label" style={{ display: "block", marginBottom: 8 }}>
+              Observação (opcional)
+            </label>
             <textarea
               className="field"
               rows={2}
@@ -533,18 +508,18 @@ export default function CdChecklist({ operators, isAdmin, currentOperator = null
           <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
             <button
               type="button"
-              className="btn btn-primary"
+              className="za-action-btn is-primary"
               onClick={finishChecklist}
               disabled={busy || completed.size === 0}
-              style={{ flex: 1 }}
+              style={{ flex: 1, minHeight: 46 }}
             >
               {busy ? "Salvando..." : `Finalizar checklist (${completed.size}/${currentItems.length})`}
             </button>
-            <button type="button" className="btn-small" onClick={logout} disabled={busy}>
+            <button type="button" className="za-ops-pill" onClick={logout} disabled={busy}>
               Sair
             </button>
           </div>
-        </div>
+        </section>
       )}
     </div>
   );

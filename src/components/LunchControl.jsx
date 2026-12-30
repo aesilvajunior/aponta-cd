@@ -20,14 +20,12 @@ import {
 import { useToast } from "../context/ToastContext";
 import { StatusBadge, StateBlock, AuditStamp, ProgressiveAlertBanner } from "./ui/StateBlock";
 import {
-  IconClock,
   IconAlertTriangle,
   IconCheck,
   IconDownload,
   IconSearch,
   IconVolume2,
   IconTrash,
-  IconUsers,
   IconPlus,
 } from "./Icons";
 
@@ -639,20 +637,17 @@ export default function LunchControl({
   }
 
   return (
-    <div className="lunch-hub anim-fade-up">
-      {/* Cabeçalho enxuto */}
-      <div className="card lunch-header">
-        <div>
-          <h1 className="lunch-title">Controle de Almoço · 1h16</h1>
-          <p className="lunch-sub">
-            Sem tolerância · {eligibleOperators.length} colaboradores na regra
-          </p>
+    <div className="za-ops-page lunch-hub">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Controle de Almoço</h1>
+          <span className="za-ops-tag">1h16 · sem tolerância</span>
         </div>
 
-        <div className="lunch-header-actions">
+        <div className="za-ops-head-right">
           <button
             type="button"
-            className="btn btn-primary btn-sm"
+            className="za-action-btn is-primary"
             onClick={openFullManualModal}
           >
             <IconPlus size={14} />
@@ -661,59 +656,30 @@ export default function LunchControl({
 
           <button
             type="button"
-            className="btn-small"
+            className="za-ops-pill"
             onClick={toggleSound}
             title={soundEnabled ? "Silenciar alerta sonoro" : "Ativar alerta sonoro"}
             aria-label={soundEnabled ? "Som ativado" : "Som silenciado"}
           >
-            <IconVolume2 size={14} />
+            <IconVolume2 size={13} />
             <span>{soundEnabled ? "Som" : "Mudo"}</span>
           </button>
 
           {!pushReady && (
             <button
               type="button"
-              className="btn-small"
+              className="za-ops-pill"
               onClick={handleEnableNotifications}
             >
-              <IconAlertTriangle size={14} />
+              <IconAlertTriangle size={13} />
               <span>Alertas</span>
             </button>
           )}
-        </div>
-      </div>
 
-      {/* Navegação enxuta em 2 abas + resumo compacto */}
-      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-        <div className="lunch-filter-pills">
-          <button
-            type="button"
-            className={`quick-filter-btn ${lunchView === "live" ? "active" : ""}`}
-            onClick={() => setLunchView("live")}
-          >
-            Ao vivo ({activeLunches.length})
-          </button>
-          <button
-            type="button"
-            className={`quick-filter-btn ${lunchView === "history" ? "active" : ""}`}
-            onClick={() => setLunchView("history")}
-          >
-            Histórico ({historyRecords.length})
-          </button>
-        </div>
-
-        <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", fontSize: 13 }}>
-          <span className="tabular-nums"><strong>{activeLunches.length}</strong> no almoço</span>
-          <span className="tabular-nums" style={{ color: overdueCount > 0 ? "var(--status-alert)" : "var(--ui-ink-muted)" }}>
-            <strong>{overdueCount}</strong> excedido(s)
-          </span>
-          <span className="tabular-nums" style={{ color: "var(--ui-ink-muted)" }}>
-            <strong>{completedTodayCount}</strong> finalizado(s) hoje
-          </span>
           {lunchView === "history" && (
             <button
               type="button"
-              className="btn-small"
+              className="za-ops-pill"
               onClick={exportCsv}
               disabled={historyRecords.length === 0}
             >
@@ -722,6 +688,50 @@ export default function LunchControl({
             </button>
           )}
         </div>
+      </header>
+
+      <div className="za-ops-telemetry">
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">No almoço</span>
+          <strong className="za-ops-metric-val is-accent">{activeLunches.length}</strong>
+        </div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Excedidos</span>
+          <strong className={`za-ops-metric-val ${overdueCount > 0 ? "is-danger" : ""}`}>
+            {overdueCount}
+          </strong>
+        </div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Finalizados hoje</span>
+          <strong className="za-ops-metric-val is-ok">{completedTodayCount}</strong>
+        </div>
+        <div className="za-ops-metric">
+          <span className="za-ops-metric-lbl">Equipe na regra</span>
+          <strong className="za-ops-metric-val">{eligibleOperators.length}</strong>
+        </div>
+      </div>
+
+      <div className="za-subtabs" role="tablist" aria-label="Visão do controle de almoço">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={lunchView === "live"}
+          className={`za-subtab ${lunchView === "live" ? "is-active" : ""}`}
+          onClick={() => setLunchView("live")}
+        >
+          Ao vivo
+          <span className="za-subtab-count">{activeLunches.length}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={lunchView === "history"}
+          className={`za-subtab ${lunchView === "history" ? "is-active" : ""}`}
+          onClick={() => setLunchView("history")}
+        >
+          Histórico
+          <span className="za-subtab-count">{historyRecords.length}</span>
+        </button>
       </div>
 
       {/* Alerta progressivo: crítico fixo no topo (>1h16) ou aviso discreto faltando <= 5 min */}
@@ -758,7 +768,7 @@ export default function LunchControl({
           </div>
           <button
             type="button"
-            className="btn-small"
+            className="za-ops-pill"
             onClick={() => setFeedback(null)}
           >
             Fechar
@@ -769,88 +779,83 @@ export default function LunchControl({
       {/* SEÇÃO 1 E 2: AO VIVO */}
       {lunchView === "live" && (
       <>
-      <section className="card lunch-section">
-        <div className="lunch-section-head">
-          <h2>
-            <IconClock size={17} />
-            <span>Em almoço agora ({activeLunches.length})</span>
-          </h2>
-          <span className="lunch-section-note">Limite exato: 1h16 (76 min)</span>
+      <section className="za-list-section">
+        <div className="za-list-section-head">
+          <span className="za-list-section-title">Em almoço agora</span>
+          <span className="za-list-section-count">{activeLunches.length} · limite 76 min</span>
         </div>
 
         {activeLunches.length === 0 ? (
-          <p className="lunch-empty">
+          <div className="za-inline-empty">
             Nenhum colaborador em intervalo de almoço neste momento.
-          </p>
+          </div>
         ) : (
-          <div className="lunch-active-grid">
+          <div className="za-lunch-list">
             {activeLunches.map((item) => {
               const { live } = item;
               return (
                 <article
                   key={item.id}
-                  className={`lunch-active-card is-${live.state}`}
+                  className={`za-lunch-row is-${live.state}`}
                 >
-                  <div className="lunch-active-top">
-                    <div>
-                      <strong>{item.operator_name}</strong>
-                      <span className="lunch-code">#{item.operator_code}</span>
-                    </div>
-                    <span className={`lunch-pill is-${live.state}`}>
-                      {live.isOverdue
-                        ? `Excedeu +${fmtMinutesShort(live.exceededSec)}`
-                        : live.isWarning
-                        ? `Faltam ${fmtMinutesShort(live.remainingSec)}`
-                        : "No horário"}
-                    </span>
-                  </div>
-
-                  <div className="lunch-timer-row">
-                    <div>
-                      <span className="lunch-meta-lbl">Decorrido</span>
-                      <div className="lunch-timer-val">{fmtTimerHMS(live.elapsedSec)}</div>
-                    </div>
-                    <div className="lunch-timer-right">
-                      <span className="lunch-meta-lbl">
-                        Saída {fmtClockHM(item.start_time)} · Volta até{" "}
-                        <strong>{fmtClockHM(item.expected_end_time)}</strong>
+                  <span className={`za-lunch-dot is-${live.state}`} aria-hidden="true" />
+                  <div className="za-lunch-main">
+                    <div className="za-lunch-top">
+                      <strong className="za-lunch-name">{item.operator_name}</strong>
+                      <span className="za-ops-mono-muted">#{item.operator_code}</span>
+                      <span
+                        className={`za-ops-tag ${
+                          live.isOverdue ? "is-danger" : live.isWarning ? "is-warn" : ""
+                        }`}
+                      >
+                        {live.isOverdue
+                          ? `Excedeu +${fmtMinutesShort(live.exceededSec)}`
+                          : live.isWarning
+                          ? `Faltam ${fmtMinutesShort(live.remainingSec)}`
+                          : "No horário"}
                       </span>
-                      <div className="lunch-timer-sub">
+                    </div>
+                    <div className="za-lunch-meta">
+                      <span className="za-mono">
+                        Saída {fmtClockHM(item.start_time)} → Volta até {fmtClockHM(item.expected_end_time)}
+                      </span>
+                      <span>·</span>
+                      <span>
                         {live.isOverdue
                           ? `Atraso de ${fmtTimerHMS(live.exceededSec)}`
                           : `Restam ${fmtTimerHMS(live.remainingSec)}`}
-                      </div>
+                      </span>
                     </div>
+                    <div className="za-lunch-bar">
+                      <div
+                        className={`za-lunch-bar-fill is-${live.state}`}
+                        style={{ width: `${live.progressPct}%` }}
+                      />
+                    </div>
+                    {item.notes && <div className="za-lunch-note">{item.notes}</div>}
                   </div>
 
-                  <div className="lunch-progress">
-                    <div
-                      className={`lunch-progress-fill is-${live.state}`}
-                      style={{ width: `${live.progressPct}%` }}
-                    />
-                  </div>
+                  <div className="za-lunch-timer">{fmtTimerHMS(live.elapsedSec)}</div>
 
-                  {item.notes && <div className="lunch-note-inline">{item.notes}</div>}
-
-                  <div className="lunch-card-actions">
+                  <div className="za-lunch-actions">
                     <button
                       type="button"
-                      className="btn btn-primary btn-sm"
+                      className="za-action-btn is-primary"
                       onClick={() => finishLunch(item)}
                     >
                       <IconCheck size={14} />
-                      <span>Registrar retorno agora</span>
+                      <span>Registrar retorno</span>
                     </button>
                     <button
                       type="button"
-                      className="btn-small"
+                      className="za-ops-pill"
                       onClick={() => {
                         setManualTime(nowTimeInput());
                         setManualNotes("");
                         setManualModal({ mode: "end", record: item });
                       }}
                     >
-                      Ajustar horário
+                      Ajustar
                     </button>
                   </div>
                 </article>
@@ -861,29 +866,27 @@ export default function LunchControl({
       </section>
 
       {/* SEÇÃO 2: DAR SAÍDA PARA O ALMOÇO */}
-      <section className="card lunch-section">
-        <div className="lunch-section-head">
-          <h2>
-            <IconUsers size={17} />
-            <span>Registrar saída para o almoço (Integral · {eligibleOperators.length})</span>
-          </h2>
+      <section className="za-list-section">
+        <div className="za-list-section-head za-lunch-op-head">
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+            <span className="za-list-section-title">Iniciar saída</span>
+            <span className="za-list-section-count">
+              {availableOperators.length} disponíveis
+              {partTimeCount > 0 ? ` · ${partTimeCount} meio período fora da regra` : ""}
+            </span>
+          </div>
 
-          <div className="lunch-controls-row">
-            {partTimeCount > 0 && (
-              <span className="lunch-section-note">
-                {partTimeCount} meio período fora da regra
-              </span>
-            )}
-            <div className="lunch-filter-pills">
+          <div className="za-lunch-controls">
+            <div className="za-lunch-filters">
               {[
-                { id: "all", label: "Todos Integral" },
+                { id: "all", label: "Todos" },
                 { id: "07h", label: "07h / 17h" },
                 { id: "08h", label: "08h / 18h" },
               ].map((s) => (
                 <button
                   key={s.id}
                   type="button"
-                  className={`quick-filter-btn ${scheduleFilter === s.id ? "active" : ""}`}
+                  className={`za-ops-pill ${scheduleFilter === s.id ? "is-active" : ""}`}
                   onClick={() => setScheduleFilter(s.id)}
                 >
                   {s.label}
@@ -891,12 +894,12 @@ export default function LunchControl({
               ))}
             </div>
 
-            <label className="lunch-search" htmlFor="lunch-op-search">
-              <IconSearch size={14} />
+            <label className="za-lunch-search" htmlFor="lunch-op-search">
+              <IconSearch size={13} />
               <input
                 id="lunch-op-search"
                 type="text"
-                placeholder="Buscar colaborador ou código…"
+                placeholder="Buscar nome ou código…"
                 value={searchOp}
                 onChange={(e) => setSearchOp(e.target.value)}
               />
@@ -904,43 +907,37 @@ export default function LunchControl({
           </div>
         </div>
 
-        <div className="lunch-op-grid">
+        <div className="za-lunch-op-grid">
           {availableOperators.map((op) => {
             const doneToday = completedTodayCodes.has(String(op.code));
             const openActivity = activeKioskByCode[String(op.code)];
             return (
-              <div key={op.code} className={`lunch-op-card ${doneToday ? "is-done" : ""}`}>
-                <div className="lunch-op-info">
-                  <div className="lunch-op-name">
-                    <strong>{op.name}</strong>
-                    <span className="lunch-code">#{op.code}</span>
+              <div key={op.code} className={`za-lunch-op-row ${doneToday ? "is-done" : ""}`}>
+                <div className="za-lunch-op-info">
+                  <div className="za-lunch-top">
+                    <strong className="za-lunch-name">{op.name}</strong>
+                    <span className="za-ops-mono-muted">#{op.code}</span>
+                    {doneToday && <span className="za-ops-tag">Já almoçou</span>}
+                    {openActivity && <span className="za-ops-tag is-warn">{openActivity}</span>}
                   </div>
                   {(op.job_title || op.schedule) && (
-                    <div className="lunch-row-note">
+                    <div className="za-lunch-meta">
                       {[op.job_title, op.schedule, op.shift].filter(Boolean).join(" · ")}
                     </div>
                   )}
-                  <div className="lunch-op-tags">
-                    {doneToday && <span className="lunch-tag is-ok">Já almoçou hoje</span>}
-                    {openActivity && (
-                      <span className="lunch-tag is-warn">
-                        Atividade aberta: {openActivity}
-                      </span>
-                    )}
-                  </div>
                 </div>
 
-                <div className="lunch-op-btns">
+                <div className="za-lunch-actions">
                   <button
                     type="button"
-                    className="btn btn-primary btn-sm"
+                    className="za-action-btn is-primary"
                     onClick={() => startLunch(op)}
                   >
-                    Iniciar almoço
+                    Iniciar
                   </button>
                   <button
                     type="button"
-                    className="btn-small"
+                    className="za-ops-pill"
                     onClick={() => {
                       setManualTime(nowTimeInput());
                       setManualNotes("");
@@ -954,7 +951,7 @@ export default function LunchControl({
             );
           })}
           {availableOperators.length === 0 && (
-            <p className="lunch-empty">Nenhum colaborador disponível neste filtro.</p>
+            <div className="za-inline-empty">Nenhum colaborador disponível neste filtro.</div>
           )}
         </div>
       </section>

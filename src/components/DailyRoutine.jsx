@@ -67,22 +67,26 @@ export default function DailyRoutine({ currentOperator, onOpenScanTask }) {
   const pct = total ? Math.round((doneCount / total) * 100) : 0;
 
   return (
-    <div className="daily-routine">
-      <header className="dr-header">
-        <div>
-          <h1>Rotina do Líder</h1>
-          <p className="dr-date">{new Date(date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long" })}</p>
+    <div className="za-ops-page daily-routine">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Rotina do Líder</h1>
+          <span className="za-ops-mono-count">
+            {new Date(date + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" })}
+          </span>
         </div>
-        <div className="dr-progress-ring" style={{ "--pct": pct }}>
-          <span>{doneCount}/{total}</span>
+        <div className="za-ops-head-right">
+          <span className="za-ops-tag is-accent">
+            {doneCount}/{total} · {pct}%
+          </span>
         </div>
       </header>
 
-      <nav className="dr-tabs">
-        <button className={subTab === "today" ? "active" : ""} onClick={() => setSubTab("today")}>Hoje</button>
-        <button className={subTab === "checklist" ? "active" : ""} onClick={() => setSubTab("checklist")}>Checklist CD</button>
-        <button className={subTab === "incons" ? "active" : ""} onClick={() => setSubTab("incons")}>Inconsistências</button>
-        <button className={subTab === "history" ? "active" : ""} onClick={() => setSubTab("history")}>Histórico</button>
+      <nav className="za-subtabs" role="tablist" aria-label="Abas da rotina do líder">
+        <button type="button" role="tab" aria-selected={subTab === "today"} className={`za-subtab ${subTab === "today" ? "is-active" : ""}`} onClick={() => setSubTab("today")}>Hoje</button>
+        <button type="button" role="tab" aria-selected={subTab === "checklist"} className={`za-subtab ${subTab === "checklist" ? "is-active" : ""}`} onClick={() => setSubTab("checklist")}>Checklist CD</button>
+        <button type="button" role="tab" aria-selected={subTab === "incons"} className={`za-subtab ${subTab === "incons" ? "is-active" : ""}`} onClick={() => setSubTab("incons")}>Inconsistências</button>
+        <button type="button" role="tab" aria-selected={subTab === "history"} className={`za-subtab ${subTab === "history" ? "is-active" : ""}`} onClick={() => setSubTab("history")}>Histórico</button>
       </nav>
 
       {subTab === "today" && (
@@ -96,23 +100,25 @@ export default function DailyRoutine({ currentOperator, onOpenScanTask }) {
               detail="Configure as etapas diárias em Config. Rotina."
             />
           ) : (
-            <ul className="dr-steps">
+            <ul className="za-routine-list">
               {steps.map((s) => {
                 const done = progress[s.step_key];
                 const late = isLate(s) && !done;
                 return (
-                  <li key={s.step_key} className={`dr-step ${done ? "done" : ""} ${late ? "late" : ""}`}>
-                    <button className="dr-step-main" onClick={() => toggleStep(s)}>
-                      <span className="dr-check">{done ? "✓" : ""}</span>
-                      <span className="dr-info">
-                        <span style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                          <strong>{s.label}</strong>
+                  <li key={s.step_key} className={`za-routine-item ${done ? "is-done" : ""} ${late ? "is-late" : ""}`}>
+                    <button type="button" className="za-routine-btn" onClick={() => toggleStep(s)}>
+                      <span className={`za-check-box ${done ? "is-done" : ""}`} aria-hidden="true">
+                        {done ? "✓" : ""}
+                      </span>
+                      <span className="za-routine-body">
+                        <span className="za-routine-top">
+                          <strong className="za-routine-label">{s.label}</strong>
                           <StatusBadge
                             status={done ? "done" : late ? "divergence" : "pending"}
                             label={done ? "Concluído" : late ? "Atrasada" : `Prazo ${s.deadline_time}`}
                           />
                         </span>
-                        {s.description && <small>{s.description}</small>}
+                        {s.description && <small className="za-routine-desc">{s.description}</small>}
                         {done && (
                           <div style={{ marginTop: 4 }}>
                             <AuditStamp

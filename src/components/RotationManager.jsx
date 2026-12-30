@@ -181,108 +181,92 @@ export default function RotationManager({ operators = [], isAdmin, currentOperat
   const weekLabel = `${fmtDate(dates[0] + "T12:00:00")} — ${fmtDate(dates[6] + "T12:00:00")}`;
 
   return (
-    <div>
-      <div className="page-header-row" style={{ marginBottom: 22 }}>
-        <div>
-          <h1 className="page-title">Rotação de atividades</h1>
-          <p className="page-sub" style={{ marginBottom: 0 }}>
-            Distribua as tarefas por dia da semana · {tasks.length} tarefa(s) cadastrada(s)
-            {!canEdit && (
-              <span style={{ marginLeft: 10, color: "var(--text-faint)", display: "inline-flex", alignItems: "center", gap: 4 }}>
-                <IconLock size={12} /> modo leitura
-              </span>
-            )}
-          </p>
+    <div className="za-ops-page">
+      <header className="za-ops-head">
+        <div className="za-ops-head-left">
+          <h1 className="za-ops-title">Rotação de atividades</h1>
+          <span className="za-ops-mono-count">
+            {tasks.length} tarefa(s) · {assignments.length} atribuições
+          </span>
+          {!canEdit && (
+            <span className="za-ops-tag">
+              <IconLock size={10} /> Leitura
+            </span>
+          )}
         </div>
-        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn-small" onClick={load}>
-            <IconRefresh size={14} /> Atualizar
+        <div className="za-ops-head-right">
+          <button className="za-ops-pill" onClick={load}>
+            <IconRefresh size={13} /> Atualizar
           </button>
-          <button className="btn-small" onClick={handleExportCsv}>
-            <IconDownload size={14} /> Exportar CSV
+          <button className="za-ops-pill" onClick={handleExportCsv}>
+            <IconDownload size={13} /> CSV
           </button>
         </div>
-      </div>
+      </header>
 
       {error && (
         <div className="alert-card alert-danger" style={{ marginBottom: 16 }}>
           {error}
-          <button className="btn-small" style={{ marginLeft: 12 }} onClick={() => setError("")}>Fechar</button>
+          <button className="za-ops-pill" style={{ marginLeft: 12 }} onClick={() => setError("")}>Fechar</button>
         </div>
       )}
 
-      {/* Navegação de semana */}
-      <div className="card" style={{ marginBottom: 16 }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
-          <button className="btn-small" onClick={() => changeWeek(-1)}>
-            <IconChevronLeft size={14} /> Semana anterior
+      {/* Barra única: seletor de semana + ações da liderança */}
+      <div className="za-rot-toolbar">
+        <div className="za-rot-week-nav">
+          <button type="button" className="za-icon-btn" onClick={() => changeWeek(-1)} aria-label="Semana anterior">
+            <IconChevronLeft size={15} />
           </button>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 16, fontWeight: 700, letterSpacing: "-0.015em" }}>{weekLabel}</div>
-            <div style={{ fontSize: 11.5, color: "var(--text-muted)", marginTop: 3 }}>
-              {assignments.length} atribuições nesta semana
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 6 }}>
-            <button className="btn-small" onClick={goToToday}>Hoje</button>
-            <button className="btn-small" onClick={() => changeWeek(1)}>
-              Próxima semana <IconChevronRight size={14} />
+          <span className="za-rot-week-label">{weekLabel}</span>
+          <button type="button" className="za-ops-pill" onClick={goToToday}>Hoje</button>
+          <button type="button" className="za-icon-btn" onClick={() => changeWeek(1)} aria-label="Próxima semana">
+            <IconChevronRight size={15} />
+          </button>
+        </div>
+
+        {canEdit && (
+          <div className="za-rot-actions">
+            <button type="button" className="za-action-btn is-primary" onClick={handleGenerateWeek} disabled={busy}>
+              <IconRotateCcw size={13} /> Preencher semana
+            </button>
+            <button type="button" className="za-ops-pill" onClick={openNewTask} disabled={busy}>
+              <IconPlus size={13} /> Nova tarefa
+            </button>
+            <button type="button" className="za-action-btn is-danger" onClick={handleClearWeek} disabled={busy}>
+              <IconTrash size={13} /> Limpar
             </button>
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Ações — só para admin ou quem pode gerenciar rotação */}
-      {canEdit && (
-        <div className="card" style={{ marginBottom: 16 }}>
-          <div className="card-title">Ações da semana</div>
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <button className="btn-small btn-excel" onClick={handleGenerateWeek} disabled={busy}>
-              <IconRotateCcw size={14} /> Preencher automaticamente
-            </button>
-            <button className="btn-small" onClick={openNewTask} disabled={busy}>
-              <IconPlus size={14} /> Nova tarefa
-            </button>
-            <button className="btn-small" onClick={handleClearWeek} disabled={busy} style={{ color: "var(--danger)", borderColor: "var(--danger)" }}>
-              <IconTrash size={14} /> Limpar semana
-            </button>
-            {operatorsForCategory(operators, "Separação").length === 0 && (
-              <span style={{ fontSize: 12, color: "var(--warning)", display: "inline-flex", alignItems: "center", gap: 6 }}>
-                <IconAlertTriangle size={13} />
-                Nenhum operador com papel "Separação" cadastrado
-              </span>
-            )}
-          </div>
+      {canEdit && operatorsForCategory(operators, "Separação").length === 0 && (
+        <div style={{ fontSize: 12, color: "var(--warning)", display: "inline-flex", alignItems: "center", gap: 6, marginBottom: 14 }}>
+          <IconAlertTriangle size={13} />
+          Nenhum operador com papel "Separação" cadastrado
         </div>
       )}
 
       {loading ? (
-        <div className="schedule-empty">Carregando...</div>
+        <div className="za-inline-empty">Carregando...</div>
       ) : tasks.length === 0 ? (
-        <div className="card">
-          <div className="schedule-empty">
-            <div className="schedule-empty-icon"><IconTarget size={36} /></div>
-            <div>Nenhuma tarefa cadastrada ainda.</div>
-            {canEdit && (
-              <button className="btn-small btn-excel" style={{ marginTop: 16 }} onClick={openNewTask}>
-                <IconPlus size={14} /> Criar primeira tarefa
-              </button>
-            )}
-          </div>
+        <div className="za-sched-day-empty">
+          <IconTarget size={28} />
+          <span>Nenhuma tarefa cadastrada ainda.</span>
+          {canEdit && (
+            <button className="za-action-btn is-primary" onClick={openNewTask}>
+              <IconPlus size={14} /> Criar primeira tarefa
+            </button>
+          )}
         </div>
       ) : (
         categoriesInUse.map((cat) => {
           const catTasks = tasks.filter((t) => t.category === cat);
           if (catTasks.length === 0) return null;
           return (
-            <div key={cat} className="card" style={{ marginBottom: 16 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-                <div className="card-title" style={{ marginBottom: 0 }}>
-                  {cat}
-                  <span style={{ fontSize: 11.5, color: "var(--text-faint)", fontWeight: 400, marginLeft: 8 }}>
-                    {catTasks.length} tarefa(s)
-                  </span>
-                </div>
+            <section key={cat} className="za-list-section">
+              <div className="za-list-section-head">
+                <span className="za-list-section-title">{cat}</span>
+                <span className="za-list-section-count">{catTasks.length} tarefa(s)</span>
               </div>
 
               <div style={{ overflowX: "auto" }}>
@@ -297,7 +281,7 @@ export default function RotationManager({ operators = [], isAdmin, currentOperat
                           minWidth: 220,
                           position: "sticky",
                           left: 0,
-                          background: "var(--surface)",
+                          background: "var(--ui-bg)",
                           zIndex: 1,
                         }}
                       >
@@ -424,7 +408,7 @@ export default function RotationManager({ operators = [], isAdmin, currentOperat
                   </tbody>
                 </table>
               </div>
-            </div>
+            </section>
           );
         })
       )}

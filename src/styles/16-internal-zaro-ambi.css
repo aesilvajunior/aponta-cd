@@ -1628,3 +1628,350 @@ h1, h2, h3 {
   color: var(--ui-ink-faint);
   line-height: 1.5;
 }
+
+/* ============================================================================
+   LEADERSHIP TABS (LunchControl, CdChecklist, DailyRoutine, RotationManager)
+   ============================================================================ */
+
+.za-ops-pill.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* LunchControl flat hairline rows */
+.za-lunch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.za-lunch-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 6px;
+  border-bottom: 1px solid var(--ui-border);
+  transition: background-color 150ms ease;
+}
+
+.za-lunch-row.is-overdue {
+  background: color-mix(in srgb, var(--danger) 6%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--danger) 35%, transparent);
+}
+
+.za-lunch-row.is-warning {
+  background: color-mix(in srgb, var(--warning) 5%, transparent);
+}
+
+.za-lunch-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+
+.za-lunch-dot.is-overdue { background: var(--danger); }
+.za-lunch-dot.is-warning { background: var(--warning); }
+
+.za-lunch-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.za-lunch-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.za-lunch-name {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ui-ink);
+}
+
+.za-lunch-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--ui-ink-faint);
+}
+
+.za-lunch-bar {
+  height: 2px;
+  width: 100%;
+  max-width: 340px;
+  background: var(--ui-border);
+  margin-top: 8px;
+  overflow: hidden;
+}
+
+.za-lunch-bar-fill {
+  height: 100%;
+  background: var(--accent);
+  transition: width 300ms linear;
+}
+
+.za-lunch-bar-fill.is-warning { background: var(--warning); }
+.za-lunch-bar-fill.is-overdue { background: var(--danger); }
+
+.za-lunch-note {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ui-ink-muted);
+  font-style: italic;
+}
+
+.za-lunch-timer {
+  font-family: var(--font-mono);
+  font-size: 24px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.025em;
+  color: var(--ui-ink);
+  min-width: 112px;
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.za-lunch-row.is-overdue .za-lunch-timer { color: var(--danger); }
+.za-lunch-row.is-warning .za-lunch-timer { color: var(--warning); }
+
+.za-lunch-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.za-lunch-op-head {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.za-lunch-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.za-lunch-filters {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.za-lunch-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 11px;
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  background: var(--ui-surface);
+  color: var(--ui-ink-faint);
+}
+
+.za-lunch-search input {
+  border: none;
+  background: transparent;
+  color: var(--ui-ink);
+  font-family: var(--font-display);
+  font-size: 13px;
+  outline: none;
+  width: 170px;
+}
+
+.za-lunch-op-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+}
+
+.za-lunch-op-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-lunch-op-row.is-done {
+  opacity: 0.65;
+}
+
+.za-lunch-op-info {
+  min-width: 0;
+  flex: 1;
+}
+
+/* CdChecklist & DailyRoutine hairline rows */
+.za-check-list,
+.za-routine-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.za-check-row,
+.za-check-done-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 6px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-check-row {
+  cursor: pointer;
+  transition: background-color 140ms ease;
+}
+
+.za-check-row:hover {
+  background: var(--ui-surface-subtle);
+}
+
+.za-check-box {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  border: 1.5px solid var(--ui-border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: transparent;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.za-check-box.is-done {
+  background: var(--ok);
+  border-color: var(--ok);
+  color: #ffffff;
+}
+
+.za-check-label {
+  flex: 1;
+  font-size: 14px;
+  color: var(--ui-ink);
+}
+
+.za-check-row.is-done .za-check-label {
+  color: var(--ui-ink-muted);
+  text-decoration: line-through;
+}
+
+.za-routine-item {
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.za-routine-item.is-late {
+  background: color-mix(in srgb, var(--danger) 5%, transparent);
+}
+
+.za-routine-btn {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 14px 6px;
+  background: transparent;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ui-ink);
+  transition: background-color 140ms ease;
+}
+
+.za-routine-btn:hover {
+  background: var(--ui-surface-subtle);
+}
+
+.za-routine-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.za-routine-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.za-routine-label {
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--ui-ink);
+}
+
+.za-routine-item.is-done .za-routine-label {
+  color: var(--ui-ink-muted);
+}
+
+.za-routine-desc {
+  display: block;
+  margin-top: 4px;
+  font-size: 12.5px;
+  color: var(--ui-ink-faint);
+}
+
+/* RotationManager unified toolbar */
+.za-rot-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 0 18px;
+  border-bottom: 1px solid var(--ui-border);
+  margin-bottom: 22px;
+}
+
+.za-rot-week-nav,
+.za-rot-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.za-rot-week-label {
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ui-ink);
+  padding: 0 6px;
+}
+
+@media (max-width: 900px) {
+  .za-lunch-op-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 680px) {
+  .za-lunch-row {
+    flex-wrap: wrap;
+  }
+  .za-lunch-timer {
+    text-align: left;
+    min-width: auto;
+  }
+  .za-lunch-actions {
+    width: 100%;
+  }
+}
